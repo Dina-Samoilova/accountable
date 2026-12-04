@@ -217,6 +217,14 @@ The lists return every row with only the columns the table shows. Searching and 
 
 Follows the brand skill. Light mode only, built for screens 1280px wide and up.
 
+**Chosen look: mockup B, Midnight rail** (`docs/mockups/b-midnight-rail.html` and `.png`), with the follow-up checkboxes from mockup A. It was chosen for:
+- its dark Midnight navigation rail
+- its dense layout, which fits the whole dashboard on one screen
+- the expected-revenue figure leading the page, next to the pipeline by stage
+- pipeline column headings tinted in their stage color
+
+The follow-ups take A's layout: a clear checkbox at the start of each row to mark it done, the description with its contact or deal under it, and the due label on the right. Mockups A and C stay in `docs/mockups/` for reference only.
+
 **Tokens** (in `frontend/src/styles/tokens.css`, as CSS variables, so a dark mode can be added later by swapping values):
 
 | Token | Value | Use |
@@ -238,9 +246,9 @@ Follows the brand skill. Light mode only, built for screens 1280px wide and up.
 Each color also has a light tint (about 14% on white) for chips and chart fills. Text contrast meets WCAG AA (4.5:1): Midnight on Sea Green, Marigold and Coral, and white on Cerulean, Raspberry and Midnight.
 
 **Type:**
-- Instrument Sans for headings and body. Page titles 28px semibold, panel titles 16px semibold, body 14px, labels 12px.
+- Instrument Sans for headings and body. Page titles 24px semibold, panel titles 14px semibold, body 13px, labels 11 to 12px.
 - JetBrains Mono for money, percentages, counts and dates in tables and on cards, with tabular figures so columns line up.
-- Instrument Serif only for the small line under the dashboard greeting.
+- Instrument Serif is kept for a tagline or a quote. The chosen look doesn't use it on these screens.
 
 **Surfaces:**
 - White panels with a 12px radius and no outline. A soft shadow appears only on cards being dragged and on dialogs.
@@ -248,8 +256,11 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
 - No gradient fills. Charts use flat fills, plus at most a light fade under the revenue line.
 
 **Layout:**
-- A left sidebar 232px wide, on the page color with no divider line. It holds the Accountable wordmark and the five sections with icons; the current one sits on a white pill.
-- The content area has the page title, the search box and an Add button on one row, then the panels below.
+- A navigation rail 76px wide down the left:
+  - It's filled Midnight, with Sea Mist icons and short labels under them: Dashboard, Orgs, Contacts, Deals, Pipeline.
+  - The current section sits on a Sea Green tile with Midnight text.
+  - A Sea Green "A" mark sits at the top.
+- The content area starts with one row: the page title with the date or a short hint beside it, then the search box and the Add buttons. The panels follow below it, 14px apart.
 
 **Components:**
 - Buttons: primary is Sea Green with Midnight text, secondary is white with Midnight text, and destructive is Raspberry with white text. All are 36px tall with an 8px radius.
@@ -265,18 +276,23 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
 ### Screens
 
 **Dashboard**
-- Greeting row: "Good morning" with today's date, and an Instrument Serif line under it with the open pipeline value, for example "$184,500 in the pipeline".
-- Four figure tiles:
-  - Open pipeline value.
-  - Expected revenue (sum of value times probability).
-  - Won this month, with a small change against last month.
-  - Win rate over the last 90 days (won ÷ won and lost, by close date).
-- Revenue won by month: a line chart over 12 months, with a Sea Green line and a light fill.
-- Deals won by month: a bar chart over 12 months, with Midnight bars to match Won, next to the line chart.
-- Pipeline by stage: a horizontal stacked bar across the full width, one segment per open stage in stage colors, sized by value. A label under each segment gives the stage, the count, the value and the expected revenue.
-- Sales funnel: tapered horizontal bars for New, Qualified, Proposal, Negotiation and Won, showing the value that reached each stage and the percentage that carried on to the next (Concern 5).
-- Follow-ups: up to 10 overdue or due in the next 14 days, overdue first, then by date. Each shows a checkbox to mark it done, the description, the contact or deal it's on, and "Overdue by 3 days" or "Due in 5 days". A "Show all" link follows if there are more.
-- Recent activity: the latest 10 entries, logged and automatic, each linked to its record.
+- Top row: "Dashboard" with today's date, the search box, a "Log activity" button and an "Add deal" button.
+- Headline panel, full width, in two parts:
+  - On the left, a Midnight block with white text:
+    - the expected revenue from open deals, in large JetBrains Mono
+    - "from $178,000 across 15 open deals" under it
+    - three small figures: won this month, win rate over the last 90 days (won ÷ (won + lost), by close date), and deals running late, the last in a light Raspberry
+  - On the right, the open pipeline by stage: one block per open stage, in its stage color with its name written on it, sized by value with 2px gaps. Under each block are the value and "4 deals · $9,300 exp.".
+- A row of three panels:
+  - Revenue won by month: a line chart over 12 months, with a Cerulean line and a light fill. The highest month is labelled.
+  - Deals won by month: a bar chart over 12 months, with Midnight bars to match Won.
+  - Sales funnel: centred bars that narrow from New to Won, each in its stage color with the stage name on it. On the right are the value that reached each stage and the share that came from the stage before (Concern 5).
+- A row of two panels:
+  - Follow-ups, in mockup A's layout:
+    - Up to 10 that are overdue or due in the next 14 days, overdue first, then by date. A "Show all" link follows if there are more.
+    - Each row has a 20px checkbox at the start to mark it done, the description with its contact or deal as a link under it, and a label on the right: "Overdue by 3 days" in a Raspberry chip, or "Due in 5 days" in a grey chip.
+    - Ticking the box marks the follow-up done, and the row leaves the list.
+  - Recent activity: the latest 10 entries, logged and automatic, as compact rows. Each row has a type icon, the text, the linked record and a short date. Automatic entries are muted.
 - All charts have tooltips with exact figures, and axes in JetBrains Mono.
 
 **Lists**
@@ -293,9 +309,16 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
 
 **Pipeline**
 - Six columns side by side, scrolling across if needed.
-- The header shows the open total value and the open expected revenue, and an "Add deal" button.
-- Each column header shows the stage name with its color dot, the count, the total value and the expected revenue, plus a "+" to add a deal at that stage.
-- Cards show the deal name, organization, value and close date (with the Late chip if late), and the main contact's name if any.
+- The top row has the title with a short hint, a box to filter the cards, and an "Add deal" button.
+- A summary strip shows the open value, the expected revenue, the number of open deals and the number running late, with a thin bar of the open value by stage.
+- Each column heading is a block tinted in its stage color:
+  - It shows a color square, the stage name, the count and a "+" to add a deal at that stage.
+  - Under those are the total value and the expected revenue. Won shows "all time" in place of the expected revenue, and Lost shows the value only.
+- Cards show:
+  - the deal name, with its value on the right, written in full such as "$6,500" (R6.2)
+  - the organization, and the main contact if there is one, on one line
+  - the close date, or the Late chip, and a small bar for the probability of close
+- The Won and Lost columns end with "Showing last 90 days · Show all".
 - Dragging shows a placeholder where the card will land. On drop, the card moves at once and the totals update straight away (an optimistic update). If the server refuses, the card goes back and a message explains why.
 - Dropping a Won or Lost card on an open column opens the reopen dialog (R3.4).
 - Keyboard dragging is supported through dnd-kit's keyboard sensor.
