@@ -121,30 +121,34 @@ browser  ──>  Vite dev server (frontend/, port 5173)  ──/api proxy──
   - Fontsource for Instrument Sans, Instrument Serif and JetBrains Mono.
 - **Backend:** FastAPI, SQLAlchemy Core (no raw SQL, no ORM models), Pydantic for request and response shapes, uvicorn.
 - **Root scripts:**
-  - `npm run dev` uses `concurrently` to start `uv run uvicorn backend.app.main:app --reload` and `vite`.
-  - `npm run seed` runs `uv run python -m backend.app.seed`.
+  - `npm run dev` uses `concurrently` to start `uv run uvicorn backend.main:app --reload` and `vite`.
+  - `npm run seed` runs `uv run python -m backend.seed`.
   - `npm test` runs pytest, Vitest and Playwright in turn and fails if any fails.
 - **Test database:** set by the `ACCOUNTABLE_DB` environment variable. Tests point it at a temporary file, so they never touch `data/accountable.db`.
 
 ### Folders
 
+Code is split into a shared layer and one folder per product area. The MVP has one area, `crm`. Later areas (such as invoicing) get their own folders beside it. Shared code never imports from a product area. `docs/plan.md` lists every file.
+
 ```
-backend/app/
-  main.py          FastAPI app, routers, startup seeding
-  db.py            engine, tables (SQLAlchemy Core metadata), connection helper
-  schemas.py       Pydantic models
-  rules.py         validation, duplicate keys, stage probabilities
-  services/        organizations, contacts, deals, activities, dashboard, timeline
-  routers/         one per resource
+backend/
+  main.py          FastAPI app, includes each module's router, startup seeding
   seed.py          sample data (and --large)
-backend/tests/
+  core/            settings, db (engine, metadata, transaction), errors, today
+  crm/             tables, schemas, rules, and one module per resource holding its
+                   routes and functions: organizations, contacts, deals, activities,
+                   timeline, pipeline, dashboard
+  tests/
 frontend/src/
-  api/             typed fetch functions and query hooks
-  components/      shared: Table, Dialog, Form fields, Timeline, StageChip, Money, DateText
-  pages/           Dashboard, Organizations, Contacts, Deals, Pipeline and the record pages
+  app/             entry, routes, rail, query client
+  api/             fetch client, query keys, types generated from the backend's OpenAPI
+  components/      shared brand UI: Button, Dialog, DataTable, form fields
+  lib/             format.ts (money, dates), dates.ts (today), search.ts
   styles/          tokens.css, global styles
-  lib/             format.ts (money, dates), dates.ts (today, late, overdue)
+  crm/             one folder per section (organizations, contacts, deals,
+                   activities, pipeline, dashboard) with its pages, form, hooks and logic
 e2e/
+shared/            validation-cases.json, checked by both pytest and Vitest
 data/              the SQLite file (ignored by git)
 ```
 
@@ -276,7 +280,7 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
 ### Screens
 
 **Dashboard**
-- Top row: "Dashboard" with today's date, the search box, a "Log activity" button and an "Add deal" button.
+- Top row: "Dashboard" with today's date, a quick search, a "Log activity" button and an "Add deal" button. The quick search matches organization, contact and deal names, shows up to 8 results grouped by type, and picking one opens its page. "Log activity" opens the activity form with a picker for the contact or deal.
 - Headline panel, full width, in two parts:
   - On the left, a Midnight block with white text:
     - the expected revenue from open deals, in large JetBrains Mono
@@ -325,7 +329,7 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
 
 ### Sample data
 
-`backend/app/seed.py` builds the data from a fixed random seed, with dates set relative to the UTC date when it runs, so the screens look current whenever it's run:
+`backend/seed.py` builds the data from a fixed random seed, with dates set relative to the UTC date when it runs, so the screens look current whenever it's run:
 
 - 10 organizations across software, healthcare, logistics, retail, finance and manufacturing.
 - 25 contacts across all three statuses, each with an email (and most with a phone).
