@@ -4,1711 +4,1711 @@
  */
 
 export interface paths {
-    "/api/activities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Route */
-        post: operations["create_route_api_activities_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  "/api/activities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/activities/{activity_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Route */
-        delete: operations["delete_route_api_activities__activity_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Route */
-        patch: operations["update_route_api_activities__activity_id__patch"];
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Create Route */
+    post: operations["create_route_api_activities_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/activities/{activity_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/activities/{activity_id}/done": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Done Route */
-        patch: operations["done_route_api_activities__activity_id__done_patch"];
-        trace?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Route */
+    delete: operations["delete_route_api_activities__activity_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Route */
+    patch: operations["update_route_api_activities__activity_id__patch"];
+    trace?: never;
+  };
+  "/api/activities/{activity_id}/done": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/contacts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Route */
-        get: operations["list_route_api_contacts_get"];
-        put?: never;
-        /** Create Route */
-        post: operations["create_route_api_contacts_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Done Route */
+    patch: operations["done_route_api_activities__activity_id__done_patch"];
+    trace?: never;
+  };
+  "/api/contacts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/contacts/{contact_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Route */
-        get: operations["get_route_api_contacts__contact_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Route */
-        delete: operations["delete_route_api_contacts__contact_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Route */
-        patch: operations["update_route_api_contacts__contact_id__patch"];
-        trace?: never;
+    /** List Route */
+    get: operations["list_route_api_contacts_get"];
+    put?: never;
+    /** Create Route */
+    post: operations["create_route_api_contacts_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/contacts/{contact_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/contacts/{contact_id}/delete-preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Preview Route */
-        get: operations["preview_route_api_contacts__contact_id__delete_preview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Get Route */
+    get: operations["get_route_api_contacts__contact_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Route */
+    delete: operations["delete_route_api_contacts__contact_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Route */
+    patch: operations["update_route_api_contacts__contact_id__patch"];
+    trace?: never;
+  };
+  "/api/contacts/{contact_id}/delete-preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/contacts/{contact_id}/timeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Contact Route */
-        get: operations["contact_route_api_contacts__contact_id__timeline_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Preview Route */
+    get: operations["preview_route_api_contacts__contact_id__delete_preview_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/contacts/{contact_id}/timeline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Dashboard Route */
-        get: operations["dashboard_route_api_dashboard_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Contact Route */
+    get: operations["contact_route_api_contacts__contact_id__timeline_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/dashboard": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/deals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Route */
-        get: operations["list_route_api_deals_get"];
-        put?: never;
-        /** Create Route */
-        post: operations["create_route_api_deals_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Dashboard Route */
+    get: operations["dashboard_route_api_dashboard_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/deals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/deals/{deal_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Route */
-        get: operations["get_route_api_deals__deal_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Route */
-        delete: operations["delete_route_api_deals__deal_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Route */
-        patch: operations["update_route_api_deals__deal_id__patch"];
-        trace?: never;
+    /** List Route */
+    get: operations["list_route_api_deals_get"];
+    put?: never;
+    /** Create Route */
+    post: operations["create_route_api_deals_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/deals/{deal_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/deals/{deal_id}/delete-preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Preview Route */
-        get: operations["preview_route_api_deals__deal_id__delete_preview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Get Route */
+    get: operations["get_route_api_deals__deal_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Route */
+    delete: operations["delete_route_api_deals__deal_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Route */
+    patch: operations["update_route_api_deals__deal_id__patch"];
+    trace?: never;
+  };
+  "/api/deals/{deal_id}/delete-preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/deals/{deal_id}/move": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Move Route */
-        post: operations["move_route_api_deals__deal_id__move_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Preview Route */
+    get: operations["preview_route_api_deals__deal_id__delete_preview_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/deals/{deal_id}/move": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/deals/{deal_id}/timeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Deal Route */
-        get: operations["deal_route_api_deals__deal_id__timeline_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Move Route */
+    post: operations["move_route_api_deals__deal_id__move_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/deals/{deal_id}/timeline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Health */
-        get: operations["health_api_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Deal Route */
+    get: operations["deal_route_api_deals__deal_id__timeline_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/health": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/organizations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Route */
-        get: operations["list_route_api_organizations_get"];
-        put?: never;
-        /** Create Route */
-        post: operations["create_route_api_organizations_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Health */
+    get: operations["health_api_health_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/organizations/{org_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Route */
-        get: operations["get_route_api_organizations__org_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Route */
-        delete: operations["delete_route_api_organizations__org_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Route */
-        patch: operations["update_route_api_organizations__org_id__patch"];
-        trace?: never;
+    /** List Route */
+    get: operations["list_route_api_organizations_get"];
+    put?: never;
+    /** Create Route */
+    post: operations["create_route_api_organizations_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{org_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/organizations/{org_id}/delete-preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Preview Route */
-        get: operations["preview_route_api_organizations__org_id__delete_preview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Get Route */
+    get: operations["get_route_api_organizations__org_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Route */
+    delete: operations["delete_route_api_organizations__org_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Route */
+    patch: operations["update_route_api_organizations__org_id__patch"];
+    trace?: never;
+  };
+  "/api/organizations/{org_id}/delete-preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/organizations/{org_id}/timeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Organization Route */
-        get: operations["organization_route_api_organizations__org_id__timeline_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Preview Route */
+    get: operations["preview_route_api_organizations__org_id__delete_preview_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/organizations/{org_id}/timeline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/pipeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Pipeline Route */
-        get: operations["pipeline_route_api_pipeline_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Organization Route */
+    get: operations["organization_route_api_organizations__org_id__timeline_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/pipeline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    /** Pipeline Route */
+    get: operations["pipeline_route_api_pipeline_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /** ActivityIn */
-        ActivityIn: {
-            /** Contact Id */
-            contact_id?: number | null;
-            /** Date */
-            date?: string | null;
-            /** Deal Id */
-            deal_id?: number | null;
-            /** Description */
-            description?: string | null;
-            /** Done */
-            done?: boolean | null;
-            /** Follow Up Date */
-            follow_up_date?: string | null;
-            /** Kind */
-            kind?: string | null;
-        };
-        /** ActivityOut */
-        ActivityOut: {
-            /** Contact Id */
-            contact_id: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Deal Id */
-            deal_id: number | null;
-            /** Description */
-            description: string;
-            /** Done */
-            done: boolean;
-            /** Follow Up Date */
-            follow_up_date: string | null;
-            /** From Value */
-            from_value: string | null;
-            /** Id */
-            id: number;
-            /** Is Automatic */
-            is_automatic: boolean;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "note" | "call" | "email" | "stage_change" | "status_change" | "deleted_link";
-            /** To Value */
-            to_value: string | null;
-        };
-        /** ContactDetail */
-        ContactDetail: {
-            /** Deals */
-            deals: components["schemas"]["DealOut"][];
-            /** Email */
-            email: string | null;
-            /** Id */
-            id: number;
-            /** Job Title */
-            job_title: string | null;
-            /** Name */
-            name: string;
-            /** Organization Id */
-            organization_id: number | null;
-            /** Organization Name */
-            organization_name: string | null;
-            /** Phone */
-            phone: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "lead" | "qualified" | "customer";
-        };
-        /** ContactIn */
-        ContactIn: {
-            /** Email */
-            email?: string | null;
-            /** Job Title */
-            job_title?: string | null;
-            /** Name */
-            name?: string | null;
-            /** Organization Id */
-            organization_id?: number | null;
-            /** Phone */
-            phone?: string | null;
-            /** Status */
-            status?: string | null;
-        };
-        /** ContactOut */
-        ContactOut: {
-            /** Email */
-            email: string | null;
-            /** Id */
-            id: number;
-            /** Job Title */
-            job_title: string | null;
-            /** Name */
-            name: string;
-            /** Organization Id */
-            organization_id: number | null;
-            /** Organization Name */
-            organization_name: string | null;
-            /** Phone */
-            phone: string | null;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "lead" | "qualified" | "customer";
-        };
-        /** DashboardOut */
-        DashboardOut: {
-            /** Follow Ups */
-            follow_ups: components["schemas"]["TimelineEntry"][];
-            /** Funnel */
-            funnel: components["schemas"]["FunnelStep"][];
-            headline: components["schemas"]["Headline"];
-            /** Months */
-            months: components["schemas"]["MonthFigure"][];
-            /** Pipeline */
-            pipeline: components["schemas"]["StageBlock"][];
-            /** Recent Activity */
-            recent_activity: components["schemas"]["TimelineEntry"][];
-        };
-        /** DealIn */
-        DealIn: {
-            /** Close Date */
-            close_date?: string | null;
-            /** Contact Id */
-            contact_id?: number | null;
-            /** Name */
-            name?: string | null;
-            /** Organization Id */
-            organization_id?: number | null;
-            /** Probability */
-            probability?: number | null;
-            /** Stage */
-            stage?: string | null;
-            /** Value */
-            value?: number | null;
-        };
-        /** DealOut */
-        DealOut: {
-            /** Close Date */
-            close_date: string | null;
-            /** Contact Id */
-            contact_id: number | null;
-            /** Contact Name */
-            contact_name: string | null;
-            /** Id */
-            id: number;
-            /** Late */
-            late: boolean;
-            /** Name */
-            name: string;
-            /** Organization Id */
-            organization_id: number | null;
-            /** Organization Name */
-            organization_name: string | null;
-            /** Position */
-            position: number;
-            /** Probability */
-            probability: number;
-            /**
-             * Stage
-             * @enum {string}
-             */
-            stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
-            /** Value */
-            value: number;
-        };
-        /** DeletePreview */
-        DeletePreview: {
-            /**
-             * Activities
-             * @default 0
-             */
-            activities: number;
-            /**
-             * Contacts
-             * @default 0
-             */
-            contacts: number;
-            /**
-             * Deals
-             * @default 0
-             */
-            deals: number;
-            /** Name */
-            name: string;
-        };
-        /** DoneIn */
-        DoneIn: {
-            /**
-             * Done
-             * @default true
-             */
-            done: boolean;
-        };
-        /** FunnelStep */
-        FunnelStep: {
-            /** Count */
-            count: number;
-            /** Share */
-            share: number | null;
-            /**
-             * Stage
-             * @enum {string}
-             */
-            stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
-            /** Value */
-            value: number;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /** Headline */
-        Headline: {
-            /** Expected Revenue */
-            expected_revenue: number;
-            /** Late Count */
-            late_count: number;
-            /** Open Count */
-            open_count: number;
-            /** Open Value */
-            open_value: number;
-            /** Win Rate */
-            win_rate: number | null;
-            /** Won This Month */
-            won_this_month: number;
-        };
-        /** MonthFigure */
-        MonthFigure: {
-            /** Count */
-            count: number;
-            /** Month */
-            month: string;
-            /** Revenue */
-            revenue: number;
-        };
-        /** MoveIn */
-        MoveIn: {
-            /** After Id */
-            after_id?: number | null;
-            /** Before Id */
-            before_id?: number | null;
-            /** Close Date */
-            close_date?: string | null;
-            /** Stage */
-            stage?: string | null;
-        };
-        /** OrganizationDetail */
-        OrganizationDetail: {
-            /** Contacts */
-            contacts: components["schemas"]["ContactOut"][];
-            /** Deals */
-            deals: components["schemas"]["DealOut"][];
-            /** Id */
-            id: number;
-            /** Industry */
-            industry: string | null;
-            /** Name */
-            name: string;
-            /** Notes */
-            notes: string | null;
-            /** Website */
-            website: string | null;
-        };
-        /** OrganizationIn */
-        OrganizationIn: {
-            /** Industry */
-            industry?: string | null;
-            /** Name */
-            name?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Website */
-            website?: string | null;
-        };
-        /** OrganizationListItem */
-        OrganizationListItem: {
-            /** Contact Count */
-            contact_count: number;
-            /** Deal Count */
-            deal_count: number;
-            /** Id */
-            id: number;
-            /** Industry */
-            industry: string | null;
-            /** Name */
-            name: string;
-            /** Notes */
-            notes: string | null;
-            /** Open Pipeline Value */
-            open_pipeline_value: number;
-            /** Website */
-            website: string | null;
-        };
-        /** OrganizationOut */
-        OrganizationOut: {
-            /** Id */
-            id: number;
-            /** Industry */
-            industry: string | null;
-            /** Name */
-            name: string;
-            /** Notes */
-            notes: string | null;
-            /** Website */
-            website: string | null;
-        };
-        /** PipelineColumn */
-        PipelineColumn: {
-            /** Cards */
-            cards: components["schemas"]["DealOut"][];
-            /** Count */
-            count: number;
-            /** Expected */
-            expected: number;
-            /** Hidden Count */
-            hidden_count: number;
-            /**
-             * Stage
-             * @enum {string}
-             */
-            stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
-            /** Total */
-            total: number;
-        };
-        /** PipelineOut */
-        PipelineOut: {
-            /** Columns */
-            columns: components["schemas"]["PipelineColumn"][];
-            /** Expected Revenue */
-            expected_revenue: number;
-            /** Late Count */
-            late_count: number;
-            /** Open Count */
-            open_count: number;
-            /** Open Value */
-            open_value: number;
-        };
-        /** StageBlock */
-        StageBlock: {
-            /** Count */
-            count: number;
-            /** Expected */
-            expected: number;
-            /**
-             * Stage
-             * @enum {string}
-             */
-            stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
-            /** Value */
-            value: number;
-        };
-        /** TimelineEntry */
-        TimelineEntry: {
-            /** Contact Id */
-            contact_id: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Deal Id */
-            deal_id: number | null;
-            /** Description */
-            description: string;
-            /** Done */
-            done: boolean;
-            /** Follow Up Date */
-            follow_up_date: string | null;
-            /** From Value */
-            from_value: string | null;
-            /** Id */
-            id: number;
-            /** Is Automatic */
-            is_automatic: boolean;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "note" | "call" | "email" | "stage_change" | "status_change" | "deleted_link";
-            /** Label */
-            label?: string | null;
-            /** Label Id */
-            label_id?: number | null;
-            /** Label Type */
-            label_type?: ("contact" | "deal") | null;
-            /** To Value */
-            to_value: string | null;
-        };
-        /** TimelinePage */
-        TimelinePage: {
-            /** Items */
-            items: components["schemas"]["TimelineEntry"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
-        /** ValidationError */
-        ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-        };
+  schemas: {
+    /** ActivityIn */
+    ActivityIn: {
+      /** Contact Id */
+      contact_id?: number | null;
+      /** Date */
+      date?: string | null;
+      /** Deal Id */
+      deal_id?: number | null;
+      /** Description */
+      description?: string | null;
+      /** Done */
+      done?: boolean | null;
+      /** Follow Up Date */
+      follow_up_date?: string | null;
+      /** Kind */
+      kind?: string | null;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /** ActivityOut */
+    ActivityOut: {
+      /** Contact Id */
+      contact_id: number | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Deal Id */
+      deal_id: number | null;
+      /** Description */
+      description: string;
+      /** Done */
+      done: boolean;
+      /** Follow Up Date */
+      follow_up_date: string | null;
+      /** From Value */
+      from_value: string | null;
+      /** Id */
+      id: number;
+      /** Is Automatic */
+      is_automatic: boolean;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "note" | "call" | "email" | "stage_change" | "status_change" | "deleted_link";
+      /** To Value */
+      to_value: string | null;
+    };
+    /** ContactDetail */
+    ContactDetail: {
+      /** Deals */
+      deals: components["schemas"]["DealOut"][];
+      /** Email */
+      email: string | null;
+      /** Id */
+      id: number;
+      /** Job Title */
+      job_title: string | null;
+      /** Name */
+      name: string;
+      /** Organization Id */
+      organization_id: number | null;
+      /** Organization Name */
+      organization_name: string | null;
+      /** Phone */
+      phone: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "lead" | "qualified" | "customer";
+    };
+    /** ContactIn */
+    ContactIn: {
+      /** Email */
+      email?: string | null;
+      /** Job Title */
+      job_title?: string | null;
+      /** Name */
+      name?: string | null;
+      /** Organization Id */
+      organization_id?: number | null;
+      /** Phone */
+      phone?: string | null;
+      /** Status */
+      status?: string | null;
+    };
+    /** ContactOut */
+    ContactOut: {
+      /** Email */
+      email: string | null;
+      /** Id */
+      id: number;
+      /** Job Title */
+      job_title: string | null;
+      /** Name */
+      name: string;
+      /** Organization Id */
+      organization_id: number | null;
+      /** Organization Name */
+      organization_name: string | null;
+      /** Phone */
+      phone: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "lead" | "qualified" | "customer";
+    };
+    /** DashboardOut */
+    DashboardOut: {
+      /** Follow Ups */
+      follow_ups: components["schemas"]["TimelineEntry"][];
+      /** Funnel */
+      funnel: components["schemas"]["FunnelStep"][];
+      headline: components["schemas"]["Headline"];
+      /** Months */
+      months: components["schemas"]["MonthFigure"][];
+      /** Pipeline */
+      pipeline: components["schemas"]["StageBlock"][];
+      /** Recent Activity */
+      recent_activity: components["schemas"]["TimelineEntry"][];
+    };
+    /** DealIn */
+    DealIn: {
+      /** Close Date */
+      close_date?: string | null;
+      /** Contact Id */
+      contact_id?: number | null;
+      /** Name */
+      name?: string | null;
+      /** Organization Id */
+      organization_id?: number | null;
+      /** Probability */
+      probability?: number | null;
+      /** Stage */
+      stage?: string | null;
+      /** Value */
+      value?: number | null;
+    };
+    /** DealOut */
+    DealOut: {
+      /** Close Date */
+      close_date: string | null;
+      /** Contact Id */
+      contact_id: number | null;
+      /** Contact Name */
+      contact_name: string | null;
+      /** Id */
+      id: number;
+      /** Late */
+      late: boolean;
+      /** Name */
+      name: string;
+      /** Organization Id */
+      organization_id: number | null;
+      /** Organization Name */
+      organization_name: string | null;
+      /** Position */
+      position: number;
+      /** Probability */
+      probability: number;
+      /**
+       * Stage
+       * @enum {string}
+       */
+      stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+      /** Value */
+      value: number;
+    };
+    /** DeletePreview */
+    DeletePreview: {
+      /**
+       * Activities
+       * @default 0
+       */
+      activities: number;
+      /**
+       * Contacts
+       * @default 0
+       */
+      contacts: number;
+      /**
+       * Deals
+       * @default 0
+       */
+      deals: number;
+      /** Name */
+      name: string;
+    };
+    /** DoneIn */
+    DoneIn: {
+      /**
+       * Done
+       * @default true
+       */
+      done: boolean;
+    };
+    /** FunnelStep */
+    FunnelStep: {
+      /** Count */
+      count: number;
+      /** Share */
+      share: number | null;
+      /**
+       * Stage
+       * @enum {string}
+       */
+      stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+      /** Value */
+      value: number;
+    };
+    /** HTTPValidationError */
+    HTTPValidationError: {
+      /** Detail */
+      detail?: components["schemas"]["ValidationError"][];
+    };
+    /** Headline */
+    Headline: {
+      /** Expected Revenue */
+      expected_revenue: number;
+      /** Late Count */
+      late_count: number;
+      /** Open Count */
+      open_count: number;
+      /** Open Value */
+      open_value: number;
+      /** Win Rate */
+      win_rate: number | null;
+      /** Won This Month */
+      won_this_month: number;
+    };
+    /** MonthFigure */
+    MonthFigure: {
+      /** Count */
+      count: number;
+      /** Month */
+      month: string;
+      /** Revenue */
+      revenue: number;
+    };
+    /** MoveIn */
+    MoveIn: {
+      /** After Id */
+      after_id?: number | null;
+      /** Before Id */
+      before_id?: number | null;
+      /** Close Date */
+      close_date?: string | null;
+      /** Stage */
+      stage?: string | null;
+    };
+    /** OrganizationDetail */
+    OrganizationDetail: {
+      /** Contacts */
+      contacts: components["schemas"]["ContactOut"][];
+      /** Deals */
+      deals: components["schemas"]["DealOut"][];
+      /** Id */
+      id: number;
+      /** Industry */
+      industry: string | null;
+      /** Name */
+      name: string;
+      /** Notes */
+      notes: string | null;
+      /** Website */
+      website: string | null;
+    };
+    /** OrganizationIn */
+    OrganizationIn: {
+      /** Industry */
+      industry?: string | null;
+      /** Name */
+      name?: string | null;
+      /** Notes */
+      notes?: string | null;
+      /** Website */
+      website?: string | null;
+    };
+    /** OrganizationListItem */
+    OrganizationListItem: {
+      /** Contact Count */
+      contact_count: number;
+      /** Deal Count */
+      deal_count: number;
+      /** Id */
+      id: number;
+      /** Industry */
+      industry: string | null;
+      /** Name */
+      name: string;
+      /** Notes */
+      notes: string | null;
+      /** Open Pipeline Value */
+      open_pipeline_value: number;
+      /** Website */
+      website: string | null;
+    };
+    /** OrganizationOut */
+    OrganizationOut: {
+      /** Id */
+      id: number;
+      /** Industry */
+      industry: string | null;
+      /** Name */
+      name: string;
+      /** Notes */
+      notes: string | null;
+      /** Website */
+      website: string | null;
+    };
+    /** PipelineColumn */
+    PipelineColumn: {
+      /** Cards */
+      cards: components["schemas"]["DealOut"][];
+      /** Count */
+      count: number;
+      /** Expected */
+      expected: number;
+      /** Hidden Count */
+      hidden_count: number;
+      /**
+       * Stage
+       * @enum {string}
+       */
+      stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+      /** Total */
+      total: number;
+    };
+    /** PipelineOut */
+    PipelineOut: {
+      /** Columns */
+      columns: components["schemas"]["PipelineColumn"][];
+      /** Expected Revenue */
+      expected_revenue: number;
+      /** Late Count */
+      late_count: number;
+      /** Open Count */
+      open_count: number;
+      /** Open Value */
+      open_value: number;
+    };
+    /** StageBlock */
+    StageBlock: {
+      /** Count */
+      count: number;
+      /** Expected */
+      expected: number;
+      /**
+       * Stage
+       * @enum {string}
+       */
+      stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+      /** Value */
+      value: number;
+    };
+    /** TimelineEntry */
+    TimelineEntry: {
+      /** Contact Id */
+      contact_id: number | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Deal Id */
+      deal_id: number | null;
+      /** Description */
+      description: string;
+      /** Done */
+      done: boolean;
+      /** Follow Up Date */
+      follow_up_date: string | null;
+      /** From Value */
+      from_value: string | null;
+      /** Id */
+      id: number;
+      /** Is Automatic */
+      is_automatic: boolean;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "note" | "call" | "email" | "stage_change" | "status_change" | "deleted_link";
+      /** Label */
+      label?: string | null;
+      /** Label Id */
+      label_id?: number | null;
+      /** Label Type */
+      label_type?: ("contact" | "deal") | null;
+      /** To Value */
+      to_value: string | null;
+    };
+    /** TimelinePage */
+    TimelinePage: {
+      /** Items */
+      items: components["schemas"]["TimelineEntry"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** ValidationError */
+    ValidationError: {
+      /** Context */
+      ctx?: Record<string, never>;
+      /** Input */
+      input?: unknown;
+      /** Location */
+      loc: (string | number)[];
+      /** Message */
+      msg: string;
+      /** Error Type */
+      type: string;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    create_route_api_activities_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ActivityIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  create_route_api_activities_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
     };
-    delete_route_api_activities__activity_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                activity_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ActivityIn"];
+      };
     };
-    update_route_api_activities__activity_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                activity_id: number;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ActivityIn"];
-            };
+        content: {
+          "application/json": components["schemas"]["ActivityOut"];
         };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    done_route_api_activities__activity_id__done_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                activity_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DoneIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  delete_route_api_activities__activity_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        activity_id: number;
+      };
+      cookie?: never;
     };
-    list_route_api_contacts_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContactOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    create_route_api_contacts_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ContactIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContactOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  update_route_api_activities__activity_id__patch: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        activity_id: number;
+      };
+      cookie?: never;
     };
-    get_route_api_contacts__contact_id__get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                contact_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContactDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ActivityIn"];
+      };
     };
-    delete_route_api_contacts__contact_id__delete: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                contact_id: number;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["ActivityOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    update_route_api_contacts__contact_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                contact_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ContactIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContactOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  done_route_api_activities__activity_id__done_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        activity_id: number;
+      };
+      cookie?: never;
     };
-    preview_route_api_contacts__contact_id__delete_preview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                contact_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeletePreview"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DoneIn"];
+      };
     };
-    contact_route_api_contacts__contact_id__timeline_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-            };
-            header?: never;
-            path: {
-                contact_id: number;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TimelinePage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["ActivityOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    dashboard_route_api_dashboard_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DashboardOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  list_route_api_contacts_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    list_route_api_deals_get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DealOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["ContactOut"][];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    create_route_api_deals_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DealIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DealOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  create_route_api_contacts_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
     };
-    get_route_api_deals__deal_id__get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                deal_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DealOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ContactIn"];
+      };
     };
-    delete_route_api_deals__deal_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deal_id: number;
-            };
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["ContactOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    update_route_api_deals__deal_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                deal_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DealIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DealOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  get_route_api_contacts__contact_id__get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        contact_id: number;
+      };
+      cookie?: never;
     };
-    preview_route_api_deals__deal_id__delete_preview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deal_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeletePreview"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["ContactDetail"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    move_route_api_deals__deal_id__move_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                deal_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MoveIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DealOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  delete_route_api_contacts__contact_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        contact_id: number;
+      };
+      cookie?: never;
     };
-    deal_route_api_deals__deal_id__timeline_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-            };
-            header?: never;
-            path: {
-                deal_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TimelinePage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    health_api_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-        };
+  };
+  update_route_api_contacts__contact_id__patch: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        contact_id: number;
+      };
+      cookie?: never;
     };
-    list_route_api_organizations_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrganizationListItem"][];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ContactIn"];
+      };
     };
-    create_route_api_organizations_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrganizationIn"];
-            };
+        content: {
+          "application/json": components["schemas"]["ContactOut"];
         };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrganizationOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    get_route_api_organizations__org_id__get: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                org_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrganizationDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  preview_route_api_contacts__contact_id__delete_preview_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        contact_id: number;
+      };
+      cookie?: never;
     };
-    delete_route_api_organizations__org_id__delete: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                org_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["DeletePreview"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    update_route_api_organizations__org_id__patch: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path: {
-                org_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrganizationIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrganizationOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  contact_route_api_contacts__contact_id__timeline_get: {
+    parameters: {
+      query?: {
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        contact_id: number;
+      };
+      cookie?: never;
     };
-    preview_route_api_organizations__org_id__delete_preview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                org_id: number;
-            };
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeletePreview"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["TimelinePage"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
-    organization_route_api_organizations__org_id__timeline_get: {
-        parameters: {
-            query?: {
-                cursor?: string | null;
-            };
-            header?: never;
-            path: {
-                org_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TimelinePage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
+  };
+  dashboard_route_api_dashboard_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
     };
-    pipeline_route_api_pipeline_get: {
-        parameters: {
-            query?: {
-                closed_days?: string;
-            };
-            header?: {
-                "x-client-date"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PipelineOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["DashboardOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
     };
+  };
+  list_route_api_deals_get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DealOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_route_api_deals_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DealIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DealOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_route_api_deals__deal_id__get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        deal_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DealOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_route_api_deals__deal_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        deal_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_route_api_deals__deal_id__patch: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        deal_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DealIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DealOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preview_route_api_deals__deal_id__delete_preview_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        deal_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeletePreview"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  move_route_api_deals__deal_id__move_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        deal_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MoveIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DealOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  deal_route_api_deals__deal_id__timeline_get: {
+    parameters: {
+      query?: {
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        deal_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TimelinePage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  health_api_health_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+    };
+  };
+  list_route_api_organizations_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationListItem"][];
+        };
+      };
+    };
+  };
+  create_route_api_organizations_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrganizationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_route_api_organizations__org_id__get: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        org_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_route_api_organizations__org_id__delete: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        org_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_route_api_organizations__org_id__patch: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path: {
+        org_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrganizationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrganizationOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preview_route_api_organizations__org_id__delete_preview_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeletePreview"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  organization_route_api_organizations__org_id__timeline_get: {
+    parameters: {
+      query?: {
+        cursor?: string | null;
+      };
+      header?: never;
+      path: {
+        org_id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TimelinePage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  pipeline_route_api_pipeline_get: {
+    parameters: {
+      query?: {
+        closed_days?: string;
+      };
+      header?: {
+        "x-client-date"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PipelineOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
 }

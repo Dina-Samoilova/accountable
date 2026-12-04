@@ -1,0 +1,10 @@
+frontend/src/api/schema.d.ts
+frontend/src/api/openapi.json
+package-lock.json
+node_modules
+test-results
+course
+community_contributions
+docs
+docs/mockups
+.playwright-mcp

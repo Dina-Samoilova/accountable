@@ -22,9 +22,10 @@ export function isWholeNumber(value: unknown): value is number {
 import { z } from "zod";
 
 /** Wraps a checker (field -> message) as a Zod schema, so React Hook Form shows each message under its field. */
-export function schemaFromChecker(check: (values: any) => Record<string, string>) {
+// `never` accepts any checker; the form decides the values' shape, the checker validates it.
+export function schemaFromChecker(check: (values: never) => Record<string, string>) {
   return z.any().superRefine((values, ctx) => {
-    for (const [field, message] of Object.entries(check(values ?? {}))) {
+    for (const [field, message] of Object.entries(check((values ?? {}) as never))) {
       ctx.addIssue({ code: "custom", path: [field], message });
     }
   });

@@ -1,28 +1,42 @@
 import { type APIRequestContext, type Page, expect, test as base } from "@playwright/test";
+import type {
+  Activity,
+  Contact,
+  ContactDetail,
+  Dashboard,
+  Deal,
+  Organization,
+  OrganizationDetail,
+  OrganizationListItem,
+  Pipeline,
+  TimelinePage,
+} from "../frontend/src/api/types";
 
 export const API = "http://localhost:8001/api";
 
 // Chrome logs a console error for every 4xx the API sends. A 409 or 422 is the app saying "no" to a form,
 // which the screen handles, so those two don't count. Any other console error fails the test.
-const EXPECTED_REFUSALS = /Failed to load resource: the server responded with a status of (409|422)/;
+const EXPECTED_REFUSALS =
+  /Failed to load resource: the server responded with a status of (409|422)/;
 
 interface Extras {
-  /** Let one more kind of console error through, for a test that provokes it on purpose */
-  allowConsoleError: (pattern: RegExp) => void;
   api: APIRequestContext;
 }
 
+const allowed: RegExp[] = [];
+
+/** Let one more kind of console error through, for a test that provokes it on purpose */
+export function allowConsoleError(pattern: RegExp) {
+  allowed.push(pattern);
+}
+
 export const test = base.extend<Extras>({
-  allowConsoleError: async ({}, use) => {
-    // Filled in by the page fixture below through a shared list.
-    await use((pattern) => allowed.push(pattern));
-  },
-  api: async ({ playwright }, use) => {
+  api: async ({ playwright }, provide) => {
     const ctx = await playwright.request.newContext({ baseURL: API + "/" });
-    await use(ctx);
+    await provide(ctx);
     await ctx.dispose();
   },
-  page: async ({ page, playwright }, use) => {
+  page: async ({ page, playwright }, provide) => {
     allowed.length = 0;
     const problems: string[] = [];
     page.on("console", (message) => {
@@ -46,24 +60,60 @@ export const test = base.extend<Extras>({
     expect(reset.ok(), "the test database should reset").toBe(true);
     await ctx.dispose();
 
-    await use(page);
+    await provide(page);
     expect(problems, "console errors and outside requests").toEqual([]);
   },
 });
 
-const allowed: RegExp[] = [];
-
 export { expect };
 export type { Page };
 
+/** What each API path returns, so the tests read typed records. */
+type Response<P extends string> = P extends `/${string}/timeline`
+  ? TimelinePage
+  : P extends "/organizations"
+    ? OrganizationListItem[]
+    : P extends `/organizations/${number}`
+      ? OrganizationDetail
+      : P extends "/contacts"
+        ? Contact[]
+        : P extends `/contacts/${number}`
+          ? ContactDetail
+          : P extends `/deals${"" | `?${string}`}`
+            ? Deal[]
+            : P extends `/deals/${number}`
+              ? Deal
+              : P extends "/activities"
+                ? Activity[]
+                : P extends `/pipeline${string}`
+                  ? Pipeline
+                  : P extends "/dashboard"
+                    ? Dashboard
+                    : unknown;
+
+/** What a POST returns. */
+type Created<P extends string> = P extends "/organizations"
+  ? Organization
+  : P extends "/contacts"
+    ? Contact
+    : P extends "/deals" | `/deals/${number}/move`
+      ? Deal
+      : P extends "/activities"
+        ? Activity
+        : unknown;
+
 /** Small helpers over the API, for setting up a test faster than clicking through forms. */
-export async function post<T = any>(api: APIRequestContext, path: string, body: unknown): Promise<T> {
+export async function post<P extends string>(
+  api: APIRequestContext,
+  path: P,
+  body: unknown,
+): Promise<Created<P>> {
   const res = await api.post(path.replace(/^\//, ""), { data: body });
   expect(res.ok(), `${path}: ${await res.text()}`).toBe(true);
   return res.json();
 }
 
-export async function get<T = any>(api: APIRequestContext, path: string): Promise<T> {
+export async function get<P extends string>(api: APIRequestContext, path: P): Promise<Response<P>> {
   const res = await api.get(path.replace(/^\//, ""), { headers: { "X-Client-Date": todayUtc() } });
   expect(res.ok(), `${path}: ${await res.text()}`).toBe(true);
   return res.json();
@@ -78,4 +128,10 @@ export function addDaysIso(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
+}
+
+/** A record the test expects to exist: fails with a clear message instead of a type error later. */
+export function must<T>(value: T | null | undefined, what = "record"): T {
+  if (value === null || value === undefined) throw new Error(`expected a ${what}`);
+  return value;
 }

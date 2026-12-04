@@ -1,4 +1,4 @@
-import { expect, get, test } from "./fixtures";
+import { allowConsoleError, expect, get, test } from "./fixtures";
 
 const SECTIONS = [
   { path: "/", heading: "Dashboard", rail: "Dashboard" },
@@ -14,9 +14,15 @@ test.describe("every page", () => {
       await page.goto(s.path);
       await expect(page.getByRole("heading", { level: 1, name: s.heading })).toBeVisible();
       const rail = page.getByRole("navigation", { name: "Main" });
-      await expect(rail.getByRole("link", { name: s.rail })).toHaveAttribute("aria-current", "page");
+      await expect(rail.getByRole("link", { name: s.rail })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
       for (const other of SECTIONS.filter((o) => o.rail !== s.rail)) {
-        await expect(rail.getByRole("link", { name: other.rail })).not.toHaveAttribute("aria-current", "page");
+        await expect(rail.getByRole("link", { name: other.rail })).not.toHaveAttribute(
+          "aria-current",
+          "page",
+        );
       }
     });
   }
@@ -46,7 +52,9 @@ test.describe("every page", () => {
     }
   });
 
-  test("an unknown address shows a not-found page, and an unknown record says so", async ({ page, allowConsoleError }) => {
+  test("an unknown address shows a not-found page, and an unknown record says so", async ({
+    page,
+  }) => {
     await page.goto("/nothing-here");
     await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
     allowConsoleError(/status of 404/);
@@ -59,7 +67,9 @@ test.describe("every page", () => {
     await expect(page.getByTestId("headline-expected")).toBeVisible(); // money is set in JetBrains Mono
     const fonts = await page.evaluate(async () => {
       await document.fonts.ready;
-      return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, ""));
+      return [...document.fonts]
+        .filter((f) => f.status === "loaded")
+        .map((f) => f.family.replace(/"/g, ""));
     });
     expect(fonts).toEqual(expect.arrayContaining(["Instrument Sans", "JetBrains Mono"]));
   });

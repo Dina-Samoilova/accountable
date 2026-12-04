@@ -9,7 +9,13 @@ import { STAGE_COLOR } from "../deals/stages";
 import styles from "./pipeline.module.css";
 
 /** The card's content. Memoized on its own: the draggable wrapper above it redraws on every drag update. */
-export const CardView = memo(function CardView({ deal, overlay }: { deal: Deal; overlay?: boolean }) {
+export const CardView = memo(function CardView({
+  deal,
+  overlay,
+}: {
+  deal: Deal;
+  overlay?: boolean;
+}) {
   return (
     <div className={[styles.cardBody, overlay ? styles.overlay : ""].join(" ")}>
       <div className={styles.cardTop}>
@@ -54,6 +60,7 @@ export const Card = memo(function Card({ deal }: { deal: Deal }) {
       {...attributes}
       {...listeners}
       role="button"
+      tabIndex={0}
       aria-label={`${deal.name}, ${money(deal.value)}`}
       aria-roledescription="draggable card"
       data-testid="card"

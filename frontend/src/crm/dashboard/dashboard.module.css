@@ -154,6 +154,8 @@
 }
 .funnelBar {
   display: flex;
+  border: 0;
+  cursor: default;
   align-items: center;
   justify-content: center;
   height: 32px;
@@ -186,6 +188,9 @@
   box-shadow: var(--shadow-pop);
 }
 .hasTip {
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: help;
   text-decoration: underline dotted;
   text-underline-offset: 4px;

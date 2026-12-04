@@ -16,13 +16,17 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
             <div className={styles.funnelTrack}>
               <Tooltip.Root>
                 <Tooltip.Trigger asChild>
-                  <div
+                  <button
+                    type="button"
                     className={styles.funnelBar}
-                    style={{ width: `${width}%`, background: STAGE_COLOR[s.stage].solid, color: STAGE_COLOR[s.stage].text }}
-                    tabIndex={0}
+                    style={{
+                      width: `${width}%`,
+                      background: STAGE_COLOR[s.stage].solid,
+                      color: STAGE_COLOR[s.stage].text,
+                    }}
                   >
                     {STAGE_LABEL[s.stage]}
-                  </div>
+                  </button>
                 </Tooltip.Trigger>
                 <Tooltip.Portal>
                   <Tooltip.Content className={styles.tip} sideOffset={6}>
@@ -34,7 +38,11 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
             </div>
             <div className={styles.funnelFigures}>
               <span className="num">{moneyShort(s.value)}</span>
-              <span className={`muted ${styles.funnelShare}`}>{s.share === null ? "Deals created" : `${s.share}% from ${STAGE_LABEL[steps[i - 1].stage]}`}</span>
+              <span className={`muted ${styles.funnelShare}`}>
+                {s.share === null
+                  ? "Deals created"
+                  : `${s.share}% from ${STAGE_LABEL[steps[i - 1].stage]}`}
+              </span>
             </div>
           </li>
         );

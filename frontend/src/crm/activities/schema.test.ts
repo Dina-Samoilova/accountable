@@ -16,13 +16,21 @@ describe("isOverdue", () => {
 });
 
 describe("activity form", () => {
-  const base = { kind: "call", description: "Hello", date: "2026-12-04", contact_id: 1, deal_id: null };
+  const base = {
+    kind: "call",
+    description: "Hello",
+    date: "2026-12-04",
+    contact_id: 1,
+    deal_id: null,
+  };
   it("refuses done without a follow-up date", () => {
     const r = activitySchema.safeParse({ ...base, done: true, follow_up_date: "" });
     expect(r.success).toBe(false);
     expect(r.error?.issues[0].message).toBe("Add a follow-up date first");
   });
   it("accepts done with a follow-up date", () => {
-    expect(activitySchema.safeParse({ ...base, done: true, follow_up_date: "2026-12-01" }).success).toBe(true);
+    expect(
+      activitySchema.safeParse({ ...base, done: true, follow_up_date: "2026-12-01" }).success,
+    ).toBe(true);
   });
 });

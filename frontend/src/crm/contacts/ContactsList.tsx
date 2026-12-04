@@ -1,10 +1,9 @@
-import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Contact, Status } from "../../api/types";
 import { Button } from "../../components/Button";
-import { DataTable } from "../../components/DataTable";
+import { type Column, DataTable } from "../../components/DataTable";
 import { EmptyState } from "../../components/EmptyState";
 import { PageHeader } from "../../components/PageHeader";
 import { SearchBox } from "../../components/SearchBox";
@@ -15,34 +14,67 @@ import { useContacts, useDeleteContact } from "./api";
 import { ContactForm } from "./ContactForm";
 import { STATUS_LABEL, StatusChip } from "./StatusChip";
 
-const searchText = (c: Contact) => [c.name, c.organization_name, c.job_title, c.email, c.phone, STATUS_LABEL[c.status]];
+const searchText = (c: Contact) => [
+  c.name,
+  c.organization_name,
+  c.job_title,
+  c.email,
+  c.phone,
+  STATUS_LABEL[c.status],
+];
 
 const dash = <span className="muted">-</span>;
 
-const columns: ColumnDef<Contact, any>[] = [
-  { accessorKey: "name", header: "Name", meta: { width: "1.6fr" }, cell: (c) => <strong>{c.getValue()}</strong> },
+const columns: Column<Contact>[] = [
   {
-    id: "organization_name", accessorFn: (r) => r.organization_name ?? undefined,
+    id: "name",
+    header: "Name",
+    width: "1.6fr",
+    value: (c) => c.name,
+    cell: (_c, name) => <strong>{name as string}</strong>,
+  },
+  {
+    id: "organization_name",
     header: "Organization",
-    meta: { width: "1.6fr" },
-    sortUndefined: "last",
-    cell: (c) =>
-      c.row.original.organization_id ? (
-        <Link to={`/organizations/${c.row.original.organization_id}`} onClick={(e) => e.stopPropagation()}>
-          {c.getValue()}
+    width: "1.6fr",
+    value: (c) => c.organization_name ?? undefined,
+    cell: (c, name) =>
+      c.organization_id ? (
+        <Link to={`/organizations/${c.organization_id}`} onClick={(e) => e.stopPropagation()}>
+          {name as string}
         </Link>
       ) : (
         dash
       ),
   },
-  { id: "job_title", accessorFn: (r) => r.job_title ?? undefined, header: "Job title", meta: { width: "1.2fr" }, sortUndefined: "last", cell: (c) => c.getValue() ?? dash },
-  { id: "email", accessorFn: (r) => r.email ?? undefined, header: "Email", meta: { width: "1.8fr" }, sortUndefined: "last", cell: (c) => c.getValue() ?? dash },
-  { id: "phone", accessorFn: (r) => r.phone ?? undefined, header: "Phone", meta: { width: "1fr", mono: true }, sortUndefined: "last", cell: (c) => c.getValue() ?? dash },
   {
-    accessorKey: "status",
+    id: "job_title",
+    header: "Job title",
+    width: "1.2fr",
+    value: (c) => c.job_title ?? undefined,
+    cell: (_c, jobTitle) => (jobTitle as string | undefined) ?? dash,
+  },
+  {
+    id: "email",
+    header: "Email",
+    width: "1.8fr",
+    value: (c) => c.email ?? undefined,
+    cell: (_c, email) => (email as string | undefined) ?? dash,
+  },
+  {
+    id: "phone",
+    header: "Phone",
+    width: "1fr",
+    mono: true,
+    value: (c) => c.phone ?? undefined,
+    cell: (_c, phone) => (phone as string | undefined) ?? dash,
+  },
+  {
+    id: "status",
     header: "Status",
-    meta: { width: "110px" },
-    cell: (c) => <StatusChip status={c.getValue()} />,
+    width: "110px",
+    value: (c) => c.status,
+    cell: (c) => <StatusChip status={c.status} />,
   },
 ];
 
@@ -67,7 +99,10 @@ export function ContactsList() {
     return c;
   }, [data]);
 
-  const byStatus = useMemo(() => (filter === "all" ? data : data?.filter((c) => c.status === filter)), [data, filter]);
+  const byStatus = useMemo(
+    () => (filter === "all" ? data : data?.filter((c) => c.status === filter)),
+    [data, filter],
+  );
   const rows = useSearch(byStatus, searchText, query);
 
   return (
@@ -103,7 +138,7 @@ export function ContactsList() {
           columns={columns}
           getRowId={(c) => String(c.id)}
           onRowClick={(c) => navigate(`/contacts/${c.id}`)}
-          initialSort={[{ id: "name", desc: false }]}
+          initialSort={{ id: "name", desc: false }}
           menu={(c) => ({
             label: `Actions for ${c.name}`,
             items: [
@@ -113,14 +148,20 @@ export function ContactsList() {
           })}
           empty={
             data.length === 0 ? (
-              <EmptyState text="No contacts yet." actionLabel="Add contact" onAction={() => setAdding(true)} />
+              <EmptyState
+                text="No contacts yet."
+                actionLabel="Add contact"
+                onAction={() => setAdding(true)}
+              />
             ) : undefined
           }
         />
       )}
 
       {adding && <ContactForm open onOpenChange={setAdding} />}
-      {editing && <ContactForm open onOpenChange={(o) => !o && setEditing(null)} contact={editing} />}
+      {editing && (
+        <ContactForm open onOpenChange={(o) => !o && setEditing(null)} contact={editing} />
+      )}
       <DeleteDialog
         kind="contact"
         record={deleting}

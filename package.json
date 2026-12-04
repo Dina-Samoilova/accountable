@@ -11,13 +11,27 @@
     "seed": "uv run python -m backend.seed",
     "types": "uv run python -m backend.main --openapi frontend/src/api/openapi.json && openapi-typescript frontend/src/api/openapi.json -o frontend/src/api/schema.d.ts",
     "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
-    "test:backend": "uv run pytest",
+    "test:backend": "uv run pytest --cov",
     "test:frontend": "npm run test -w frontend",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "format": "prettier --write frontend e2e playwright.config.ts eslint.config.mjs && uv run ruff format backend",
+    "check:format": "prettier --check frontend e2e playwright.config.ts eslint.config.mjs && uv run ruff format --check backend",
+    "check:lint": "eslint . && uv run ruff check backend",
+    "check:types": "tsc --noEmit -p frontend && uv run ty check backend",
+    "check:secrets": "gitleaks dir . --config .gitleaks.toml --no-banner",
+    "check:quick": "npm run check:format && npm run check:lint && npm run check:types && npm run check:secrets && npm run test:backend && npm run test:frontend",
+    "check": "npm run check:format && npm run check:lint && npm run check:types && npm run check:secrets && npm test"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
     "concurrently": "^10.1.0",
-    "openapi-typescript": "^7.13.0"
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.74.0"
   }
 }

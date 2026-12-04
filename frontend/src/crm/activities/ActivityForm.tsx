@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
-import { Controller, type Resolver, useForm } from "react-hook-form";
+import { type Control, Controller, type Resolver, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import type { TimelineEntry } from "../../api/types";
 import { Button } from "../../components/Button";
@@ -18,7 +18,15 @@ import { useSaveActivity } from "./api";
 import { KindToggle } from "./KindToggle";
 import { type ActivityFormValues, activitySchema } from "./schema";
 
-const FIELDS = ["kind", "description", "date", "follow_up_date", "contact_id", "deal_id", "done"] as const;
+const FIELDS = [
+  "kind",
+  "description",
+  "date",
+  "follow_up_date",
+  "contact_id",
+  "deal_id",
+  "done",
+] as const;
 
 interface Props {
   open: boolean;
@@ -31,7 +39,11 @@ interface Props {
 
 export function ActivityForm({ open, onOpenChange, activity, target }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={activity ? "Edit activity" : "Log activity"}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={activity ? "Edit activity" : "Log activity"}
+    >
       <Body activity={activity} target={target} onClose={() => onOpenChange(false)} />
     </Dialog>
   );
@@ -41,6 +53,91 @@ interface FormValues extends ActivityFormValues {
   link_type: "contact" | "deal";
   contact_id: number | null;
   deal_id: number | null;
+}
+
+type Target = { contactId?: number; dealId?: number };
+
+/** Only the chosen kind of link is kept. */
+function withChosenLink(values: FormValues) {
+  return {
+    contact_id: values.link_type === "contact" ? values.contact_id : null,
+    deal_id: values.link_type === "deal" ? values.deal_id : null,
+  };
+}
+
+const resolver: Resolver<FormValues> = (values, context, options) =>
+  (zodResolver(activitySchema) as Resolver<FormValues>)(
+    { ...values, ...withChosenLink(values) },
+    context,
+    options,
+  );
+
+function linkDefaults(activity?: TimelineEntry, target?: Target) {
+  const dealId = target?.dealId ?? activity?.deal_id ?? null;
+  return {
+    link_type: dealId ? ("deal" as const) : ("contact" as const),
+    contact_id: target?.contactId ?? activity?.contact_id ?? null,
+    deal_id: dealId,
+  };
+}
+
+function activityDefaults(activity?: TimelineEntry, target?: Target): FormValues {
+  return {
+    kind: activity?.kind ?? "note",
+    description: activity?.description ?? "",
+    date: activity?.date ?? todayLocal(),
+    follow_up_date: activity?.follow_up_date ?? "",
+    ...linkDefaults(activity, target),
+  };
+}
+
+/** The link can only be chosen when logging a new entry. */
+function saveValues(values: FormValues, isNew: boolean) {
+  return {
+    kind: values.kind,
+    description: values.description,
+    date: values.date,
+    follow_up_date: values.follow_up_date || null,
+    ...(isNew ? withChosenLink(values) : {}),
+  };
+}
+
+interface PickerOption {
+  id: number;
+  label: string;
+  detail: string | null;
+}
+
+function LinkPicker({
+  linkType,
+  control,
+  contactOptions,
+  dealOptions,
+  error,
+}: {
+  linkType: FormValues["link_type"];
+  control: Control<FormValues>;
+  contactOptions: PickerOption[];
+  dealOptions: PickerOption[];
+  error?: string;
+}) {
+  const isContact = linkType === "contact";
+  return (
+    <Controller
+      control={control}
+      name={isContact ? "contact_id" : "deal_id"}
+      render={({ field }) => (
+        <RecordPicker
+          label={isContact ? "Contact" : "Deal"}
+          value={field.value}
+          onChange={field.onChange}
+          options={isContact ? contactOptions : dealOptions}
+          placeholder={isContact ? "Pick a contact" : "Pick a deal"}
+          error={error}
+        />
+      )}
+    />
+  );
 }
 
 function Body({
@@ -72,48 +169,18 @@ function Body({
     control,
     handleSubmit,
     setError,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
-    resolver: ((values, context, options) =>
-      (zodResolver(activitySchema) as Resolver<FormValues>)(
-        {
-          ...values,
-          contact_id: values.link_type === "contact" ? values.contact_id : null,
-          deal_id: values.link_type === "deal" ? values.deal_id : null,
-        },
-        context,
-        options,
-      )) as Resolver<FormValues>,
-    defaultValues: {
-      kind: activity?.kind ?? "note",
-      description: activity?.description ?? "",
-      date: activity?.date ?? todayLocal(),
-      follow_up_date: activity?.follow_up_date ?? "",
-      link_type: (target?.dealId ?? activity?.deal_id) ? "deal" : "contact",
-      contact_id: target?.contactId ?? activity?.contact_id ?? null,
-      deal_id: target?.dealId ?? activity?.deal_id ?? null,
-    },
+    resolver,
+    defaultValues: activityDefaults(activity, target),
   });
-  const linkType = watch("link_type");
+  const linkType = useWatch({ control, name: "link_type" });
 
   const submit = handleSubmit(async (values) => {
     setProblem(null);
     try {
-      await save.mutateAsync({
-        id: activity?.id,
-        values: {
-          kind: values.kind,
-          description: values.description,
-          date: values.date,
-          follow_up_date: values.follow_up_date || null,
-          ...(activity ? {} : {
-            contact_id: values.link_type === "contact" ? values.contact_id : null,
-            deal_id: values.link_type === "deal" ? values.deal_id : null,
-          }),
-        },
-      });
+      await save.mutateAsync({ id: activity?.id, values: saveValues(values, !activity) });
       toast.success(activity ? "Activity saved" : "Activity logged");
       onClose();
     } catch (err) {
@@ -144,43 +211,28 @@ function Body({
               },
             })}
           />
-          {linkType === "contact" ? (
-            <Controller
-              control={control}
-              name="contact_id"
-              render={({ field }) => (
-                <RecordPicker
-                  label="Contact"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={contactOptions}
-                  placeholder="Pick a contact"
-                  error={errors.contact_id?.message}
-                />
-              )}
-            />
-          ) : (
-            <Controller
-              control={control}
-              name="deal_id"
-              render={({ field }) => (
-                <RecordPicker
-                  label="Deal"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={dealOptions}
-                  placeholder="Pick a deal"
-                  error={errors.contact_id?.message}
-                />
-              )}
-            />
-          )}
+          <LinkPicker
+            linkType={linkType}
+            control={control}
+            contactOptions={contactOptions}
+            dealOptions={dealOptions}
+            error={errors.contact_id?.message}
+          />
         </div>
       )}
-      <TextArea label="Description" rows={3} error={errors.description?.message} {...register("description")} />
+      <TextArea
+        label="Description"
+        rows={3}
+        error={errors.description?.message}
+        {...register("description")}
+      />
       <div className={styles.grid}>
         <DateField label="Date" error={errors.date?.message} {...register("date")} />
-        <DateField label="Follow-up date (optional)" error={errors.follow_up_date?.message} {...register("follow_up_date")} />
+        <DateField
+          label="Follow-up date (optional)"
+          error={errors.follow_up_date?.message}
+          {...register("follow_up_date")}
+        />
       </div>
       <div className={styles.footer}>
         <Button onClick={onClose}>Cancel</Button>

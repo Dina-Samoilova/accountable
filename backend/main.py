@@ -12,7 +12,15 @@ from backend import seed as seed_mod
 from backend.core import db, settings
 from backend.core.errors import register_handlers
 from backend.core.today import utc_today
-from backend.crm import activities, contacts, dashboard, deals, organizations, pipeline, tables, timeline  # noqa: F401  (tables registers the CRM tables on the shared metadata)
+from backend.crm import (
+    activities,
+    contacts,
+    dashboard,
+    deals,
+    organizations,
+    pipeline,
+    timeline,
+)  # noqa: F401  (tables registers the CRM tables on the shared metadata)
 
 
 def create_app(seed_on_start: bool = True) -> FastAPI:

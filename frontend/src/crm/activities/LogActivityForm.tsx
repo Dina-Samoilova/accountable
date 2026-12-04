@@ -17,7 +17,15 @@ interface Props {
   dealId?: number;
 }
 
-const FIELDS = ["kind", "description", "date", "follow_up_date", "contact_id", "deal_id", "done"] as const;
+const FIELDS = [
+  "kind",
+  "description",
+  "date",
+  "follow_up_date",
+  "contact_id",
+  "deal_id",
+  "done",
+] as const;
 
 /** The "Log activity" form at the top of a record's timeline. */
 export function LogActivityForm({ contactId, dealId }: Props) {
@@ -76,7 +84,11 @@ export function LogActivityForm({ contactId, dealId }: Props) {
       />
       <div className={styles.logRow}>
         <DateField label="Date" error={errors.date?.message} {...register("date")} />
-        <DateField label="Follow-up date (optional)" error={errors.follow_up_date?.message} {...register("follow_up_date")} />
+        <DateField
+          label="Follow-up date (optional)"
+          error={errors.follow_up_date?.message}
+          {...register("follow_up_date")}
+        />
         <Button type="submit" variant="primary" disabled={isSubmitting}>
           Log activity
         </Button>

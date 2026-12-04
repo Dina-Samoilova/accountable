@@ -49,7 +49,8 @@ def test_a_raced_duplicate_contact_email_is_a_409_not_a_500(client, monkeypatch)
 
     monkeypatch.setattr(contacts_mod, "_check_duplicate", skip_first)
     r = client.post(
-        "/api/contacts", json={"name": "Other", "email": existing["email"].upper(), "status": "lead"}
+        "/api/contacts",
+        json={"name": "Other", "email": existing["email"].upper(), "status": "lead"},
     )
     assert r.status_code == 409
     assert r.json()["id"] == existing["id"]
@@ -75,7 +76,13 @@ def test_ids_too_big_for_sqlite_are_404_or_422_not_500(client):
     org = make_org(client)
     assert client.get("/api/deals/99999999999999999999").status_code == 404
     assert client.get("/api/contacts/99999999999999999999/timeline").status_code == 404
-    body = {"name": "x", "organization_id": 10**30, "stage": "new", "value": 1, "close_date": "2030-01-01"}
+    body = {
+        "name": "x",
+        "organization_id": 10**30,
+        "stage": "new",
+        "value": 1,
+        "close_date": "2030-01-01",
+    }
     assert client.post("/api/deals", json=body).status_code == 422
     body["organization_id"] = org["id"]
     assert client.post("/api/deals", json=body).status_code == 201
@@ -132,6 +139,7 @@ def test_reads_do_not_take_the_write_lock(client):
     from backend.core import db
 
     path = db.get_engine().url.database
+    assert path is not None
     other = sqlite3.connect(path, isolation_level=None, timeout=0.2)
     other.execute("BEGIN IMMEDIATE")  # another writer holds the lock
     try:

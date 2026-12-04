@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
-import { Controller, type Resolver, useForm } from "react-hook-form";
+import { Controller, type Resolver, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import type { Deal, Stage } from "../../api/types";
 import { Button } from "../../components/Button";
@@ -20,7 +20,15 @@ import { useSaveDeal } from "./api";
 import { type DealFormValues, makeDealSchema } from "./schema";
 import { DEFAULT_PROBABILITY, STAGES, STAGE_LABEL, isOpen } from "./stages";
 
-const FIELDS = ["name", "organization_id", "contact_id", "stage", "value", "probability", "close_date"] as const;
+const FIELDS = [
+  "name",
+  "organization_id",
+  "contact_id",
+  "stage",
+  "value",
+  "probability",
+  "close_date",
+] as const;
 const STAGE_OPTIONS = STAGES.map((s) => ({ value: s, label: STAGE_LABEL[s] }));
 
 interface Props {
@@ -38,6 +46,35 @@ export function DealForm({ open, onOpenChange, deal, initial, onSaved }: Props) 
       <Body deal={deal} initial={initial} onClose={() => onOpenChange(false)} onSaved={onSaved} />
     </Dialog>
   );
+}
+
+function dealDefaults(
+  deal: Deal | undefined,
+  initial: Partial<DealFormValues> | undefined,
+  today: string,
+): DealFormValues {
+  if (deal) {
+    return {
+      name: deal.name,
+      organization_id: deal.organization_id,
+      contact_id: deal.contact_id,
+      stage: deal.stage,
+      value: deal.value,
+      probability: deal.probability,
+      close_date: deal.close_date ?? "",
+    };
+  }
+  const stage = initial?.stage ?? "new";
+  return {
+    name: "",
+    organization_id: null,
+    contact_id: null,
+    stage,
+    value: null,
+    probability: DEFAULT_PROBABILITY[stage],
+    close_date: isOpen(stage) ? addDays(today, 30) : today,
+    ...initial,
+  };
 }
 
 function Body({
@@ -60,19 +97,7 @@ function Body({
   const originalClosed = originalStage !== null && !isOpen(originalStage);
   const today = todayLocal();
 
-  const defaults: DealFormValues = useMemo(() => {
-    const stage = deal?.stage ?? initial?.stage ?? "new";
-    return {
-      name: deal?.name ?? initial?.name ?? "",
-      organization_id: deal ? deal.organization_id : (initial?.organization_id ?? null),
-      contact_id: deal ? deal.contact_id : (initial?.contact_id ?? null),
-      stage,
-      value: deal?.value ?? initial?.value ?? null,
-      probability: deal?.probability ?? initial?.probability ?? DEFAULT_PROBABILITY[stage],
-      close_date: deal ? (deal.close_date ?? "") : (initial?.close_date ?? (isOpen(stage) ? addDays(today, 30) : today)),
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const [defaults] = useState(() => dealDefaults(deal, initial, today));
 
   const resolver: Resolver<DealFormValues> = (values, context, options) =>
     (
@@ -87,16 +112,18 @@ function Body({
     handleSubmit,
     setError,
     setValue,
-    watch,
     formState: { errors, isSubmitting },
   } = useForm<DealFormValues>({ resolver, defaultValues: defaults });
 
-  const orgId = watch("organization_id");
-  const stage = watch("stage");
+  const orgId = useWatch({ control, name: "organization_id" });
+  const stage = useWatch({ control, name: "stage" });
   const closingNow = !isOpen(stage) && stage !== originalStage;
   const reopening = originalClosed && isOpen(stage);
 
-  const orgOptions = useMemo(() => (organizations ?? []).map((o) => ({ id: o.id, label: o.name })), [organizations]);
+  const orgOptions = useMemo(
+    () => (organizations ?? []).map((o) => ({ id: o.id, label: o.name })),
+    [organizations],
+  );
   const orgName = orgOptions.find((o) => o.id === orgId)?.label;
   const contactOptions = useMemo(
     () =>
@@ -137,7 +164,7 @@ function Body({
   return (
     <form onSubmit={submit} className={styles.form} noValidate>
       {problem?.message && <p className={styles.problem}>{problem.message}</p>}
-      <TextField label="Name" autoFocus error={errors.name?.message} {...register("name")} />
+      <TextField label="Name" error={errors.name?.message} {...register("name")} />
       <div className={styles.grid}>
         <Controller
           control={control}
@@ -183,7 +210,12 @@ function Body({
           control={control}
           name="value"
           render={({ field }) => (
-            <MoneyField label="Value" value={field.value} onChange={field.onChange} error={errors.value?.message} />
+            <MoneyField
+              label="Value"
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.value?.message}
+            />
           )}
         />
         <Controller

@@ -6,7 +6,11 @@ import type { ContactFormValues } from "./schema";
 
 /** Pass `enabled: false` to wait, for example until a search box is used. */
 export const useContacts = (options: { enabled?: boolean } = {}) =>
-  useQuery({ queryKey: keys.contacts, queryFn: () => get<Contact[]>("/contacts"), enabled: options.enabled ?? true });
+  useQuery({
+    queryKey: keys.contacts,
+    queryFn: () => get<Contact[]>("/contacts"),
+    enabled: options.enabled ?? true,
+  });
 
 export const useContact = (id: number) =>
   useQuery({ queryKey: keys.contact(id), queryFn: () => get<ContactDetail>(`/contacts/${id}`) });

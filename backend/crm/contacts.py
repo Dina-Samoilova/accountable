@@ -7,7 +7,7 @@ from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
 
-from backend.core.db import transaction
+from backend.core.db import inserted_id, transaction
 from backend.core.errors import DuplicateError, NotFound, RuleError
 from backend.core.today import get_today, utc_now
 from backend.crm import activities as activities_mod
@@ -39,7 +39,9 @@ def get_row(conn: Connection, contact_id: int):
     return row
 
 
-def list_all(conn: Connection, status: str | None = None, organization_id: int | None = None) -> list[dict]:
+def list_all(
+    conn: Connection, status: str | None = None, organization_id: int | None = None
+) -> list[dict]:
     query = _select().order_by(func.lower(contacts.c.name), contacts.c.id)
     if status:
         query = query.where(contacts.c.status == status)
@@ -62,13 +64,17 @@ def _check_duplicate(conn: Connection, key: str | None, own_id: int | None = Non
         query = query.where(contacts.c.id != own_id)
     existing = conn.execute(query).first()
     if existing:
-        raise DuplicateError(existing.id, existing.name, f"{existing.name} already uses this email.")
+        raise DuplicateError(
+            existing.id, existing.name, f"{existing.name} already uses this email."
+        )
 
 
 def _check_organization(conn: Connection, org_id: int | None) -> None:
-    if org_id is not None and conn.execute(
-        select(organizations.c.id).where(organizations.c.id == org_id)
-    ).first() is None:
+    if (
+        org_id is not None
+        and conn.execute(select(organizations.c.id).where(organizations.c.id == org_id)).first()
+        is None
+    ):
         raise RuleError({"organization_id": "Pick an organization"})
 
 
@@ -79,11 +85,13 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
     _check_organization(conn, cleaned["organization_id"])
     now = now or utc_now()
     try:
-        result = conn.execute(insert(contacts).values(**cleaned, email_key=key, created_at=now, updated_at=now))
+        result = conn.execute(
+            insert(contacts).values(**cleaned, email_key=key, created_at=now, updated_at=now)
+        )
     except IntegrityError:
         _check_duplicate(conn, key)  # a save that raced this one: report it as a duplicate
         raise
-    return present(get_row(conn, result.inserted_primary_key[0]))
+    return present(get_row(conn, inserted_id(result)))
 
 
 def update_contact(conn: Connection, contact_id: int, changes: dict, today: date) -> dict:
@@ -96,7 +104,9 @@ def update_contact(conn: Connection, contact_id: int, changes: dict, today: date
     _check_organization(conn, cleaned["organization_id"])
     try:
         conn.execute(
-            update(contacts).where(contacts.c.id == contact_id).values(**cleaned, email_key=key, updated_at=utc_now())
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(**cleaned, email_key=key, updated_at=utc_now())
         )
     except IntegrityError:
         _check_duplicate(conn, key, own_id=contact_id)
@@ -109,8 +119,14 @@ def upgrade_to_customer(conn: Connection, contact_id: int, deal_name: str, today
     row = conn.execute(select(contacts.c.status).where(contacts.c.id == contact_id)).first()
     if row is None or row.status not in ("lead", "qualified"):
         return False
-    conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_at=utc_now()))
-    activities_mod.write_status_change(conn, contact_id, row.status, "customer", f"{deal_name} won", today)
+    conn.execute(
+        update(contacts)
+        .where(contacts.c.id == contact_id)
+        .values(status="customer", updated_at=utc_now())
+    )
+    activities_mod.write_status_change(
+        conn, contact_id, row.status, "customer", f"{deal_name} won", today
+    )
     return True
 
 
@@ -131,7 +147,9 @@ def delete_contact(conn: Connection, contact_id: int, today: date) -> None:
     who = f"{row.name}, {row.job_title}" if row.job_title else row.name
     text = f"Main contact {who} (deleted)"
     for d in conn.execute(select(deals.c.id).where(deals.c.contact_id == contact_id)).all():
-        conn.execute(update(deals).where(deals.c.id == d.id).values(contact_id=None, updated_at=utc_now()))
+        conn.execute(
+            update(deals).where(deals.c.id == d.id).values(contact_id=None, updated_at=utc_now())
+        )
         activities_mod.write_deleted_link(conn, text, today, deal_id=d.id)
     conn.execute(delete(activities).where(activities.c.contact_id == contact_id))
     conn.execute(delete(contacts).where(contacts.c.id == contact_id))

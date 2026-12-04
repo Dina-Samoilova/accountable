@@ -62,7 +62,12 @@ def make_org(client, name="Acme Corp", **extra):
 
 
 def make_contact(client, name="Jane Smith", org=None, **extra):
-    body = {"name": name, "email": f"{name.lower().replace(' ', '.')}@example.com", "status": "lead", **extra}
+    body = {
+        "name": name,
+        "email": f"{name.lower().replace(' ', '.')}@example.com",
+        "status": "lead",
+        **extra,
+    }
     if org is not None:
         body["organization_id"] = org["id"] if isinstance(org, dict) else org
     r = client.post("/api/contacts", json=body)
@@ -72,8 +77,12 @@ def make_contact(client, name="Jane Smith", org=None, **extra):
 
 def make_deal(client, org, name="Website rebuild", stage="new", value=1000, contact=None, **extra):
     body = {
-        "name": name, "organization_id": org["id"] if isinstance(org, dict) else org,
-        "stage": stage, "value": value, "close_date": "2026-07-15", **extra,
+        "name": name,
+        "organization_id": org["id"] if isinstance(org, dict) else org,
+        "stage": stage,
+        "value": value,
+        "close_date": "2026-07-15",
+        **extra,
     }
     if contact is not None:
         body["contact_id"] = contact["id"] if isinstance(contact, dict) else contact
@@ -82,7 +91,9 @@ def make_deal(client, org, name="Website rebuild", stage="new", value=1000, cont
     return r.json()
 
 
-def make_activity(client, *, contact=None, deal=None, kind="note", description="Hello", date=TODAY, **extra):
+def make_activity(
+    client, *, contact=None, deal=None, kind="note", description="Hello", date=TODAY, **extra
+):
     body = {"kind": kind, "description": description, "date": date, **extra}
     if contact is not None:
         body["contact_id"] = contact["id"]

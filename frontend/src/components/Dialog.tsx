@@ -1,6 +1,6 @@
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import styles from "./Dialog.module.css";
 
 interface Props {
@@ -13,11 +13,23 @@ interface Props {
 }
 
 export function Dialog({ open, onOpenChange, title, description, children, width = 520 }: Props) {
+  const content = useRef<HTMLDivElement>(null);
+
+  // Open on the first form field. Without a form, Radix focuses the first control as usual.
+  function focusFirstField(event: Event) {
+    const first = content.current?.querySelector<HTMLElement>("form input, form textarea");
+    if (!first) return;
+    event.preventDefault();
+    first.focus();
+  }
+
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
         <RadixDialog.Overlay className={styles.overlay} />
         <RadixDialog.Content
+          ref={content}
+          onOpenAutoFocus={focusFirstField}
           className={styles.content}
           style={{ width }}
           aria-describedby={description ? undefined : undefined}
@@ -29,7 +41,9 @@ export function Dialog({ open, onOpenChange, title, description, children, width
             </RadixDialog.Close>
           </div>
           {description ? (
-            <RadixDialog.Description className={`${styles.description} muted`}>{description}</RadixDialog.Description>
+            <RadixDialog.Description className={`${styles.description} muted`}>
+              {description}
+            </RadixDialog.Description>
           ) : (
             <RadixDialog.Description className="sr-only">{title}</RadixDialog.Description>
           )}

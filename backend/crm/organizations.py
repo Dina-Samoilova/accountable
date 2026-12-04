@@ -7,7 +7,7 @@ from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
 
-from backend.core.db import transaction
+from backend.core.db import inserted_id, transaction
 from backend.core.errors import DuplicateError, NotFound
 from backend.core.today import get_today, utc_now
 from backend.crm import activities as activities_mod
@@ -74,9 +74,9 @@ def list_all(conn: Connection) -> list[dict]:
             func.coalesce(deal_counts.c.open_value, 0).label("open_pipeline_value"),
         )
         .select_from(
-            organizations.outerjoin(contact_counts, contact_counts.c.oid == organizations.c.id).outerjoin(
-                deal_counts, deal_counts.c.oid == organizations.c.id
-            )
+            organizations.outerjoin(
+                contact_counts, contact_counts.c.oid == organizations.c.id
+            ).outerjoin(deal_counts, deal_counts.c.oid == organizations.c.id)
         )
         .order_by(organizations.c.name_key)
     )
@@ -109,7 +109,7 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
     except IntegrityError:
         _check_duplicate(conn, key)  # a save that raced this one: report it as a duplicate
         raise
-    return present(get_row(conn, result.inserted_primary_key[0]))
+    return present(get_row(conn, inserted_id(result)))
 
 
 def update_org(conn: Connection, org_id: int, changes: dict, today: date) -> dict:
@@ -147,10 +147,18 @@ def delete_org(conn: Connection, org_id: int, today: date) -> None:
     row = get_row(conn, org_id)
     text = f"Organization {row.name} (deleted)"
     for c in conn.execute(select(contacts.c.id).where(contacts.c.organization_id == org_id)).all():
-        conn.execute(update(contacts).where(contacts.c.id == c.id).values(organization_id=None, updated_at=utc_now()))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == c.id)
+            .values(organization_id=None, updated_at=utc_now())
+        )
         activities_mod.write_deleted_link(conn, text, today, contact_id=c.id)
     for d in conn.execute(select(deals.c.id).where(deals.c.organization_id == org_id)).all():
-        conn.execute(update(deals).where(deals.c.id == d.id).values(organization_id=None, updated_at=utc_now()))
+        conn.execute(
+            update(deals)
+            .where(deals.c.id == d.id)
+            .values(organization_id=None, updated_at=utc_now())
+        )
         activities_mod.write_deleted_link(conn, text, today, deal_id=d.id)
     conn.execute(delete(organizations).where(organizations.c.id == org_id))
 

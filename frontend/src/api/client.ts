@@ -26,7 +26,15 @@ interface Options {
   body?: unknown;
 }
 
-async function readJson(res: Response): Promise<any> {
+/** What the API sends with a refusal. `id` and `name` come only with a 409. */
+type ErrorBody = {
+  errors?: Record<string, string>;
+  message?: string;
+  id: number;
+  name: string;
+} | null;
+
+async function readJson(res: Response): Promise<unknown> {
   const text = await res.text();
   if (!text) return null;
   try {
@@ -36,7 +44,24 @@ async function readJson(res: Response): Promise<any> {
   }
 }
 
-export async function apiFetch<T>(path: string, { method = "GET", body }: Options = {}): Promise<T> {
+function errorFor(status: number, data: ErrorBody): ApiError {
+  if (status === 422 && data?.errors) {
+    const first = Object.values<string>(data.errors)[0] ?? "Check the form and try again";
+    return new ApiError(422, first, data.errors);
+  }
+  if (status === 409 && data) {
+    const message = data.message ?? "That record already exists.";
+    return new ApiError(409, message, {}, { id: data.id, name: data.name });
+  }
+  if (status === 404) return new ApiError(404, data?.message ?? "That record was not found.");
+  if (status === 403) return new ApiError(403, data?.message ?? "That can't be changed.");
+  return new ApiError(status, "Something went wrong. Try again.");
+}
+
+export async function apiFetch<T>(
+  path: string,
+  { method = "GET", body }: Options = {},
+): Promise<T> {
   const headers: Record<string, string> = { "X-Client-Date": todayLocal() };
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const res = await fetch(`/api${path}`, {
@@ -46,20 +71,12 @@ export async function apiFetch<T>(path: string, { method = "GET", body }: Option
   });
   if (res.ok) return (await readJson(res)) as T;
 
-  const data = await readJson(res);
-  if (res.status === 422 && data?.errors) {
-    const first = Object.values<string>(data.errors)[0] ?? "Check the form and try again";
-    throw new ApiError(422, first, data.errors);
-  }
-  if (res.status === 409 && data) {
-    throw new ApiError(409, data.message ?? "That record already exists.", {}, { id: data.id, name: data.name });
-  }
-  if (res.status === 404) throw new ApiError(404, data?.message ?? "That record was not found.");
-  if (res.status === 403) throw new ApiError(403, data?.message ?? "That can't be changed.");
-  throw new ApiError(res.status, "Something went wrong. Try again.");
+  throw errorFor(res.status, (await readJson(res)) as ErrorBody);
 }
 
 export const get = <T>(path: string) => apiFetch<T>(path);
-export const post = <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: "POST", body: body ?? {} });
-export const patch = <T>(path: string, body: unknown) => apiFetch<T>(path, { method: "PATCH", body });
+export const post = <T>(path: string, body?: unknown) =>
+  apiFetch<T>(path, { method: "POST", body: body ?? {} });
+export const patch = <T>(path: string, body: unknown) =>
+  apiFetch<T>(path, { method: "PATCH", body });
 export const del = (path: string) => apiFetch<null>(path, { method: "DELETE" });

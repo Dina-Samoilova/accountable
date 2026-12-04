@@ -7,12 +7,19 @@ import { expect, test } from "@playwright/test";
 const DB = path.resolve("test-results", "seed-spec.db");
 const env = { ...process.env, ACCOUNTABLE_DB: DB };
 const run = (cmd: string, args: string[]) =>
-  execFileSync(cmd, args, { env, cwd: process.cwd(), encoding: "utf8", shell: process.platform === "win32" });
+  execFileSync(cmd, args, {
+    env,
+    cwd: process.cwd(),
+    encoding: "utf8",
+    shell: process.platform === "win32",
+  });
 
 const counts = () =>
   run("uv", [
-    "run", "python", "-c",
-    '"import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);print(*[c.execute(f\'select count(*) from {t}\').fetchone()[0] for t in (\'organizations\',\'contacts\',\'deals\')])"',
+    "run",
+    "python",
+    "-c",
+    "\"import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);print(*[c.execute(f'select count(*) from {t}').fetchone()[0] for t in ('organizations','contacts','deals')])\"",
     DB,
   ]).trim();
 
@@ -22,8 +29,10 @@ test("npm run seed brings back the sample data after a change", () => {
   expect(counts()).toBe("10 25 30");
 
   run("uv", [
-    "run", "python", "-c",
-    '"import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);c.execute(\'delete from deals\');c.execute(\'insert into organizations(name,name_key,created_at,updated_at) values(\\\'Extra\\\',\\\'extra\\\',\\\'2026-01-01\\\',\\\'2026-01-01\\\')\');c.commit()"',
+    "run",
+    "python",
+    "-c",
+    "\"import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);c.execute('delete from deals');c.execute('insert into organizations(name,name_key,created_at,updated_at) values(\\'Extra\\',\\'extra\\',\\'2026-01-01\\',\\'2026-01-01\\')');c.commit()\"",
     DB,
   ]);
   expect(counts()).toBe("11 25 0");

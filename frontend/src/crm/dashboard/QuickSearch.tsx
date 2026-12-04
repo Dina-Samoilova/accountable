@@ -19,7 +19,10 @@ export function QuickSearch() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
 
-  const groups = useMemo(() => quickSearch({ organizations, contacts, deals }, query), [organizations, contacts, deals, query]);
+  const groups = useMemo(
+    () => quickSearch({ organizations, contacts, deals }, query),
+    [organizations, contacts, deals, query],
+  );
   const flat = groups.flatMap((g) => g.results);
 
   function pick(to: string) {
@@ -80,7 +83,10 @@ export function QuickSearch() {
                     type="button"
                     role="option"
                     aria-selected={index === active}
-                    className={[styles.quickOption, index === active ? styles.quickActive : ""].join(" ")}
+                    className={[
+                      styles.quickOption,
+                      index === active ? styles.quickActive : "",
+                    ].join(" ")}
                     onMouseDown={(e) => e.preventDefault()}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => pick(r.to)}

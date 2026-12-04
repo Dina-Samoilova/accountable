@@ -8,7 +8,10 @@ from backend.crm import activities as activities_mod
 from backend.crm import organizations as organizations_mod
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.tests.conftest import (
-    TODAY, make_activity, make_contact, make_deal, make_org,
+    make_activity,
+    make_contact,
+    make_deal,
+    make_org,
 )
 
 
@@ -26,11 +29,23 @@ def test_previews(client):
     make_activity(client, contact=jane)
     make_activity(client, deal=d1)
     assert client.get(f"/api/organizations/{org['id']}/delete-preview").json() == {
-        "name": "Acme Corp", "contacts": 2, "deals": 2, "activities": 0}
+        "name": "Acme Corp",
+        "contacts": 2,
+        "deals": 2,
+        "activities": 0,
+    }
     assert client.get(f"/api/contacts/{jane['id']}/delete-preview").json() == {
-        "name": "Jane Smith", "contacts": 0, "deals": 1, "activities": 2}
+        "name": "Jane Smith",
+        "contacts": 0,
+        "deals": 1,
+        "activities": 2,
+    }
     assert client.get(f"/api/deals/{d1['id']}/delete-preview").json() == {
-        "name": "D1", "contacts": 0, "deals": 0, "activities": 1}
+        "name": "D1",
+        "contacts": 0,
+        "deals": 0,
+        "activities": 1,
+    }
 
 
 def test_deleting_an_organization_keeps_contacts_and_deals_with_a_note(client):
@@ -60,10 +75,16 @@ def test_deleting_a_contact_deletes_its_activities_and_unlinks_its_deals(client)
     assert got["contact_id"] is None
     items = entries(client, f"/api/deals/{d['id']}/timeline")
     assert items[0]["description"] == "Main contact Jane Smith, CFO (deleted)"
-    assert on_deal["id"] in [i["id"] for i in items]   # deal activities stay
+    assert on_deal["id"] in [i["id"] for i in items]  # deal activities stay
     with db.transaction() as conn:
-        assert conn.execute(select(func.count()).select_from(activities).where(
-            activities.c.contact_id.is_not(None))).scalar_one() == 0
+        assert (
+            conn.execute(
+                select(func.count())
+                .select_from(activities)
+                .where(activities.c.contact_id.is_not(None))
+            ).scalar_one()
+            == 0
+        )
 
 
 def test_contact_without_a_job_title(client):
@@ -71,7 +92,10 @@ def test_contact_without_a_job_title(client):
     jane = make_contact(client, "Jane Smith")
     d = make_deal(client, org, contact=jane)
     client.delete(f"/api/contacts/{jane['id']}")
-    assert entries(client, f"/api/deals/{d['id']}/timeline")[0]["description"] == "Main contact Jane Smith (deleted)"
+    assert (
+        entries(client, f"/api/deals/{d['id']}/timeline")[0]["description"]
+        == "Main contact Jane Smith (deleted)"
+    )
 
 
 def test_deleting_a_deal_deletes_its_activities(client):
@@ -105,8 +129,18 @@ def test_a_failure_part_way_leaves_everything_unchanged(client, monkeypatch):
             organizations_mod.delete_org(conn, org["id"], date(2026, 6, 15))
     with db.transaction() as conn:
         assert conn.execute(select(func.count()).select_from(organizations)).scalar_one() == 1
-        assert conn.execute(select(func.count()).select_from(contacts).where(
-            contacts.c.organization_id == org["id"])).scalar_one() == 2
-        assert conn.execute(select(func.count()).select_from(deals).where(
-            deals.c.organization_id == org["id"])).scalar_one() == 1
+        assert (
+            conn.execute(
+                select(func.count())
+                .select_from(contacts)
+                .where(contacts.c.organization_id == org["id"])
+            ).scalar_one()
+            == 2
+        )
+        assert (
+            conn.execute(
+                select(func.count()).select_from(deals).where(deals.c.organization_id == org["id"])
+            ).scalar_one()
+            == 1
+        )
         assert conn.execute(select(func.count()).select_from(activities)).scalar_one() == 0

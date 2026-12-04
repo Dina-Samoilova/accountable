@@ -6,9 +6,14 @@ import type { DealFormValues } from "./schema";
 
 /** Pass `enabled: false` to wait, for example until a search box is used. */
 export const useDeals = (options: { enabled?: boolean } = {}) =>
-  useQuery({ queryKey: keys.deals, queryFn: () => get<Deal[]>("/deals"), enabled: options.enabled ?? true });
+  useQuery({
+    queryKey: keys.deals,
+    queryFn: () => get<Deal[]>("/deals"),
+    enabled: options.enabled ?? true,
+  });
 
-export const useDeal = (id: number) => useQuery({ queryKey: keys.deal(id), queryFn: () => get<Deal>(`/deals/${id}`) });
+export const useDeal = (id: number) =>
+  useQuery({ queryKey: keys.deal(id), queryFn: () => get<Deal>(`/deals/${id}`) });
 
 function payload(values: DealFormValues) {
   return {

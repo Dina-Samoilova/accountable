@@ -14,6 +14,12 @@ Only read the current change's folder, the one named after the current branch. D
 
 Update `docs/spec.md` when a change alters what the product does, and `docs/STATUS.md` when you finish a piece of work
 
+## Checks
+
+`npm run check` runs Prettier, ESLint (TypeScript, React Hooks and accessibility rules), `ruff format`, `ruff check`, a cyclomatic complexity limit of 15 per function (ESLint `complexity`, ruff `C901`), `tsc`, `ty`, `gitleaks`, and `npm test` with unit test coverage of at least 80% for backend and frontend. It fails if any of them fails. Run it before finishing work, and fix what it finds instead of weakening a rule.
+
+`npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes the formatting.
+
 ## Testing
 
 `npm test` runs the backend (pytest), frontend (Vitest) and end-to-end (Playwright) tests, and fails if any fail. Run it before finishing work.

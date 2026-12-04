@@ -46,7 +46,11 @@ export function FollowUps({ items }: { items: TimelineEntry[] }) {
       title="Follow-ups"
       actions={
         remaining.length > SHOWN ? (
-          <button type="button" className={styles.linkButton} onClick={() => setExpanded((e) => !e)}>
+          <button
+            type="button"
+            className={styles.linkButton}
+            onClick={() => setExpanded((e) => !e)}
+          >
             {expanded ? "Show fewer" : `Show all (${remaining.length})`}
           </button>
         ) : undefined
@@ -73,7 +77,10 @@ export function FollowUps({ items }: { items: TimelineEntry[] }) {
                 <div className={styles.followMain}>
                   <p className={styles.followText}>{f.description}</p>
                   {f.label && f.label_type && (
-                    <Link to={`/${f.label_type === "deal" ? "deals" : "contacts"}/${f.label_id}`} className={styles.followLink}>
+                    <Link
+                      to={`/${f.label_type === "deal" ? "deals" : "contacts"}/${f.label_id}`}
+                      className={styles.followLink}
+                    >
                       {f.label}
                     </Link>
                   )}

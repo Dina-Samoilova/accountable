@@ -45,7 +45,9 @@ def register_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(DuplicateError)
     async def _dup(_: Request, exc: DuplicateError):
-        return JSONResponse({"id": exc.id, "name": exc.name, "message": exc.message}, status_code=409)
+        return JSONResponse(
+            {"id": exc.id, "name": exc.name, "message": exc.message}, status_code=409
+        )
 
     @app.exception_handler(NotFound)
     async def _nf(_: Request, exc: NotFound):

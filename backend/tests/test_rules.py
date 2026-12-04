@@ -6,7 +6,9 @@ import pytest
 from backend.core.errors import RuleError
 from backend.crm import rules
 
-CASES = json.loads((Path(__file__).resolve().parents[2] / "shared" / "validation-cases.json").read_text())["cases"]
+CASES = json.loads(
+    (Path(__file__).resolve().parents[2] / "shared" / "validation-cases.json").read_text()
+)["cases"]
 VALIDATORS = {
     "organization": rules.validate_organization,
     "contact": rules.validate_contact,
@@ -34,15 +36,27 @@ def test_name_and_email_keys_ignore_case_and_outer_spaces():
 
 
 def test_website_gets_https():
-    assert rules.validate_organization({"name": "A", "website": "acme.com"})["website"] == "https://acme.com"
-    assert rules.validate_organization({"name": "A", "website": "http://acme.com"})["website"] == "http://acme.com"
-    assert rules.validate_organization({"name": "A", "website": "HTTPS://acme.com"})["website"] == "HTTPS://acme.com"
+    assert (
+        rules.validate_organization({"name": "A", "website": "acme.com"})["website"]
+        == "https://acme.com"
+    )
+    assert (
+        rules.validate_organization({"name": "A", "website": "http://acme.com"})["website"]
+        == "http://acme.com"
+    )
+    assert (
+        rules.validate_organization({"name": "A", "website": "HTTPS://acme.com"})["website"]
+        == "HTTPS://acme.com"
+    )
 
 
 def test_value_and_probability_ranges():
     base = {"name": "A", "organization_id": 1, "stage": "new", "close_date": "2026-01-01"}
     assert rules.validate_deal({**base, "value": 0})["value"] == 0
-    assert rules.validate_deal({**base, "value": 100_000_000, "probability": 100})["probability"] == 100
+    assert (
+        rules.validate_deal({**base, "value": 100_000_000, "probability": 100})["probability"]
+        == 100
+    )
     for value in (-1, 100_000_001):
         with pytest.raises(RuleError):
             rules.validate_deal({**base, "value": value})

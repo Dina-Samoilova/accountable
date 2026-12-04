@@ -3,7 +3,15 @@ import { money, moneyShort } from "../../lib/format";
 import styles from "./dashboard.module.css";
 
 /** A dollar total. $1,000,000 and over use the short form, with the full figure in a tooltip. */
-export function MoneyFigure({ value, className, testId }: { value: number; className?: string; testId?: string }) {
+export function MoneyFigure({
+  value,
+  className,
+  testId,
+}: {
+  value: number;
+  className?: string;
+  testId?: string;
+}) {
   const short = moneyShort(value);
   const full = money(value);
   if (short === full) {
@@ -16,9 +24,13 @@ export function MoneyFigure({ value, className, testId }: { value: number; class
   return (
     <Tooltip.Root>
       <Tooltip.Trigger asChild>
-        <span className={`num ${className ?? ""} ${styles.hasTip}`} data-testid={testId} tabIndex={0}>
+        <button
+          type="button"
+          className={`num ${className ?? ""} ${styles.hasTip}`}
+          data-testid={testId}
+        >
           {short}
-        </span>
+        </button>
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Content className={styles.tip} sideOffset={6} data-testid="money-tooltip">

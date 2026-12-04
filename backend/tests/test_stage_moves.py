@@ -22,7 +22,10 @@ def test_hand_set_probability_is_kept_until_the_stage_changes(client):
     deal = make_deal(client, org, stage="qualified")
     r = client.patch(f"/api/deals/{deal['id']}", json={"probability": 33})
     assert r.json()["probability"] == 33
-    assert client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed"}).json()["probability"] == 33
+    assert (
+        client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed"}).json()["probability"]
+        == 33
+    )
     assert move(client, deal, "proposal").json()["probability"] == 50
 
 
@@ -74,7 +77,11 @@ def test_moved_from_entry_has_from_and_to_values(client):
     move(client, deal, "negotiation")
     entry = timeline(client, deal)[0]
     assert entry["description"] == "Moved from Proposal to Negotiation"
-    assert (entry["kind"], entry["from_value"], entry["to_value"]) == ("stage_change", "proposal", "negotiation")
+    assert (entry["kind"], entry["from_value"], entry["to_value"]) == (
+        "stage_change",
+        "proposal",
+        "negotiation",
+    )
     assert entry["is_automatic"] is True and entry["date"] == TODAY
 
 
@@ -93,7 +100,9 @@ def test_winning_upgrades_a_lead_main_contact(client):
     assert client.get(f"/api/contacts/{jane['id']}").json()["status"] == "customer"
     entries = client.get(f"/api/contacts/{jane['id']}/timeline").json()["items"]
     status = next(e for e in entries if e["kind"] == "status_change")
-    assert status["description"] == "Status changed from Lead to Customer (Acme website rebuild won)"
+    assert (
+        status["description"] == "Status changed from Lead to Customer (Acme website rebuild won)"
+    )
     assert (status["from_value"], status["to_value"]) == ("lead", "customer")
 
 
@@ -137,7 +146,7 @@ def test_a_form_stage_change_behaves_like_a_move(client):
     r = client.patch(f"/api/deals/{deal['id']}", json={"stage": "proposal", "probability": 55})
     got = r.json()
     assert got["stage"] == "proposal"
-    assert got["probability"] == 55          # a probability sent with the stage is kept
+    assert got["probability"] == 55  # a probability sent with the stage is kept
     assert got["position"] < top["position"]  # lands at the top
     assert timeline(client, deal)[0]["description"] == "Moved from New to Proposal"
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"})
@@ -148,7 +157,12 @@ def test_a_form_stage_change_behaves_like_a_move(client):
 def test_form_stage_change_uses_stage_default_when_no_probability_sent(client):
     org = make_org(client)
     deal = make_deal(client, org, stage="new")
-    assert client.patch(f"/api/deals/{deal['id']}", json={"stage": "negotiation"}).json()["probability"] == 70
+    assert (
+        client.patch(f"/api/deals/{deal['id']}", json={"stage": "negotiation"}).json()[
+            "probability"
+        ]
+        == 70
+    )
 
 
 def test_unknown_stage_is_422(client):

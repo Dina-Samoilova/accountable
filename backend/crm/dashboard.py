@@ -56,7 +56,11 @@ def _headline(conn: Connection, today: date) -> dict:
         r.stage: r.n
         for r in conn.execute(
             select(deals.c.stage, func.count().label("n"))
-            .where(deals.c.stage.in_(rules.CLOSED_STAGES), deals.c.close_date >= since, deals.c.close_date <= today)
+            .where(
+                deals.c.stage.in_(rules.CLOSED_STAGES),
+                deals.c.close_date >= since,
+                deals.c.close_date <= today,
+            )
             .group_by(deals.c.stage)
         )
     }

@@ -1,6 +1,3 @@
-from backend.core import db
-from sqlalchemy import update
-from backend.crm.tables import activities
 from backend.tests.conftest import make_activity, make_contact, make_deal, make_org
 
 
@@ -21,7 +18,10 @@ def test_contact_timeline_includes_main_deal_activities_with_the_deal_label(clie
     by_id = {i["id"]: i for i in items}
     assert by_id[own["id"]]["label"] is None
     assert by_id[onDeal["id"]]["label"] == "Big deal"
-    assert by_id[onDeal["id"]]["label_type"] == "deal" and by_id[onDeal["id"]]["label_id"] == deal["id"]
+    assert (
+        by_id[onDeal["id"]]["label_type"] == "deal"
+        and by_id[onDeal["id"]]["label_id"] == deal["id"]
+    )
 
 
 def test_changing_the_main_contact_moves_entries_but_status_entries_stay(client):
@@ -30,7 +30,7 @@ def test_changing_the_main_contact_moves_entries_but_status_entries_stay(client)
     bob = make_contact(client, "Bob")
     deal = make_deal(client, org, name="D", contact=jane)
     note = make_activity(client, deal=deal, description="on deal")
-    client.post(f"/api/deals/{deal['id']}/move", json={"stage": "won"})   # Jane becomes a customer
+    client.post(f"/api/deals/{deal['id']}/move", json={"stage": "won"})  # Jane becomes a customer
     jane_ids = {i["id"] for i in tl(client, "contacts", jane["id"])["items"]}
     assert note["id"] in jane_ids
     client.patch(f"/api/deals/{deal['id']}", json={"contact_id": bob["id"]})
@@ -55,8 +55,12 @@ def test_organization_timeline_shows_each_entry_once_with_the_right_label(client
     acme, other = make_org(client, "Acme"), make_org(client, "Other")
     jane = make_contact(client, "Jane", org=acme)
     outsider = make_contact(client, "Outsider", org=other)
-    d_acme = make_deal(client, acme, name="Acme deal", contact=outsider)       # deal at Acme, contact elsewhere
-    d_other = make_deal(client, other, name="Other deal", contact=jane)        # deal elsewhere, contact at Acme
+    d_acme = make_deal(
+        client, acme, name="Acme deal", contact=outsider
+    )  # deal at Acme, contact elsewhere
+    d_other = make_deal(
+        client, other, name="Other deal", contact=jane
+    )  # deal elsewhere, contact at Acme
     d_unrelated = make_deal(client, other, name="Unrelated", contact=outsider)
     n1 = make_activity(client, contact=jane, description="jane note")
     n2 = make_activity(client, deal=d_acme, description="acme deal note")
@@ -67,7 +71,11 @@ def test_organization_timeline_shows_each_entry_once_with_the_right_label(client
     ids = [i["id"] for i in items]
     assert len(ids) == len(set(ids))
     labels = {i["id"]: (i["label"], i["label_type"]) for i in items if not i["is_automatic"]}
-    assert labels == {n1["id"]: ("Jane", "contact"), n2["id"]: ("Acme deal", "deal"), n3["id"]: ("Other deal", "deal")}
+    assert labels == {
+        n1["id"]: ("Jane", "contact"),
+        n2["id"]: ("Acme deal", "deal"),
+        n3["id"]: ("Other deal", "deal"),
+    }
 
 
 def test_order_is_date_then_created_time_newest_first(client):
@@ -87,7 +95,11 @@ def test_cursor_paging_returns_every_entry_once(client):
     made = []
     for i in range(120):
         day = f"2026-05-{(i % 20) + 1:02d}"
-        made.append(make_activity(client, contact=c if i % 2 else None, deal=None if i % 2 else d, date=day)["id"])
+        made.append(
+            make_activity(
+                client, contact=c if i % 2 else None, deal=None if i % 2 else d, date=day
+            )["id"]
+        )
     seen, cursor, pages = [], None, 0
     while True:
         page = tl(client, "contacts", c["id"], cursor)

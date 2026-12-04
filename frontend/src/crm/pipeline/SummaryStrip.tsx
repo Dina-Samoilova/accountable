@@ -28,22 +28,28 @@ export function SummaryStrip({ board }: { board: Pipeline }) {
         </div>
         <div>
           <dt className="muted">Running late</dt>
-          <dd className="num" data-testid="board-late" style={board.late_count ? { color: "var(--alert-text)" } : undefined}>
+          <dd
+            className="num"
+            data-testid="board-late"
+            style={board.late_count ? { color: "var(--alert-text)" } : undefined}
+          >
             {board.late_count}
           </dd>
         </div>
       </dl>
       <div className={styles.barWrap}>
-      <div className={styles.bar} role="img" aria-label="Open value by stage">
-        {open.map((c) => (
-          <span
-            key={c.stage}
-            title={`${STAGE_LABEL[c.stage]}: ${money(c.total)}`}
-            style={{ flexGrow: c.total, background: STAGE_COLOR[c.stage].solid }}
-          />
-        ))}
-      </div>
-      <p className="muted" aria-hidden>Open value by stage</p>
+        <div className={styles.bar} role="img" aria-label="Open value by stage">
+          {open.map((c) => (
+            <span
+              key={c.stage}
+              title={`${STAGE_LABEL[c.stage]}: ${money(c.total)}`}
+              style={{ flexGrow: c.total, background: STAGE_COLOR[c.stage].solid }}
+            />
+          ))}
+        </div>
+        <p className="muted" aria-hidden>
+          Open value by stage
+        </p>
       </div>
     </div>
   );

@@ -41,8 +41,14 @@ export function PipelinePage() {
   }, [board, query, expanded]);
 
   const handleAdd = useCallback((stage: Stage) => setAdding({ stage }), []);
-  const handleShowMore = useCallback((stage: Stage) => setExpanded((e) => ({ ...e, [stage]: true })), []);
-  const handleToggleClosed = useCallback(() => setClosedDays((d) => (d === "90" ? "all" : "90")), []);
+  const handleShowMore = useCallback(
+    (stage: Stage) => setExpanded((e) => ({ ...e, [stage]: true })),
+    [],
+  );
+  const handleToggleClosed = useCallback(
+    () => setClosedDays((d) => (d === "90" ? "all" : "90")),
+    [],
+  );
 
   function handleDrop(drop: Drop) {
     if (!board) return;
@@ -69,8 +75,17 @@ export function PipelinePage() {
   return (
     <>
       <PageHeader title="Pipeline" hint="Drag a card to change its stage or its place">
-        <SearchBox value={query} onChange={setQuery} placeholder="Filter cards" label="Filter cards" />
-        <Button variant="primary" icon={<Plus size={16} />} onClick={() => setAdding({ stage: "new" })}>
+        <SearchBox
+          value={query}
+          onChange={setQuery}
+          placeholder="Filter cards"
+          label="Filter cards"
+        />
+        <Button
+          variant="primary"
+          icon={<Plus size={16} />}
+          onClick={() => setAdding({ stage: "new" })}
+        >
           Add deal
         </Button>
       </PageHeader>
@@ -96,7 +111,11 @@ export function PipelinePage() {
       )}
 
       {adding && (
-        <DealForm open onOpenChange={(o) => !o && setAdding(null)} initial={{ stage: adding.stage }} />
+        <DealForm
+          open
+          onOpenChange={(o) => !o && setAdding(null)}
+          initial={{ stage: adding.stage }}
+        />
       )}
       {reopening && reopenDeal && (
         <ReopenDialog
@@ -109,7 +128,13 @@ export function PipelinePage() {
                 dealId: reopening.dealId,
                 dealName: reopenDeal.name,
                 stage: reopening.stage,
-                index: indexFromNeighbours(board, reopening.stage, reopening.dealId, reopening.beforeId, reopening.afterId),
+                index: indexFromNeighbours(
+                  board,
+                  reopening.stage,
+                  reopening.dealId,
+                  reopening.beforeId,
+                  reopening.afterId,
+                ),
                 beforeId: reopening.beforeId,
                 afterId: reopening.afterId,
                 closeDate,

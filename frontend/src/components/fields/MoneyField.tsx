@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import { Field } from "./Field";
 import styles from "./fields.module.css";
+import { useTextMirror } from "./useTextMirror";
 
 interface Props {
   label: string;
@@ -21,11 +21,7 @@ function parse(text: string): number | null {
 
 /** Whole US dollars. Shows a $ sign and groups digits when it loses focus. */
 export function MoneyField({ label, value, onChange, onBlur, error, fieldClassName, name }: Props) {
-  const [text, setText] = useState(value === null || value === undefined ? "" : String(value));
-  useEffect(() => {
-    if (parse(text) !== value) setText(value === null || value === undefined ? "" : String(value));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  const [text, setText] = useTextMirror(value, parse);
 
   return (
     <Field label={label} error={error} className={fieldClassName}>

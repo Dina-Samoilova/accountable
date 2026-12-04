@@ -1,10 +1,9 @@
-import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { OrganizationListItem } from "../../api/types";
 import { Button } from "../../components/Button";
-import { DataTable } from "../../components/DataTable";
+import { type Column, DataTable } from "../../components/DataTable";
 import { EmptyState } from "../../components/EmptyState";
 import { PageHeader } from "../../components/PageHeader";
 import { SearchBox } from "../../components/SearchBox";
@@ -16,29 +15,52 @@ import { OrganizationForm } from "./OrganizationForm";
 
 const searchText = (o: OrganizationListItem) => [o.name, o.industry, o.website];
 
-const columns: ColumnDef<OrganizationListItem, any>[] = [
-  { accessorKey: "name", header: "Name", meta: { width: "2fr" }, cell: (c) => <strong>{c.getValue()}</strong> },
+const columns: Column<OrganizationListItem>[] = [
   {
-    id: "industry", accessorFn: (r) => r.industry ?? undefined,
+    id: "name",
+    header: "Name",
+    width: "2fr",
+    value: (o) => o.name,
+    cell: (_o, name) => <strong>{name as string}</strong>,
+  },
+  {
+    id: "industry",
     header: "Industry",
-    meta: { width: "1.2fr" },
-    sortUndefined: "last",
-    cell: (c) => c.getValue() ?? <span className="muted">-</span>,
+    width: "1.2fr",
+    value: (o) => o.industry ?? undefined,
+    cell: (_o, industry) => (industry as string | undefined) ?? <span className="muted">-</span>,
   },
   {
-    id: "website", accessorFn: (r) => r.website ?? undefined,
+    id: "website",
     header: "Website",
-    meta: { width: "1.6fr" },
-    sortUndefined: "last",
-    cell: (c) => c.getValue() ?? <span className="muted">-</span>,
+    width: "1.6fr",
+    value: (o) => o.website ?? undefined,
+    cell: (_o, website) => (website as string | undefined) ?? <span className="muted">-</span>,
   },
-  { accessorKey: "contact_count", header: "Contacts", meta: { width: "90px", align: "right", mono: true } },
-  { accessorKey: "deal_count", header: "Deals", meta: { width: "90px", align: "right", mono: true } },
   {
-    accessorKey: "open_pipeline_value",
+    id: "contact_count",
+    header: "Contacts",
+    width: "90px",
+    align: "right",
+    mono: true,
+    value: (o) => o.contact_count,
+  },
+  {
+    id: "deal_count",
+    header: "Deals",
+    width: "90px",
+    align: "right",
+    mono: true,
+    value: (o) => o.deal_count,
+  },
+  {
+    id: "open_pipeline_value",
     header: "Pipeline value",
-    meta: { width: "140px", align: "right", mono: true },
-    cell: (c) => money(c.getValue()),
+    width: "140px",
+    align: "right",
+    mono: true,
+    value: (o) => o.open_pipeline_value,
+    cell: (_o, value) => money(value as number),
   },
 ];
 
@@ -72,7 +94,7 @@ export function OrganizationsList() {
           columns={columns}
           getRowId={(o) => String(o.id)}
           onRowClick={(o) => navigate(`/organizations/${o.id}`)}
-          initialSort={[{ id: "name", desc: false }]}
+          initialSort={{ id: "name", desc: false }}
           menu={(o) => ({
             label: `Actions for ${o.name}`,
             items: [
@@ -82,14 +104,24 @@ export function OrganizationsList() {
           })}
           empty={
             data.length === 0 ? (
-              <EmptyState text="No organizations yet." actionLabel="Add organization" onAction={() => setAdding(true)} />
+              <EmptyState
+                text="No organizations yet."
+                actionLabel="Add organization"
+                onAction={() => setAdding(true)}
+              />
             ) : undefined
           }
         />
       )}
 
       {adding && <OrganizationForm open onOpenChange={setAdding} />}
-      {editing && <OrganizationForm open onOpenChange={(o) => !o && setEditing(null)} organization={editing} />}
+      {editing && (
+        <OrganizationForm
+          open
+          onOpenChange={(o) => !o && setEditing(null)}
+          organization={editing}
+        />
+      )}
       <DeleteDialog
         kind="organization"
         record={deleting}

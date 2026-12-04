@@ -1,5 +1,11 @@
 import type { Deal, Pipeline, PipelineColumn, Stage } from "../../api/types";
-import { applyMove, boardTotals, indexFromNeighbours, neighbours, positionBetween } from "./applyMove";
+import {
+  applyMove,
+  boardTotals,
+  indexFromNeighbours,
+  neighbours,
+  positionBetween,
+} from "./applyMove";
 
 const TODAY = "2026-12-04";
 
@@ -36,11 +42,20 @@ function column(stage: Stage, cards: Deal[], hidden = 0, hiddenValue = 0): Pipel
   };
 }
 
-function board(cols: Partial<Record<Stage, Deal[]>>, hidden: Partial<Record<Stage, [number, number]>> = {}): Pipeline {
+function board(
+  cols: Partial<Record<Stage, Deal[]>>,
+  hidden: Partial<Record<Stage, [number, number]>> = {},
+): Pipeline {
   const stages: Stage[] = ["new", "qualified", "proposal", "negotiation", "won", "lost"];
-  const columns = stages.map((s) => column(s, cols[s] ?? [], hidden[s]?.[0] ?? 0, hidden[s]?.[1] ?? 0));
-  const open = columns.filter((c) => ["new", "qualified", "proposal", "negotiation"].includes(c.stage));
-  const expected = open.flatMap((c) => c.cards).reduce((s, c) => s + (c.value * c.probability) / 100, 0);
+  const columns = stages.map((s) =>
+    column(s, cols[s] ?? [], hidden[s]?.[0] ?? 0, hidden[s]?.[1] ?? 0),
+  );
+  const open = columns.filter((c) =>
+    ["new", "qualified", "proposal", "negotiation"].includes(c.stage),
+  );
+  const expected = open
+    .flatMap((c) => c.cards)
+    .reduce((s, c) => s + (c.value * c.probability) / 100, 0);
   return {
     columns,
     open_value: open.reduce((s, c) => s + c.total, 0),
@@ -71,7 +86,12 @@ describe("positionBetween", () => {
 
 describe("applyMove within a column", () => {
   it("changes the order and the position, and nothing else", () => {
-    const [a, b, c, d] = [deal("qualified"), deal("qualified"), deal("qualified"), deal("qualified")];
+    const [a, b, c, d] = [
+      deal("qualified"),
+      deal("qualified"),
+      deal("qualified"),
+      deal("qualified"),
+    ];
     const before = board({ qualified: [a, b, c, d] });
     const after = applyMove(before, { dealId: d.id, stage: "qualified", index: 1 }, TODAY);
     expect(col(after, "qualified").cards.map((x) => x.id)).toEqual([a.id, d.id, b.id, c.id]);
@@ -154,7 +174,12 @@ describe("applyMove to Won", () => {
     const after = applyMove(start, { dealId: mover.id, stage: "won", index: 0 }, TODAY);
 
     expect(col(after, "won")).toMatchObject({ count: 5, total: 14700, hidden_count: 3 });
-    expect(col(after, "won").cards[0]).toMatchObject({ stage: "won", probability: 100, close_date: TODAY, late: false });
+    expect(col(after, "won").cards[0]).toMatchObject({
+      stage: "won",
+      probability: 100,
+      close_date: TODAY,
+      late: false,
+    });
     expect(col(after, "negotiation")).toMatchObject({ count: 1, total: 1000 });
     expect(after.open_value).toBe(start.open_value - 5000);
     expect(after.open_count).toBe(start.open_count - 1);
@@ -177,10 +202,17 @@ describe("applyMove from Won to an open column", () => {
   it("adds the deal back to the open totals with the new date and the stage's probability", () => {
     const won = deal("won", { value: 3000, close_date: "2026-11-30" });
     const start = board({ won: [won] });
-    const after = applyMove(start, { dealId: won.id, stage: "proposal", index: 0, closeDate: "2027-02-01" }, TODAY);
+    const after = applyMove(
+      start,
+      { dealId: won.id, stage: "proposal", index: 0, closeDate: "2027-02-01" },
+      TODAY,
+    );
     expect(col(after, "won")).toMatchObject({ count: 0, total: 0 });
     expect(col(after, "proposal")).toMatchObject({ count: 1, total: 3000, expected: 1500 });
-    expect(col(after, "proposal").cards[0]).toMatchObject({ probability: 50, close_date: "2027-02-01" });
+    expect(col(after, "proposal").cards[0]).toMatchObject({
+      probability: 50,
+      close_date: "2027-02-01",
+    });
     expect(after.open_value).toBe(3000);
     expect(after.open_count).toBe(1);
     expect(after.expected_revenue).toBe(1500);
@@ -191,10 +223,22 @@ describe("neighbours and boardTotals", () => {
   it("finds the cards above and below a drop point, ignoring the moved card itself", () => {
     const [a, b, c] = [deal("new"), deal("new"), deal("new")];
     const start = board({ new: [a, b, c] });
-    expect(neighbours(start, { dealId: a.id, stage: "new", index: 1 })).toEqual({ before: b, after: c });
-    expect(neighbours(start, { dealId: c.id, stage: "new", index: 0 })).toEqual({ before: null, after: a });
-    expect(neighbours(start, { dealId: a.id, stage: "new", index: 99 })).toEqual({ before: c, after: null });
-    expect(neighbours(start, { dealId: a.id, stage: "lost", index: 0 })).toEqual({ before: null, after: null });
+    expect(neighbours(start, { dealId: a.id, stage: "new", index: 1 })).toEqual({
+      before: b,
+      after: c,
+    });
+    expect(neighbours(start, { dealId: c.id, stage: "new", index: 0 })).toEqual({
+      before: null,
+      after: a,
+    });
+    expect(neighbours(start, { dealId: a.id, stage: "new", index: 99 })).toEqual({
+      before: c,
+      after: null,
+    });
+    expect(neighbours(start, { dealId: a.id, stage: "lost", index: 0 })).toEqual({
+      before: null,
+      after: null,
+    });
   });
   it("totals only the open columns", () => {
     const start = board({ new: [deal("new")], won: [deal("won", { value: 99999 })] });

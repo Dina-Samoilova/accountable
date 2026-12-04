@@ -13,13 +13,18 @@ export const useOrganizations = (options: { enabled?: boolean } = {}) =>
   });
 
 export const useOrganization = (id: number) =>
-  useQuery({ queryKey: keys.organization(id), queryFn: () => get<OrganizationDetail>(`/organizations/${id}`) });
+  useQuery({
+    queryKey: keys.organization(id),
+    queryFn: () => get<OrganizationDetail>(`/organizations/${id}`),
+  });
 
 export function useSaveOrganization() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, values }: { id?: number; values: OrganizationFormValues }) =>
-      id ? patch<Organization>(`/organizations/${id}`, values) : post<Organization>("/organizations", values),
+      id
+        ? patch<Organization>(`/organizations/${id}`, values)
+        : post<Organization>("/organizations", values),
     onSuccess: (_data, { id }) => invalidateAfter(qc, { type: "organization", id }),
   });
 }

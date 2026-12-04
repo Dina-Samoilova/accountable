@@ -1,6 +1,7 @@
 """The four CRM tables, registered on the shared metadata."""
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Column,
     Date,
@@ -12,7 +13,6 @@ from sqlalchemy import (
     String,
     Table,
     Text,
-    Boolean,
 )
 
 from backend.core.db import metadata

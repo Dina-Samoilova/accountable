@@ -8,7 +8,15 @@ function prefixes(change: Change): string[] {
 describe("staleKeys", () => {
   it("a deal move makes the pipeline, deals, the dashboard and contacts stale", () => {
     const stale = prefixes({ type: "move", id: 3 });
-    for (const key of ["pipeline", "deals", "deal", "dashboard", "timeline", "contacts", "contact"]) {
+    for (const key of [
+      "pipeline",
+      "deals",
+      "deal",
+      "dashboard",
+      "timeline",
+      "contacts",
+      "contact",
+    ]) {
       expect(stale).toContain(key);
     }
   });
@@ -23,7 +31,14 @@ describe("staleKeys", () => {
   });
   it("an organization change refreshes the contacts and deals that name it", () => {
     const stale = prefixes({ type: "organization" });
-    for (const key of ["organizations", "organization", "contacts", "deals", "timeline", "dashboard"]) {
+    for (const key of [
+      "organizations",
+      "organization",
+      "contacts",
+      "deals",
+      "timeline",
+      "dashboard",
+    ]) {
       expect(stale).toContain(key);
     }
   });

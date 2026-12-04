@@ -8,7 +8,9 @@ interface Props {
 
 /** "Acme Corp already exists." with the existing record's name as a link. */
 export function DuplicateNotice({ to, existing }: Props) {
-  const rest = existing.message.startsWith(existing.name) ? existing.message.slice(existing.name.length) : null;
+  const rest = existing.message.startsWith(existing.name)
+    ? existing.message.slice(existing.name.length)
+    : null;
   return (
     <p role="alert" className={styles.notice}>
       {rest !== null ? (

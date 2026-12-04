@@ -27,12 +27,20 @@ export function HeadlinePanel({ headline }: { headline: Dashboard["headline"] })
         <div>
           <dt>Win rate, 90 days</dt>
           <dd className="num" data-testid="headline-win-rate">
-            {headline.win_rate === null ? <span className={styles.noData}>No closed deals</span> : percent(headline.win_rate)}
+            {headline.win_rate === null ? (
+              <span className={styles.noData}>No closed deals</span>
+            ) : (
+              percent(headline.win_rate)
+            )}
           </dd>
         </div>
         <div>
           <dt>Running late</dt>
-          <dd className={`num ${styles.lateFigure}`} data-testid="headline-late" aria-label={pluralize(headline.late_count, "deal")}>
+          <dd
+            className={`num ${styles.lateFigure}`}
+            data-testid="headline-late"
+            aria-label={pluralize(headline.late_count, "deal")}
+          >
             {headline.late_count}
           </dd>
         </div>
@@ -40,4 +48,3 @@ export function HeadlinePanel({ headline }: { headline: Dashboard["headline"] })
     </div>
   );
 }
-

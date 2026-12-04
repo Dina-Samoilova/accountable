@@ -1,10 +1,9 @@
-import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Deal } from "../../api/types";
 import { Button } from "../../components/Button";
-import { DataTable } from "../../components/DataTable";
+import { type Column, DataTable } from "../../components/DataTable";
 import { EmptyState } from "../../components/EmptyState";
 import { PageHeader } from "../../components/PageHeader";
 import { SearchBox } from "../../components/SearchBox";
@@ -22,31 +21,37 @@ const searchText = (d: Deal) => [d.name, d.organization_name, d.contact_name, ST
 
 const dash = <span className="muted">-</span>;
 
-const columns: ColumnDef<Deal, any>[] = [
-  { accessorKey: "name", header: "Name", meta: { width: "2fr" }, cell: (c) => <strong>{c.getValue()}</strong> },
+const columns: Column<Deal>[] = [
   {
-    id: "organization_name", accessorFn: (r) => r.organization_name ?? undefined,
+    id: "name",
+    header: "Name",
+    width: "2fr",
+    value: (d) => d.name,
+    cell: (_d, name) => <strong>{name as string}</strong>,
+  },
+  {
+    id: "organization_name",
     header: "Organization",
-    meta: { width: "1.5fr" },
-    sortUndefined: "last",
-    cell: (c) =>
-      c.row.original.organization_id ? (
-        <Link to={`/organizations/${c.row.original.organization_id}`} onClick={(e) => e.stopPropagation()}>
-          {c.getValue()}
+    width: "1.5fr",
+    value: (d) => d.organization_name ?? undefined,
+    cell: (d, name) =>
+      d.organization_id ? (
+        <Link to={`/organizations/${d.organization_id}`} onClick={(e) => e.stopPropagation()}>
+          {name as string}
         </Link>
       ) : (
         <span className="muted">No organization</span>
       ),
   },
   {
-    id: "contact_name", accessorFn: (r) => r.contact_name ?? undefined,
+    id: "contact_name",
     header: "Main contact",
-    meta: { width: "1.3fr" },
-    sortUndefined: "last",
-    cell: (c) =>
-      c.row.original.contact_id ? (
-        <Link to={`/contacts/${c.row.original.contact_id}`} onClick={(e) => e.stopPropagation()}>
-          {c.getValue()}
+    width: "1.3fr",
+    value: (d) => d.contact_name ?? undefined,
+    cell: (d, name) =>
+      d.contact_id ? (
+        <Link to={`/contacts/${d.contact_id}`} onClick={(e) => e.stopPropagation()}>
+          {name as string}
         </Link>
       ) : (
         dash
@@ -55,26 +60,37 @@ const columns: ColumnDef<Deal, any>[] = [
   {
     id: "stage",
     header: "Stage",
-    meta: { width: "130px" },
-    accessorFn: (d) => STAGES.indexOf(d.stage),
-    cell: (c) => <StageChip stage={c.row.original.stage} />,
+    width: "130px",
+    value: (d) => STAGES.indexOf(d.stage),
+    cell: (d) => <StageChip stage={d.stage} />,
   },
-  { accessorKey: "value", header: "Value", meta: { width: "110px", align: "right", mono: true }, cell: (c) => money(c.getValue()) },
   {
-    accessorKey: "probability",
+    id: "value",
+    header: "Value",
+    width: "110px",
+    align: "right",
+    mono: true,
+    value: (d) => d.value,
+    cell: (_d, value) => money(value as number),
+  },
+  {
+    id: "probability",
     header: "Probability",
-    meta: { width: "100px", align: "right", mono: true },
-    cell: (c) => percent(c.getValue()),
+    width: "100px",
+    align: "right",
+    mono: true,
+    value: (d) => d.probability,
+    cell: (_d, probability) => percent(probability as number),
   },
   {
-    id: "close_date", accessorFn: (r) => r.close_date ?? undefined,
+    id: "close_date",
     header: "Close date",
-    meta: { width: "170px" },
-    sortUndefined: "last",
-    cell: (c) => (
+    width: "170px",
+    value: (d) => d.close_date ?? undefined,
+    cell: (d, closeDate) => (
       <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-        <span className="num">{date(c.getValue())}</span>
-        {c.row.original.late && <LateChip />}
+        <span className="num">{date(closeDate as string | null)}</span>
+        {d.late && <LateChip />}
       </span>
     ),
   },
@@ -104,7 +120,9 @@ export function DealsList() {
 
   const filtered = useMemo(
     () =>
-      data?.filter((d) => (filter === "all" ? true : filter === "open" ? isOpen(d.stage) : d.stage === filter)),
+      data?.filter((d) =>
+        filter === "all" ? true : filter === "open" ? isOpen(d.stage) : d.stage === filter,
+      ),
     [data, filter],
   );
   const rows = useSearch(filtered, searchText, query);
@@ -142,7 +160,7 @@ export function DealsList() {
           columns={columns}
           getRowId={(d) => String(d.id)}
           onRowClick={(d) => navigate(`/deals/${d.id}`)}
-          initialSort={[{ id: "close_date", desc: false }]}
+          initialSort={{ id: "close_date", desc: false }}
           menu={(d) => ({
             label: `Actions for ${d.name}`,
             items: [
@@ -152,7 +170,11 @@ export function DealsList() {
           })}
           empty={
             data.length === 0 ? (
-              <EmptyState text="No deals yet." actionLabel="Add deal" onAction={() => setAdding(true)} />
+              <EmptyState
+                text="No deals yet."
+                actionLabel="Add deal"
+                onAction={() => setAdding(true)}
+              />
             ) : undefined
           }
         />

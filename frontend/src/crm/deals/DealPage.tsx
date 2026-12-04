@@ -45,9 +45,13 @@ export function DealPage() {
             <Details
               items={[
                 { label: "Value", value: <span className="num">{money(deal.value)}</span> },
-                { label: "Probability", value: <span className="num">{percent(deal.probability)}</span> },
                 {
-                  label: deal.stage === "won" || deal.stage === "lost" ? "Closed" : "Expected close",
+                  label: "Probability",
+                  value: <span className="num">{percent(deal.probability)}</span>,
+                },
+                {
+                  label:
+                    deal.stage === "won" || deal.stage === "lost" ? "Closed" : "Expected close",
                   value: (
                     <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
                       <span className="num">{date(deal.close_date)}</span>
@@ -58,14 +62,18 @@ export function DealPage() {
                 {
                   label: "Organization",
                   value: deal.organization_id ? (
-                    <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
+                    <Link to={`/organizations/${deal.organization_id}`}>
+                      {deal.organization_name}
+                    </Link>
                   ) : (
                     <span className="muted">No organization</span>
                   ),
                 },
                 {
                   label: "Main contact",
-                  value: deal.contact_id ? <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link> : null,
+                  value: deal.contact_id ? (
+                    <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+                  ) : null,
                 },
               ]}
             />
@@ -73,7 +81,11 @@ export function DealPage() {
               <Button icon={<Pencil size={14} />} onClick={() => setEditing(true)}>
                 Edit
               </Button>
-              <Button variant="destructive" icon={<Trash2 size={14} />} onClick={() => setDeleting(true)}>
+              <Button
+                variant="destructive"
+                icon={<Trash2 size={14} />}
+                onClick={() => setDeleting(true)}
+              >
                 Delete
               </Button>
             </div>

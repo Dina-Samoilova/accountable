@@ -10,7 +10,10 @@ export interface ActivityFormValues {
 const KINDS = ["note", "call", "email"];
 
 /** A follow-up is overdue when it isn't done and its date is before today. */
-export function isOverdue(entry: { follow_up_date: string | null; done: boolean }, today: string): boolean {
+export function isOverdue(
+  entry: { follow_up_date: string | null; done: boolean },
+  today: string,
+): boolean {
   return !entry.done && entry.follow_up_date !== null && entry.follow_up_date < today;
 }
 

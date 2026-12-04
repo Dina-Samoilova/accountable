@@ -65,7 +65,11 @@ export function OrganizationPage() {
               <Button icon={<Pencil size={14} />} onClick={() => setEditing(true)}>
                 Edit
               </Button>
-              <Button variant="destructive" icon={<Trash2 size={14} />} onClick={() => setDeleting(true)}>
+              <Button
+                variant="destructive"
+                icon={<Trash2 size={14} />}
+                onClick={() => setDeleting(true)}
+              >
                 Delete
               </Button>
             </div>
@@ -74,7 +78,11 @@ export function OrganizationPage() {
           <Panel
             title={`Contacts (${org.contacts.length})`}
             actions={
-              <Button variant="ghost" icon={<Plus size={14} />} onClick={() => setAddingContact(true)}>
+              <Button
+                variant="ghost"
+                icon={<Plus size={14} />}
+                onClick={() => setAddingContact(true)}
+              >
                 Add contact
               </Button>
             }
@@ -131,8 +139,12 @@ export function OrganizationPage() {
       </div>
 
       {editing && <OrganizationForm open onOpenChange={setEditing} organization={org} />}
-      {addingContact && <ContactForm open onOpenChange={setAddingContact} initial={{ organization_id: org.id }} />}
-      {addingDeal && <DealForm open onOpenChange={setAddingDeal} initial={{ organization_id: org.id }} />}
+      {addingContact && (
+        <ContactForm open onOpenChange={setAddingContact} initial={{ organization_id: org.id }} />
+      )}
+      {addingDeal && (
+        <DealForm open onOpenChange={setAddingDeal} initial={{ organization_id: org.id }} />
+      )}
       <DeleteDialog
         kind="organization"
         record={deleting ? org : null}

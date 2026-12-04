@@ -14,7 +14,9 @@ describe("deleteMessage (the spec's wording)", () => {
     expect(deleteMessage("organization", "Acme", { contacts: 0, deals: 2 })).toBe(
       "Its 2 deals will be kept with no organization.",
     );
-    expect(deleteMessage("organization", "Acme", { contacts: 0, deals: 0 })).toBe("It has no contacts or deals.");
+    expect(deleteMessage("organization", "Acme", { contacts: 0, deals: 0 })).toBe(
+      "It has no contacts or deals.",
+    );
   });
   it("contact", () => {
     expect(deleteMessage("contact", "Jane Smith", { deals: 2, activities: 6 })).toBe(
@@ -30,7 +32,9 @@ describe("deleteMessage (the spec's wording)", () => {
     );
   });
   it("deal", () => {
-    expect(deleteMessage("deal", "Website", { activities: 4 })).toBe("Its 4 activities will be deleted.");
+    expect(deleteMessage("deal", "Website", { activities: 4 })).toBe(
+      "Its 4 activities will be deleted.",
+    );
     expect(deleteMessage("deal", "Website", { activities: 0 })).toBe("It has no activities.");
   });
 });
@@ -48,12 +52,23 @@ describe("ConfirmDelete", () => {
       />,
     );
     expect(screen.getByRole("dialog", { name: "Delete Acme Corp?" })).toBeInTheDocument();
-    expect(screen.getByText("Its 3 contacts and 5 deals will be kept with no organization.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Its 3 contacts and 5 deals will be kept with no organization."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
   });
 
   it("waits for the counts before Delete can be pressed", () => {
-    render(<ConfirmDelete open onOpenChange={() => {}} kind="deal" name="D" loading onConfirm={() => {}} />);
+    render(
+      <ConfirmDelete
+        open
+        onOpenChange={() => {}}
+        kind="deal"
+        name="D"
+        loading
+        onConfirm={() => {}}
+      />,
+    );
     expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
   });
 });

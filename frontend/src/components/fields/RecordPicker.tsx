@@ -1,6 +1,6 @@
 import * as Popover from "@radix-ui/react-popover";
 import { Check, ChevronDown, X } from "lucide-react";
-import { type KeyboardEvent, useMemo, useState } from "react";
+import { type KeyboardEvent, useId, useMemo, useState } from "react";
 import { Field } from "./Field";
 import styles from "./fields.module.css";
 
@@ -40,6 +40,7 @@ export function RecordPicker({
   fieldClassName,
   disabled,
 }: Props) {
+  const listId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -48,7 +49,9 @@ export function RecordPicker({
 
   const { shown, firstCount } = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matches = options.filter((o) => !q || `${o.label} ${o.detail ?? ""}`.toLowerCase().includes(q));
+    const matches = options.filter(
+      (o) => !q || `${o.label} ${o.detail ?? ""}`.toLowerCase().includes(q),
+    );
     const firsts = matches.filter((o) => o.first);
     const rest = matches.filter((o) => !o.first);
     return { shown: [...firsts, ...rest].slice(0, MAX_SHOWN), firstCount: firsts.length };
@@ -90,20 +93,27 @@ export function RecordPicker({
               type="button"
               role="combobox"
               aria-expanded={open}
+              aria-controls={listId}
               aria-haspopup="listbox"
               aria-invalid={invalid || undefined}
               aria-describedby={describedBy}
               disabled={disabled}
               className={`${styles.control} ${styles.pickerButton}`}
             >
-              <span className={selected ? "" : "muted"}>{selected ? selected.label : placeholder}</span>
+              <span className={selected ? "" : "muted"}>
+                {selected ? selected.label : placeholder}
+              </span>
               <ChevronDown size={16} aria-hidden />
             </button>
           </Popover.Trigger>
           <Popover.Portal>
-            <Popover.Content className={styles.pickerContent} align="start" sideOffset={4} onKeyDown={onKeyDown}>
+            <Popover.Content
+              className={styles.pickerContent}
+              align="start"
+              sideOffset={4}
+              onKeyDown={onKeyDown}
+            >
               <input
-                autoFocus
                 className={styles.pickerSearch}
                 placeholder="Search"
                 aria-label={`Search ${label.toLowerCase()}`}
@@ -113,22 +123,31 @@ export function RecordPicker({
                   setActive(0);
                 }}
               />
-              <div role="listbox" aria-label={label} className={styles.pickerList}>
+              <div id={listId} role="listbox" aria-label={label} className={styles.pickerList}>
                 {clearable && value !== null && (
                   <button type="button" className={styles.pickerClear} onClick={() => choose(null)}>
                     <X size={14} aria-hidden /> Clear
                   </button>
                 )}
-                {shown.length === 0 && <p className={`${styles.pickerEmpty} muted`}>Nothing matches.</p>}
+                {shown.length === 0 && (
+                  <p className={`${styles.pickerEmpty} muted`}>Nothing matches.</p>
+                )}
                 {shown.map((o, i) => (
                   <div key={o.id}>
-                    {i === 0 && firstCount > 0 && <p className={styles.pickerGroup}>{firstLabel}</p>}
-                    {i === firstCount && firstCount > 0 && <p className={styles.pickerGroup}>Everyone else</p>}
+                    {i === 0 && firstCount > 0 && (
+                      <p className={styles.pickerGroup}>{firstLabel}</p>
+                    )}
+                    {i === firstCount && firstCount > 0 && (
+                      <p className={styles.pickerGroup}>Everyone else</p>
+                    )}
                     <button
                       type="button"
                       role="option"
                       aria-selected={o.id === value}
-                      className={[styles.pickerOption, i === active ? styles.pickerActive : ""].join(" ")}
+                      className={[
+                        styles.pickerOption,
+                        i === active ? styles.pickerActive : "",
+                      ].join(" ")}
                       onMouseEnter={() => setActive(i)}
                       onClick={() => choose(o.id)}
                     >

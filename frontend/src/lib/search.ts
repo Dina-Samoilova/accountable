@@ -25,7 +25,11 @@ export function makeSearcher<T>(rows: T[], textOf: (row: T) => Text[]): (query: 
   };
 }
 
-export function useSearch<T>(rows: T[] | undefined, textOf: (row: T) => Text[], query: string): T[] {
+export function useSearch<T>(
+  rows: T[] | undefined,
+  textOf: (row: T) => Text[],
+  query: string,
+): T[] {
   // textOf is expected to be a stable module-level function.
   const searcher = useMemo(() => makeSearcher(rows ?? [], textOf), [rows, textOf]);
   return useMemo(() => searcher(query), [searcher, query]);

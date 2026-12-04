@@ -17,6 +17,7 @@ The data is a SQLite file at `data/accountable.db`. A new or empty database is f
 |---|---|
 | `npm run dev` | API and web app together |
 | `npm run seed` | Resets the database to the sample data. `npm run seed -- --large` adds about 1,000 organizations, 5,000 contacts, 2,000 deals and 20,000 activities for size checks |
+| `npm run check` | Prettier, ESLint, ruff, complexity limit 15, tsc, ty, gitleaks, then `npm test` with 80% unit coverage (backend and frontend). `npm run check:quick` skips Playwright. `npm run format` fixes formatting |
 | `npm test` | pytest, then Vitest, then Playwright (installed Chrome). Needs nothing else running. They use their own ports (8001, 5174) and database files |
 | `npm run types` | Regenerates `frontend/src/api/openapi.json` and `schema.d.ts` from the backend. Run it whenever `backend/crm/schemas.py` changes. A pytest test fails if they are out of date |
 
@@ -28,7 +29,7 @@ There are no migrations. If a table changes, run `npm run seed` to rebuild the d
 - **Frontend** (`frontend/src/`): shared `components/`, `lib/`, `api/`, and one folder per section under `crm/`. Types come from the backend's OpenAPI.
 - **Screens**: dashboard, organizations, contacts, deals (lists, forms, record pages with timelines), and the pipeline board with drag and drop, optimistic totals, rollback and the reopen dialog.
 - **Sample data**: 10 organizations, 25 contacts, 30 deals, 153 activities (74 logged), dated from the day it runs.
-- **Tests**: 170 pytest, 123 Vitest, 64 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
+- **Tests**: 170 pytest, 419 Vitest, 64 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
 - **Layout rules checked by grep**: nothing in `backend/core/` or in `frontend/src/{components,lib,api}` imports from `crm`, and `backend/crm/` never reads the clock.
 
 ## Checked at the large size

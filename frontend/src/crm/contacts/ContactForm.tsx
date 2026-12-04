@@ -34,10 +34,43 @@ interface Props {
 
 export function ContactForm({ open, onOpenChange, contact, initial, onSaved }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={contact ? "Edit contact" : "Add contact"}>
-      <Body contact={contact} initial={initial} onClose={() => onOpenChange(false)} onSaved={onSaved} />
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={contact ? "Edit contact" : "Add contact"}
+    >
+      <Body
+        contact={contact}
+        initial={initial}
+        onClose={() => onOpenChange(false)}
+        onSaved={onSaved}
+      />
     </Dialog>
   );
+}
+
+const NEW_CONTACT: ContactFormValues = {
+  name: "",
+  email: "",
+  phone: "",
+  job_title: "",
+  organization_id: null,
+  status: "lead",
+};
+
+function contactDefaults(
+  contact?: Contact,
+  initial?: Partial<ContactFormValues>,
+): ContactFormValues {
+  if (!contact) return { ...NEW_CONTACT, ...initial };
+  return {
+    name: contact.name,
+    email: contact.email ?? "",
+    phone: contact.phone ?? "",
+    job_title: contact.job_title ?? "",
+    organization_id: contact.organization_id,
+    status: contact.status,
+  };
 }
 
 function Body({
@@ -54,7 +87,10 @@ function Body({
   const { data: organizations } = useOrganizations();
   const save = useSaveContact();
   const [problem, setProblem] = useState<ServerProblem | null>(null);
-  const options = useMemo(() => (organizations ?? []).map((o) => ({ id: o.id, label: o.name })), [organizations]);
+  const options = useMemo(
+    () => (organizations ?? []).map((o) => ({ id: o.id, label: o.name })),
+    [organizations],
+  );
 
   const {
     register,
@@ -64,14 +100,7 @@ function Body({
     formState: { errors, isSubmitting },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema) as Resolver<ContactFormValues>,
-    defaultValues: {
-      name: contact?.name ?? initial?.name ?? "",
-      email: contact?.email ?? initial?.email ?? "",
-      phone: contact?.phone ?? initial?.phone ?? "",
-      job_title: contact?.job_title ?? initial?.job_title ?? "",
-      organization_id: contact ? contact.organization_id : (initial?.organization_id ?? null),
-      status: contact?.status ?? initial?.status ?? "lead",
-    },
+    defaultValues: contactDefaults(contact, initial),
   });
 
   const submit = handleSubmit(async (values) => {
@@ -91,9 +120,14 @@ function Body({
       {problem?.duplicate && <DuplicateNotice to="/contacts" existing={problem.duplicate} />}
       {problem?.message && <p className={styles.problem}>{problem.message}</p>}
       <div className={styles.grid}>
-        <TextField label="Name" autoFocus error={errors.name?.message} {...register("name")} />
+        <TextField label="Name" error={errors.name?.message} {...register("name")} />
         <TextField label="Job title" error={errors.job_title?.message} {...register("job_title")} />
-        <TextField label="Email" type="email" error={errors.email?.message} {...register("email")} />
+        <TextField
+          label="Email"
+          type="email"
+          error={errors.email?.message}
+          {...register("email")}
+        />
         <TextField label="Phone" error={errors.phone?.message} {...register("phone")} />
         <Controller
           control={control}
@@ -110,7 +144,12 @@ function Body({
             />
           )}
         />
-        <SelectField label="Status" options={STATUS_OPTIONS} error={errors.status?.message} {...register("status")} />
+        <SelectField
+          label="Status"
+          options={STATUS_OPTIONS}
+          error={errors.status?.message}
+          {...register("status")}
+        />
       </div>
       <div className={styles.footer}>
         <Button onClick={onClose}>Cancel</Button>

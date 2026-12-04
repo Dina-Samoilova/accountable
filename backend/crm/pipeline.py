@@ -45,9 +45,9 @@ def board(conn: Connection, today: date, closed_days: int | None = 90) -> dict:
         )
     }
     late_count = conn.execute(
-        select(func.count()).select_from(deals).where(
-            deals.c.stage.in_(rules.OPEN_STAGES), deals.c.close_date < today
-        )
+        select(func.count())
+        .select_from(deals)
+        .where(deals.c.stage.in_(rules.OPEN_STAGES), deals.c.close_date < today)
     ).scalar_one()
 
     columns = []
@@ -57,7 +57,9 @@ def board(conn: Connection, today: date, closed_days: int | None = 90) -> dict:
         count = t.n if t else 0
         total = int(t.total) if t else 0
         weighted = int(t.weighted) if t else 0
-        query = deals_mod._select().where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)
+        query = (
+            deals_mod._select().where(deals.c.stage == stage).order_by(deals.c.position, deals.c.id)
+        )
         if stage in rules.CLOSED_STAGES and closed_days is not None:
             query = query.where(deals.c.close_date >= today - timedelta(days=closed_days))
         cards = [deals_mod.present(r, today) for r in conn.execute(query)]

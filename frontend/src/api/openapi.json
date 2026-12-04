@@ -6,7 +6,7 @@
           "contact_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e+18,
+                "maximum": 9.223372036854776e18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -30,7 +30,7 @@
           "deal_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e+18,
+                "maximum": 9.223372036854776e18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -162,14 +162,7 @@
             "type": "boolean"
           },
           "kind": {
-            "enum": [
-              "note",
-              "call",
-              "email",
-              "stage_change",
-              "status_change",
-              "deleted_link"
-            ],
+            "enum": ["note", "call", "email", "stage_change", "status_change", "deleted_link"],
             "title": "Kind",
             "type": "string"
           },
@@ -275,11 +268,7 @@
             "title": "Phone"
           },
           "status": {
-            "enum": [
-              "lead",
-              "qualified",
-              "customer"
-            ],
+            "enum": ["lead", "qualified", "customer"],
             "title": "Status",
             "type": "string"
           }
@@ -336,7 +325,7 @@
           "organization_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e+18,
+                "maximum": 9.223372036854776e18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -438,11 +427,7 @@
             "title": "Phone"
           },
           "status": {
-            "enum": [
-              "lead",
-              "qualified",
-              "customer"
-            ],
+            "enum": ["lead", "qualified", "customer"],
             "title": "Status",
             "type": "string"
           }
@@ -501,14 +486,7 @@
             "type": "array"
           }
         },
-        "required": [
-          "headline",
-          "pipeline",
-          "months",
-          "funnel",
-          "follow_ups",
-          "recent_activity"
-        ],
+        "required": ["headline", "pipeline", "months", "funnel", "follow_ups", "recent_activity"],
         "title": "DashboardOut",
         "type": "object"
       },
@@ -528,7 +506,7 @@
           "contact_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e+18,
+                "maximum": 9.223372036854776e18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -552,7 +530,7 @@
           "organization_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e+18,
+                "maximum": 9.223372036854776e18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -678,14 +656,7 @@
             "type": "integer"
           },
           "stage": {
-            "enum": [
-              "new",
-              "qualified",
-              "proposal",
-              "negotiation",
-              "won",
-              "lost"
-            ],
+            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"],
             "title": "Stage",
             "type": "string"
           },
@@ -733,9 +704,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "name"
-        ],
+        "required": ["name"],
         "title": "DeletePreview",
         "type": "object"
       },
@@ -768,14 +737,7 @@
             "title": "Share"
           },
           "stage": {
-            "enum": [
-              "new",
-              "qualified",
-              "proposal",
-              "negotiation",
-              "won",
-              "lost"
-            ],
+            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"],
             "title": "Stage",
             "type": "string"
           },
@@ -784,12 +746,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "stage",
-          "count",
-          "value",
-          "share"
-        ],
+        "required": ["stage", "count", "value", "share"],
         "title": "FunnelStep",
         "type": "object"
       },
@@ -866,11 +823,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "month",
-          "revenue",
-          "count"
-        ],
+        "required": ["month", "revenue", "count"],
         "title": "MonthFigure",
         "type": "object"
       },
@@ -879,7 +832,7 @@
           "after_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e+18,
+                "maximum": 9.223372036854776e18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -892,7 +845,7 @@
           "before_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e+18,
+                "maximum": 9.223372036854776e18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -986,15 +939,7 @@
             "title": "Website"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "website",
-          "industry",
-          "notes",
-          "contacts",
-          "deals"
-        ],
+        "required": ["id", "name", "website", "industry", "notes", "contacts", "deals"],
         "title": "OrganizationDetail",
         "type": "object"
       },
@@ -1161,13 +1106,7 @@
             "title": "Website"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "website",
-          "industry",
-          "notes"
-        ],
+        "required": ["id", "name", "website", "industry", "notes"],
         "title": "OrganizationOut",
         "type": "object"
       },
@@ -1193,14 +1132,7 @@
             "type": "integer"
           },
           "stage": {
-            "enum": [
-              "new",
-              "qualified",
-              "proposal",
-              "negotiation",
-              "won",
-              "lost"
-            ],
+            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"],
             "title": "Stage",
             "type": "string"
           },
@@ -1209,14 +1141,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "stage",
-          "count",
-          "total",
-          "expected",
-          "hidden_count",
-          "cards"
-        ],
+        "required": ["stage", "count", "total", "expected", "hidden_count", "cards"],
         "title": "PipelineColumn",
         "type": "object"
       },
@@ -1246,13 +1171,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "columns",
-          "open_value",
-          "expected_revenue",
-          "open_count",
-          "late_count"
-        ],
+        "required": ["columns", "open_value", "expected_revenue", "open_count", "late_count"],
         "title": "PipelineOut",
         "type": "object"
       },
@@ -1267,14 +1186,7 @@
             "type": "integer"
           },
           "stage": {
-            "enum": [
-              "new",
-              "qualified",
-              "proposal",
-              "negotiation",
-              "won",
-              "lost"
-            ],
+            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"],
             "title": "Stage",
             "type": "string"
           },
@@ -1283,12 +1195,7 @@
             "type": "integer"
           }
         },
-        "required": [
-          "stage",
-          "count",
-          "value",
-          "expected"
-        ],
+        "required": ["stage", "count", "value", "expected"],
         "title": "StageBlock",
         "type": "object"
       },
@@ -1366,14 +1273,7 @@
             "type": "boolean"
           },
           "kind": {
-            "enum": [
-              "note",
-              "call",
-              "email",
-              "stage_change",
-              "status_change",
-              "deleted_link"
-            ],
+            "enum": ["note", "call", "email", "stage_change", "status_change", "deleted_link"],
             "title": "Kind",
             "type": "string"
           },
@@ -1402,10 +1302,7 @@
           "label_type": {
             "anyOf": [
               {
-                "enum": [
-                  "contact",
-                  "deal"
-                ],
+                "enum": ["contact", "deal"],
                 "type": "string"
               },
               {
@@ -1464,10 +1361,7 @@
             "title": "Next Cursor"
           }
         },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
+        "required": ["items", "next_cursor"],
         "title": "TimelinePage",
         "type": "object"
       },
@@ -1503,11 +1397,7 @@
             "type": "string"
           }
         },
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
+        "required": ["loc", "msg", "type"],
         "title": "ValidationError",
         "type": "object"
       }

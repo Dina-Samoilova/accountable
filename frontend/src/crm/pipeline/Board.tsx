@@ -46,7 +46,16 @@ interface Props {
   onToggleClosed: () => void;
 }
 
-export function Board({ board, visible, more, closedDays, onDrop, onAdd, onShowMore, onToggleClosed }: Props) {
+export function Board({
+  board,
+  visible,
+  more,
+  closedDays,
+  onDrop,
+  onAdd,
+  onShowMore,
+  onToggleClosed,
+}: Props) {
   // While a card is held, `draft` is the column order including the card's live position.
   // A column that hasn't changed keeps the same array as `base`, so it isn't redrawn.
   const [state, setState] = useState<{ base: Draft; draft: Draft } | null>(null);
@@ -178,7 +187,9 @@ export function Board({ board, visible, more, closedDays, onDrop, onAdd, onShowM
           />
         ))}
       </div>
-      <DragOverlay dropAnimation={null}>{active ? <CardView deal={active} overlay /> : null}</DragOverlay>
+      <DragOverlay dropAnimation={null}>
+        {active ? <CardView deal={active} overlay /> : null}
+      </DragOverlay>
     </DndContext>
   );
 }

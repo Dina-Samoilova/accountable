@@ -12,7 +12,9 @@ interface Props {
 
 export function Panel({ title, hint, actions, children, className, flush }: Props) {
   return (
-    <section className={[styles.panel, flush ? styles.flush : "", className].filter(Boolean).join(" ")}>
+    <section
+      className={[styles.panel, flush ? styles.flush : "", className].filter(Boolean).join(" ")}
+    >
       {(title || hint || actions) && (
         <header className={styles.header}>
           <div className={styles.titleGroup}>

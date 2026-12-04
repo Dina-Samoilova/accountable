@@ -20,26 +20,49 @@ interface Options {
   today?: string;
 }
 
-export function checkDeal(v: Partial<Record<keyof DealFormValues, unknown>>, options: Options = {}) {
-  const errors: Record<string, string> = {};
-  if (blank(v.name)) errors.name = "Add a name";
-  if (v.organization_id === null || v.organization_id === undefined) errors.organization_id = "Pick an organization";
-  const stage = v.stage as Stage;
-  if (!STAGES.includes(stage)) errors.stage = "Pick a stage";
+type Values = Partial<Record<keyof DealFormValues, unknown>>;
 
-  if (v.value === null || v.value === undefined || v.value === "") errors.value = "Add a value";
-  else if (!isWholeNumber(v.value)) errors.value = "Enter a whole number";
-  else if (v.value < 0 || v.value > MAX_VALUE) errors.value = "Value must be between $0 and $100,000,000";
+const isEmpty = (v: unknown) => v === null || v === undefined || v === "";
 
-  if (v.probability !== null && v.probability !== undefined && v.probability !== "") {
-    if (!isWholeNumber(v.probability)) errors.probability = "Enter a whole number";
-    else if (v.probability < 0 || v.probability > 100) errors.probability = "Probability must be between 0 and 100";
-  }
+function valueError(value: unknown): string | null {
+  if (isEmpty(value)) return "Add a value";
+  if (!isWholeNumber(value)) return "Enter a whole number";
+  if (value < 0 || value > MAX_VALUE) return "Value must be between $0 and $100,000,000";
+  return null;
+}
 
+function probabilityError(probability: unknown): string | null {
+  if (isEmpty(probability)) return null;
+  if (!isWholeNumber(probability)) return "Enter a whole number";
+  if (probability < 0 || probability > 100) return "Probability must be between 0 and 100";
+  return null;
+}
+
+function closeDateError(v: Values, stage: Stage, options: Options): string | null {
   if (STAGES.includes(stage) && isOpen(stage) && blank(v.close_date)) {
-    errors.close_date = "Add an expected close date";
-  } else if (options.reopening && options.today && !blank(v.close_date) && String(v.close_date) < options.today) {
-    errors.close_date = "Pick a date of today or later";
+    return "Add an expected close date";
+  }
+  const reopenedInThePast =
+    options.reopening &&
+    options.today &&
+    !blank(v.close_date) &&
+    String(v.close_date) < options.today;
+  return reopenedInThePast ? "Pick a date of today or later" : null;
+}
+
+export function checkDeal(v: Values, options: Options = {}) {
+  const stage = v.stage as Stage;
+  const found: Record<string, string | null> = {
+    name: blank(v.name) ? "Add a name" : null,
+    organization_id: isEmpty(v.organization_id) ? "Pick an organization" : null,
+    stage: STAGES.includes(stage) ? null : "Pick a stage",
+    value: valueError(v.value),
+    probability: probabilityError(v.probability),
+    close_date: closeDateError(v, stage, options),
+  };
+  const errors: Record<string, string> = {};
+  for (const [field, message] of Object.entries(found)) {
+    if (message) errors[field] = message;
   }
   return errors;
 }

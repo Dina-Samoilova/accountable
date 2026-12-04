@@ -1,4 +1,4 @@
-import { addDaysIso, expect, get, post, test, todayUtc } from "./fixtures";
+import { addDaysIso, expect, get, post, test, todayUtc, must } from "./fixtures";
 import { fillForm, pick } from "./helpers";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -23,7 +23,9 @@ test("the headline, charts and pipeline blocks match /api/dashboard", async ({ p
   await expect(page.getByTestId("headline-open-value")).toHaveText(usd(h.open_value));
   await expect(page.getByTestId("headline-open-count")).toHaveText(String(h.open_count));
   await expect(page.getByTestId("headline-won")).toHaveText(usd(h.won_this_month));
-  await expect(page.getByTestId("headline-win-rate")).toHaveText(`${Math.round(h.win_rate)}%`);
+  await expect(page.getByTestId("headline-win-rate")).toHaveText(
+    `${Math.round(must(h.win_rate))}%`,
+  );
   await expect(page.getByTestId("headline-late")).toHaveText(String(h.late_count));
 
   for (const block of data.pipeline) {
@@ -34,9 +36,11 @@ test("the headline, charts and pipeline blocks match /api/dashboard", async ({ p
   }
 
   // The charts draw one point and one bar slot per month.
-  await expect(page.getByTestId("revenue-chart").locator(".recharts-area-dots circle")).toHaveCount(12);
+  await expect(page.getByTestId("revenue-chart").locator(".recharts-area-dots circle")).toHaveCount(
+    12,
+  );
   await expect(page.getByTestId("won-chart").locator(".recharts-bar-rectangle")).toHaveCount(
-    data.months.filter((m: any) => m.count > 0).length,
+    data.months.filter((m) => m.count > 0).length,
   );
   for (const step of data.funnel) {
     await expect(page.getByTestId(`funnel-${step.stage}`)).toContainText(
@@ -47,7 +51,7 @@ test("the headline, charts and pipeline blocks match /api/dashboard", async ({ p
 
 test("hovering a chart point shows a tooltip with the exact figure", async ({ page, api }) => {
   const { months } = await get(api, "/dashboard");
-  const best = months.reduce((a: any, b: any) => (b.revenue > a.revenue ? b : a));
+  const best = months.reduce((a, b) => (b.revenue > a.revenue ? b : a));
   const index = months.indexOf(best);
   await page.goto("/");
   await page.getByTestId("revenue-chart").locator(".recharts-area-dots circle").nth(index).hover();
@@ -55,7 +59,7 @@ test("hovering a chart point shows a tooltip with the exact figure", async ({ pa
   await expect(tip).toBeVisible();
   await expect(tip).toContainText(usd(best.revenue));
 
-  const withCount = months.findIndex((m: any) => m.count > 0);
+  const withCount = months.findIndex((m) => m.count > 0);
   const bars = page.getByTestId("won-chart").locator(".recharts-bar-rectangle");
   await bars.first().hover();
   await expect(page.getByTestId("chart-tooltip").first()).toContainText(
@@ -74,11 +78,11 @@ test("ticking a follow-up removes it", async ({ page, api }) => {
   await rows.first().getByRole("checkbox").click();
   await expect(rows).toHaveCount(shown - 1);
   await expect
-    .poll(async () => (await get(api, "/dashboard")).follow_ups.map((f: any) => f.id))
-    .toEqual(before.slice(1).map((f: any) => f.id));
+    .poll(async () => (await get(api, "/dashboard")).follow_ups.map((f) => f.id))
+    .toEqual(before.slice(1).map((f) => f.id));
   await page.reload();
   await expect(rows.first()).toBeVisible();
-  expect((await get(api, "/dashboard")).follow_ups.map((f: any) => f.id)).not.toContain(ticked.id);
+  expect((await get(api, "/dashboard")).follow_ups.map((f) => f.id)).not.toContain(ticked.id);
 });
 
 test("with more than 10 follow-ups due, Show all lists them all", async ({ page, api }) => {
@@ -100,7 +104,10 @@ test("with more than 10 follow-ups due, Show all lists them all", async ({ page,
   await expect(page.getByTestId("follow-up")).toHaveCount(total);
 });
 
-test("a $2,000,000 deal makes the open value use the short form, with the full figure in a tooltip", async ({ page, api }) => {
+test("a $2,000,000 deal makes the open value use the short form, with the full figure in a tooltip", async ({
+  page,
+  api,
+}) => {
   const before = (await get(api, "/dashboard")).headline.open_value;
   const orgs = await get(api, "/organizations");
   await post(api, "/deals", {
@@ -118,9 +125,12 @@ test("a $2,000,000 deal makes the open value use the short form, with the full f
   await expect(page.getByTestId("money-tooltip")).toHaveText(usd(total));
 });
 
-test("quick search finds a contact by part of its name and opens its page", async ({ page, api }) => {
+test("quick search finds a contact by part of its name and opens its page", async ({
+  page,
+  api,
+}) => {
   const contacts = await get(api, "/contacts");
-  const target = contacts.find((c: any) => c.name === "Daniel Okoro");
+  const target = must(contacts.find((c) => c.name === "Daniel Okoro"));
   await page.goto("/");
   await page.getByRole("combobox", { name: "Quick search" }).fill("OKOR");
   const list = page.getByRole("listbox", { name: "Search results" });
@@ -130,7 +140,10 @@ test("quick search finds a contact by part of its name and opens its page", asyn
   await expect(page.getByRole("heading", { level: 1, name: "Daniel Okoro" })).toBeVisible();
 });
 
-test("Log activity logs a call on a deal picked in the form, and it shows in recent activity", async ({ page, api }) => {
+test("Log activity logs a call on a deal picked in the form, and it shows in recent activity", async ({
+  page,
+  api,
+}) => {
   const deal = (await get(api, "/deals"))[0];
   await page.goto("/");
   await page.getByRole("button", { name: "Log activity" }).click();
@@ -144,7 +157,10 @@ test("Log activity logs a call on a deal picked in the form, and it shows in rec
   await expect(recent).toContainText("Called about the renewal");
   await expect(recent).toContainText(deal.name);
   const timeline = await get(api, `/deals/${deal.id}/timeline`);
-  expect(timeline.items[0]).toMatchObject({ kind: "call", description: "Called about the renewal" });
+  expect(timeline.items[0]).toMatchObject({
+    kind: "call",
+    description: "Called about the renewal",
+  });
 });
 
 test("Add deal adds a deal, and the open totals change", async ({ page, api }) => {

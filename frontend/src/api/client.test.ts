@@ -1,9 +1,11 @@
 import { ApiError, apiFetch } from "./client";
 
 function reply(status: number, body?: unknown) {
-  return vi.fn().mockImplementation(
-    async () => new Response(body === undefined ? null : JSON.stringify(body), { status }),
-  );
+  return vi
+    .fn()
+    .mockImplementation(
+      async () => new Response(body === undefined ? null : JSON.stringify(body), { status }),
+    );
 }
 
 async function fail(call: Promise<unknown>): Promise<ApiError> {
@@ -58,7 +60,10 @@ describe("apiFetch", () => {
   });
 
   it("turns a 409 into an ApiError with the existing record", async () => {
-    vi.stubGlobal("fetch", reply(409, { id: 7, name: "Acme Corp", message: "Acme Corp already exists." }));
+    vi.stubGlobal(
+      "fetch",
+      reply(409, { id: 7, name: "Acme Corp", message: "Acme Corp already exists." }),
+    );
     const err = await fail(apiFetch("/organizations"));
     expect(err.status).toBe(409);
     expect(err.message).toBe("Acme Corp already exists.");
@@ -80,5 +85,50 @@ describe("apiFetch", () => {
     const err = await fail(apiFetch("/deals"));
     expect(err).toBeInstanceOf(ApiError);
     expect(err.message).toBe("Something went wrong. Try again.");
+  });
+});
+
+describe("request helpers", () => {
+  it("get, post, patch and del use the right method and path", async () => {
+    const { get, post, patch, del } = await import("./client");
+    const fetchMock = reply(200, { ok: true });
+    vi.stubGlobal("fetch", fetchMock);
+    await get("/a");
+    await post("/b");
+    await patch("/c", { x: 1 });
+    await del("/d");
+    const calls = fetchMock.mock.calls.map(([url, init]) => [url, init.method, init.body]);
+    expect(calls).toEqual([
+      ["/api/a", "GET", undefined],
+      ["/api/b", "POST", "{}"],
+      ["/api/c", "PATCH", '{"x":1}'],
+      ["/api/d", "DELETE", undefined],
+    ]);
+  });
+
+  it("copes with a reply that is not JSON", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<html>", { status: 502 })),
+    );
+    const error = await fail(apiFetch("/x"));
+    expect(error.status).toBe(502);
+    expect(error.message).toBe("Something went wrong. Try again.");
+  });
+
+  it("gives a plain 409 message when the server sends none", async () => {
+    vi.stubGlobal("fetch", reply(409, { id: 3, name: "Acme" }));
+    const error = await fail(apiFetch("/x"));
+    expect(error.message).toBe("That record already exists.");
+    expect(error.existing).toEqual({ id: 3, name: "Acme" });
+  });
+
+  it("gives a plain message for a 404 or 403 with no body, and for an empty 422", async () => {
+    vi.stubGlobal("fetch", reply(404));
+    expect((await fail(apiFetch("/x"))).message).toBe("That record was not found.");
+    vi.stubGlobal("fetch", reply(403));
+    expect((await fail(apiFetch("/x"))).message).toBe("That can't be changed.");
+    vi.stubGlobal("fetch", reply(422, { errors: {} }));
+    expect((await fail(apiFetch("/x"))).message).toBe("Check the form and try again");
   });
 });

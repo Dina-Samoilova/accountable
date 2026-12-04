@@ -16,7 +16,8 @@ export function checkContact(v: Partial<Record<keyof ContactFormValues, unknown>
   if (blank(v.name)) errors.name = "Add a name";
   if (!STATUSES.includes(String(v.status))) errors.status = "Pick a status";
   if (!blank(v.email)) {
-    if (!isEmail(String(v.email).trim())) errors.email = "Enter a valid email like name@example.com";
+    if (!isEmail(String(v.email).trim()))
+      errors.email = "Enter a valid email like name@example.com";
   } else if (blank(v.phone)) {
     errors.email = "Add an email or a phone number";
   }

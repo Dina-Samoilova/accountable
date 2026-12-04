@@ -21,11 +21,17 @@ def test_exactly_one_of_contact_or_deal(client):
 def test_database_check_constraint(client):
     with pytest.raises(IntegrityError):
         with db.transaction() as conn:
-            conn.execute(insert(activities).values(
-                kind="note", description="x", date=__import__("datetime").date(2026, 1, 1), done=False,
-                is_automatic=False, created_at=__import__("datetime").datetime(2026, 1, 1),
-                updated_at=__import__("datetime").datetime(2026, 1, 1),
-            ))
+            conn.execute(
+                insert(activities).values(
+                    kind="note",
+                    description="x",
+                    date=__import__("datetime").date(2026, 1, 1),
+                    done=False,
+                    is_automatic=False,
+                    created_at=__import__("datetime").datetime(2026, 1, 1),
+                    updated_at=__import__("datetime").datetime(2026, 1, 1),
+                )
+            )
 
 
 def test_edit_delete_and_done_on_logged_activities(client):
@@ -33,8 +39,13 @@ def test_edit_delete_and_done_on_logged_activities(client):
     a = make_activity(client, contact=c, follow_up_date="2026-06-20")
     r = client.patch(f"/api/activities/{a['id']}", json={"description": "Updated", "kind": "call"})
     assert r.json()["description"] == "Updated" and r.json()["kind"] == "call"
-    assert client.patch(f"/api/activities/{a['id']}/done", json={"done": True}).json()["done"] is True
-    assert client.patch(f"/api/activities/{a['id']}/done", json={"done": False}).json()["done"] is False
+    assert (
+        client.patch(f"/api/activities/{a['id']}/done", json={"done": True}).json()["done"] is True
+    )
+    assert (
+        client.patch(f"/api/activities/{a['id']}/done", json={"done": False}).json()["done"]
+        is False
+    )
     assert client.delete(f"/api/activities/{a['id']}").status_code == 204
     assert client.patch(f"/api/activities/{a['id']}", json={"description": "x"}).status_code == 404
 
@@ -49,9 +60,13 @@ def _automatic_entry(client):
 
 def test_automatic_entries_are_read_only(client):
     entry = _automatic_entry(client)
-    assert client.patch(f"/api/activities/{entry['id']}", json={"description": "x"}).status_code == 403
+    assert (
+        client.patch(f"/api/activities/{entry['id']}", json={"description": "x"}).status_code == 403
+    )
     assert client.delete(f"/api/activities/{entry['id']}").status_code == 403
-    assert client.patch(f"/api/activities/{entry['id']}/done", json={"done": True}).status_code == 403
+    assert (
+        client.patch(f"/api/activities/{entry['id']}/done", json={"done": True}).status_code == 403
+    )
 
 
 def test_future_date_is_allowed(client):
@@ -65,8 +80,16 @@ def test_marking_done_without_a_follow_up_date_is_422(client):
     r = client.patch(f"/api/activities/{a['id']}/done", json={"done": True})
     assert r.status_code == 422
     assert r.json()["errors"] == {"done": "Add a follow-up date first"}
-    r = client.post("/api/activities", json={"kind": "note", "description": "x", "date": TODAY,
-                                             "contact_id": c["id"], "done": True})
+    r = client.post(
+        "/api/activities",
+        json={
+            "kind": "note",
+            "description": "x",
+            "date": TODAY,
+            "contact_id": c["id"],
+            "done": True,
+        },
+    )
     assert r.status_code == 422
 
 
@@ -81,5 +104,8 @@ def test_removing_the_follow_up_date_sets_done_back_to_false(client):
 
 
 def test_unknown_contact_or_deal_is_422(client):
-    r = client.post("/api/activities", json={"kind": "note", "description": "x", "date": TODAY, "contact_id": 999})
+    r = client.post(
+        "/api/activities",
+        json={"kind": "note", "description": "x", "date": TODAY, "contact_id": 999},
+    )
     assert r.status_code == 422

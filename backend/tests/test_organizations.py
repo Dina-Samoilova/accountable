@@ -42,14 +42,24 @@ def test_duplicate_name_ignores_case_and_spaces(client):
     org = make_org(client, "Acme Corp")
     r = client.post("/api/organizations", json={"name": "  acme CORP "})
     assert r.status_code == 409
-    assert r.json() == {"id": org["id"], "name": "Acme Corp", "message": "Acme Corp already exists."}
+    assert r.json() == {
+        "id": org["id"],
+        "name": "Acme Corp",
+        "message": "Acme Corp already exists.",
+    }
 
 
 def test_update_to_a_duplicate_name_is_refused_but_own_name_is_fine(client):
     make_org(client, "Acme Corp")
     beta = make_org(client, "Beta Ltd")
-    assert client.patch(f"/api/organizations/{beta['id']}", json={"name": "ACME corp"}).status_code == 409
-    assert client.patch(f"/api/organizations/{beta['id']}", json={"name": " beta ltd "}).status_code == 200
+    assert (
+        client.patch(f"/api/organizations/{beta['id']}", json={"name": "ACME corp"}).status_code
+        == 409
+    )
+    assert (
+        client.patch(f"/api/organizations/{beta['id']}", json={"name": " beta ltd "}).status_code
+        == 200
+    )
 
 
 def test_missing_name_is_422(client):

@@ -1,8 +1,4 @@
-from sqlalchemy import select
-
-from backend.core import db
 from backend.crm import deals as deals_mod
-from backend.crm.tables import deals
 from backend.tests.conftest import make_deal, make_org
 
 
@@ -16,7 +12,11 @@ def names(client, stage):
 
 
 def move(client, deal, stage, before=None, after=None):
-    body = {"stage": stage, "before_id": before["id"] if before else None, "after_id": after["id"] if after else None}
+    body = {
+        "stage": stage,
+        "before_id": before["id"] if before else None,
+        "after_id": after["id"] if after else None,
+    }
     r = client.post(f"/api/deals/{deal['id']}/move", json=body)
     assert r.status_code == 200, r.text
     return r.json()
@@ -38,7 +38,7 @@ def setup_column(client):
 def test_midpoint_between_two_cards(client):
     (a, b, c, d), org = setup_column(client)
     x = make_deal(client, org, name="X", stage="new")
-    moved = move(client, x, "qualified", before=c, after=b)   # between C and B
+    moved = move(client, x, "qualified", before=c, after=b)  # between C and B
     assert names(client, "qualified") == ["D", "C", "X", "B", "A"]
     assert moved["position"] == (c["position"] + b["position"]) / 2
 
@@ -47,14 +47,14 @@ def test_top_and_bottom_of_a_column(client):
     (a, b, c, d), org = setup_column(client)
     x = make_deal(client, org, name="X", stage="new")
     y = make_deal(client, org, name="Y", stage="new")
-    move(client, x, "qualified", before=None, after=d)    # above D
-    move(client, y, "qualified", before=a, after=None)    # below A
+    move(client, x, "qualified", before=None, after=d)  # above D
+    move(client, y, "qualified", before=a, after=None)  # below A
     assert names(client, "qualified") == ["X", "D", "C", "B", "A", "Y"]
 
 
 def test_moving_inside_the_same_column(client):
     (a, b, c, d), _ = setup_column(client)
-    move(client, d, "qualified", before=b, after=a)   # D goes between B and A
+    move(client, d, "qualified", before=b, after=a)  # D goes between B and A
     assert names(client, "qualified") == ["C", "B", "D", "A"]
 
 
@@ -74,7 +74,9 @@ def test_renumbers_after_60_drops_in_one_gap_and_keeps_order(client):
     movers = [make_deal(client, org, name=f"M{i:02d}", stage="new") for i in range(60)]
     dropped, below = [], lower
     for m in movers:
-        move(client, m, "qualified", before=upper, after=below)  # right below `upper`, above the last drop
+        move(
+            client, m, "qualified", before=upper, after=below
+        )  # right below `upper`, above the last drop
         below = m
         dropped.append(m["name"])
     expected = [upper["name"]] + list(reversed(dropped)) + [lower["name"]]

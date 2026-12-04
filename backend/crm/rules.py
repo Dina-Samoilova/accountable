@@ -16,7 +16,14 @@ STAGE_LABELS = {
     "won": "Won",
     "lost": "Lost",
 }
-DEFAULT_PROBABILITY = {"new": 5, "qualified": 20, "proposal": 50, "negotiation": 70, "won": 100, "lost": 0}
+DEFAULT_PROBABILITY = {
+    "new": 5,
+    "qualified": 20,
+    "proposal": 50,
+    "negotiation": 70,
+    "won": 100,
+    "lost": 0,
+}
 
 STATUSES = ["lead", "qualified", "customer"]
 STATUS_LABELS = {"lead": "Lead", "qualified": "Qualified", "customer": "Customer"}

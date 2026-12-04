@@ -7,7 +7,9 @@ export function useTimeline(kind: TimelineKind, id: number) {
   return useInfiniteQuery({
     queryKey: keys.timeline(kind, id),
     queryFn: ({ pageParam }) =>
-      get<TimelinePage>(`/${kind}/${id}/timeline${pageParam ? `?cursor=${encodeURIComponent(pageParam)}` : ""}`),
+      get<TimelinePage>(
+        `/${kind}/${id}/timeline${pageParam ? `?cursor=${encodeURIComponent(pageParam)}` : ""}`,
+      ),
     initialPageParam: "" as string,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
   });
@@ -42,7 +44,8 @@ export function useDeleteActivity() {
 export function useSetDone() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, done }: { id: number; done: boolean }) => patch<Activity>(`/activities/${id}/done`, { done }),
+    mutationFn: ({ id, done }: { id: number; done: boolean }) =>
+      patch<Activity>(`/activities/${id}/done`, { done }),
     onSuccess: () => invalidateAfter(qc, { type: "activity" }),
   });
 }

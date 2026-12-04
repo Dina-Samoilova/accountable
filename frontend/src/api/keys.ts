@@ -36,27 +36,72 @@ const P = {
 export function staleKeys(change: Change): QueryKey[] {
   switch (change.type) {
     case "organization":
-      return [P.organizations, P.organization, P.contacts, P.contact, P.deals, P.deal, P.timeline, P.pipeline, P.dashboard];
+      return [
+        P.organizations,
+        P.organization,
+        P.contacts,
+        P.contact,
+        P.deals,
+        P.deal,
+        P.timeline,
+        P.pipeline,
+        P.dashboard,
+      ];
     case "contact":
-      return [P.contacts, P.contact, P.organizations, P.organization, P.deals, P.deal, P.timeline, P.pipeline, P.dashboard];
+      return [
+        P.contacts,
+        P.contact,
+        P.organizations,
+        P.organization,
+        P.deals,
+        P.deal,
+        P.timeline,
+        P.pipeline,
+        P.dashboard,
+      ];
     case "deal":
-      return [P.deals, P.deal, P.organizations, P.organization, P.contacts, P.contact, P.timeline, P.pipeline, P.dashboard];
+      return [
+        P.deals,
+        P.deal,
+        P.organizations,
+        P.organization,
+        P.contacts,
+        P.contact,
+        P.timeline,
+        P.pipeline,
+        P.dashboard,
+      ];
     case "move":
       // A win can upgrade the main contact, so contacts are stale too.
-      return [P.pipeline, P.deals, P.deal, P.timeline, P.dashboard, P.contacts, P.contact, P.organizations, P.organization];
+      return [
+        P.pipeline,
+        P.deals,
+        P.deal,
+        P.timeline,
+        P.dashboard,
+        P.contacts,
+        P.contact,
+        P.organizations,
+        P.organization,
+      ];
     case "activity":
       return [P.timeline, P.dashboard];
   }
 }
 
-const TIMELINE_KIND = { organization: "organizations", contact: "contacts", deal: "deals" } as const;
+const TIMELINE_KIND = {
+  organization: "organizations",
+  contact: "contacts",
+  deal: "deals",
+} as const;
 
 /** The queries that belong to a record that was just deleted. They must not be fetched again (it would be a 404). */
 function ownKeys(change: Change): ((key: QueryKey) => boolean) | null {
   if (!("deleted" in change) || !change.deleted || change.id === undefined) return null;
   const { type, id } = change;
   return (key) =>
-    (key[0] === type && key[1] === id) || (key[0] === "timeline" && key[1] === TIMELINE_KIND[type] && key[2] === id);
+    (key[0] === type && key[1] === id) ||
+    (key[0] === "timeline" && key[1] === TIMELINE_KIND[type] && key[2] === id);
 }
 
 export async function invalidateAfter(qc: QueryClient, change: Change): Promise<unknown> {

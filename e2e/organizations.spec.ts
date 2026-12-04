@@ -5,7 +5,12 @@ test("add, search, sort both ways, edit, and check after a reload", async ({ pag
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Add organization" }).click();
   const dialog = page.getByRole("dialog", { name: "Add organization" });
-  await fillForm(dialog, { Name: "Zebra Industries", Website: "zebra.example", Industry: "Mining", Notes: "Met at the expo" });
+  await fillForm(dialog, {
+    Name: "Zebra Industries",
+    Website: "zebra.example",
+    Industry: "Mining",
+    Notes: "Met at the expo",
+  });
   await dialog.getByRole("button", { name: "Save" }).click();
   await expectToast(page, "Organization saved");
   await expect(page.getByRole("row").filter({ hasText: "Zebra Industries" })).toBeVisible();
@@ -18,7 +23,7 @@ test("add, search, sort both ways, edit, and check after a reload", async ({ pag
   await page.getByRole("searchbox", { name: "Search" }).fill("");
 
   // sort both ways
-  const all = (await get(api, "/organizations")).map((o: any) => o.name as string);
+  const all = (await get(api, "/organizations")).map((o) => o.name as string);
   const asc = [...all].sort((a, b) => a.localeCompare(b));
   await sortBy(page, "Name", "ascending");
   expect(await rowNames(page, "Organizations")).toEqual(asc);
@@ -39,8 +44,12 @@ test("add, search, sort both ways, edit, and check after a reload", async ({ pag
   await page.reload();
   const row = page.getByRole("row").filter({ hasText: "Zebra Industries Ltd" });
   await expect(row).toContainText("Retail");
-  const saved = (await get(api, "/organizations")).find((o: any) => o.name === "Zebra Industries Ltd");
-  expect(saved).toMatchObject({ website: "https://zebra.example", industry: "Retail", notes: "Met at the expo" });
+  const saved = (await get(api, "/organizations")).find((o) => o.name === "Zebra Industries Ltd");
+  expect(saved).toMatchObject({
+    website: "https://zebra.example",
+    industry: "Retail",
+    notes: "Met at the expo",
+  });
 });
 
 test("clicking a row opens the organization's page", async ({ page, api }) => {
@@ -55,13 +64,18 @@ test("the industry field suggests an industry already used, once", async ({ page
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Add organization" }).click();
   const dialog = page.getByRole("dialog", { name: "Add organization" });
-  const options = await dialog.locator("datalist option").evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
+  const options = await dialog
+    .locator("datalist option")
+    .evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
   expect(options).toContain("Software");
   expect(options).toContain("Healthcare");
   expect(new Set(options.map((o) => o.toLowerCase())).size).toBe(options.length);
 });
 
-test("a duplicate name shows 'Acme Corp already exists.' with a link to it", async ({ page, api }) => {
+test("a duplicate name shows 'Acme Corp already exists.' with a link to it", async ({
+  page,
+  api,
+}) => {
   const acme = await post(api, "/organizations", { name: "Acme Corp" });
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Add organization" }).click();
@@ -85,12 +99,37 @@ test("a missing name shows 'Add a name'", async ({ page }) => {
   await expect(dialog.getByText("Enter a website like example.com")).toBeVisible();
 });
 
-test("the organization page shows its contacts, deals and combined timeline, with labels", async ({ page, api }) => {
+test("the organization page shows its contacts, deals and combined timeline, with labels", async ({
+  page,
+  api,
+}) => {
   const org = await post(api, "/organizations", { name: "Timeline Test Co" });
-  const jane = await post(api, "/contacts", { name: "Jane Timeline", email: "jane@timeline.example", status: "lead", organization_id: org.id });
-  const deal = await post(api, "/deals", { name: "Timeline deal", organization_id: org.id, contact_id: jane.id, stage: "new", value: 1200, close_date: "2027-03-01" });
-  await post(api, "/activities", { kind: "note", description: "Note on Jane", date: "2026-12-01", contact_id: jane.id });
-  await post(api, "/activities", { kind: "call", description: "Call on the deal", date: "2026-12-02", deal_id: deal.id });
+  const jane = await post(api, "/contacts", {
+    name: "Jane Timeline",
+    email: "jane@timeline.example",
+    status: "lead",
+    organization_id: org.id,
+  });
+  const deal = await post(api, "/deals", {
+    name: "Timeline deal",
+    organization_id: org.id,
+    contact_id: jane.id,
+    stage: "new",
+    value: 1200,
+    close_date: "2027-03-01",
+  });
+  await post(api, "/activities", {
+    kind: "note",
+    description: "Note on Jane",
+    date: "2026-12-01",
+    contact_id: jane.id,
+  });
+  await post(api, "/activities", {
+    kind: "call",
+    description: "Call on the deal",
+    date: "2026-12-02",
+    deal_id: deal.id,
+  });
 
   await page.goto(`/organizations/${org.id}`);
   await expect(page.getByRole("heading", { name: "Contacts (1)" })).toBeVisible();

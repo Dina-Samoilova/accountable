@@ -2,14 +2,18 @@ from backend.tests.conftest import make_contact, make_deal, make_org
 
 
 def test_saving_the_form_requires_an_organization(client):
-    r = client.post("/api/deals", json={"name": "X", "stage": "new", "value": 5, "close_date": "2026-07-01"})
+    r = client.post(
+        "/api/deals", json={"name": "X", "stage": "new", "value": 5, "close_date": "2026-07-01"}
+    )
     assert r.status_code == 422
     assert r.json()["errors"] == {"organization_id": "Pick an organization"}
 
 
 def test_open_deal_requires_a_close_date(client):
     org = make_org(client)
-    r = client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "stage": "new", "value": 5})
+    r = client.post(
+        "/api/deals", json={"name": "X", "organization_id": org["id"], "stage": "new", "value": 5}
+    )
     assert r.status_code == 422
     assert r.json()["errors"] == {"close_date": "Add an expected close date"}
 
@@ -47,7 +51,9 @@ def test_deal_with_no_organization_asks_for_one_on_edit(client):
     assert r.status_code == 422
     assert r.json()["errors"] == {"organization_id": "Pick an organization"}
     org2 = make_org(client, "Other")
-    r = client.patch(f"/api/deals/{deal['id']}", json={"name": "Renamed", "organization_id": org2["id"]})
+    r = client.patch(
+        f"/api/deals/{deal['id']}", json={"name": "Renamed", "organization_id": org2["id"]}
+    )
     assert r.status_code == 200
 
 
@@ -57,7 +63,9 @@ def test_list_names_and_value_ranges(client):
     make_deal(client, org, contact=c)
     row = client.get("/api/deals").json()[0]
     assert row["organization_name"] == "Acme Corp" and row["contact_name"] == "Jane"
-    r = client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "stage": "won", "value": -5})
+    r = client.post(
+        "/api/deals", json={"name": "X", "organization_id": org["id"], "stage": "won", "value": -5}
+    )
     assert r.status_code == 422
 
 

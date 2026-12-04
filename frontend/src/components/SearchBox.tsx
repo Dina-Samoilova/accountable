@@ -9,7 +9,13 @@ interface Props {
   className?: string;
 }
 
-export function SearchBox({ value, onChange, placeholder = "Search", label = "Search", className }: Props) {
+export function SearchBox({
+  value,
+  onChange,
+  placeholder = "Search",
+  label = "Search",
+  className,
+}: Props) {
   return (
     <label className={[styles.box, className].filter(Boolean).join(" ")}>
       <Search size={15} aria-hidden />

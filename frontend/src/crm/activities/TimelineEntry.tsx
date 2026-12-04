@@ -10,7 +10,11 @@ import { KIND_ICON } from "./kinds";
 import { isOverdue } from "./schema";
 import styles from "./activities.module.css";
 
-const AUTO_ICON = { stage_change: ArrowRightLeft, status_change: UserCheck, deleted_link: Unlink } as const;
+const AUTO_ICON = {
+  stage_change: ArrowRightLeft,
+  status_change: UserCheck,
+  deleted_link: Unlink,
+} as const;
 
 interface Props {
   entry: Entry;
@@ -22,7 +26,9 @@ interface Props {
 export function TimelineEntry({ entry, onDone, onEdit, onDelete }: Props) {
   const label =
     entry.label && entry.label_type ? (
-      <Link to={`/${entry.label_type === "deal" ? "deals" : "contacts"}/${entry.label_id}`}>{entry.label}</Link>
+      <Link to={`/${entry.label_type === "deal" ? "deals" : "contacts"}/${entry.label_id}`}>
+        {entry.label}
+      </Link>
     ) : null;
 
   if (entry.is_automatic) {
@@ -50,7 +56,9 @@ export function TimelineEntry({ entry, onDone, onEdit, onDelete }: Props) {
       <div className={styles.body}>
         <p className={styles.description}>{entry.description}</p>
         <p className={`${styles.meta} muted`}>
-          <span className={styles.kindName}>{entry.kind === "note" ? "Note" : entry.kind === "call" ? "Call" : "Email"}</span>
+          <span className={styles.kindName}>
+            {entry.kind === "note" ? "Note" : entry.kind === "call" ? "Call" : "Email"}
+          </span>
           {label && <> · {label}</>}
         </p>
         {entry.follow_up_date && (

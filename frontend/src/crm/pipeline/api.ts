@@ -44,7 +44,10 @@ export function useMoveDeal(closedDays: ClosedDays) {
       await qc.cancelQueries({ queryKey: key });
       const snapshot = qc.getQueryData<Pipeline>(key);
       if (m.optimistic && snapshot) {
-        qc.setQueryData(key, applyMove(snapshot, { dealId: m.dealId, stage: m.stage, index: m.index }, todayLocal()));
+        qc.setQueryData(
+          key,
+          applyMove(snapshot, { dealId: m.dealId, stage: m.stage, index: m.index }, todayLocal()),
+        );
       }
       return { snapshot };
     },

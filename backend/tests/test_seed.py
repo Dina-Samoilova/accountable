@@ -1,5 +1,6 @@
 from datetime import date, timedelta
 
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from backend import seed
@@ -7,7 +8,6 @@ from backend.core import db
 from backend.core.today import utc_today
 from backend.crm import rules
 from backend.crm.tables import activities, contacts, deals, organizations
-from fastapi.testclient import TestClient
 from backend.main import create_app
 
 FIXED = date(2026, 6, 15)
@@ -25,13 +25,22 @@ def seeded_conn(client):
 def test_counts_are_in_range(client):
     seed.reset(FIXED)
     with db.transaction() as conn:
-        n = lambda t, *w: conn.execute(select(func.count()).select_from(t).where(*w)).scalar_one()
+
+        def n(t, *w):
+            return conn.execute(select(func.count()).select_from(t).where(*w)).scalar_one()
+
         assert n(organizations) == 10
         assert n(contacts) == 25
         assert n(deals) == 30
         assert n(activities, activities.c.is_automatic.is_(False)) > 70
         assert {r.industry for r in conn.execute(select(organizations.c.industry))} >= {
-            "Software", "Healthcare", "Logistics", "Retail", "Finance", "Manufacturing"}
+            "Software",
+            "Healthcare",
+            "Logistics",
+            "Retail",
+            "Finance",
+            "Manufacturing",
+        }
         assert {r.status for r in conn.execute(select(contacts.c.status))} == set(rules.STATUSES)
         values = [r.value for r in conn.execute(select(deals.c.value))]
         assert min(values) >= 2000 and max(values) <= 20000
@@ -68,8 +77,12 @@ def test_deal_mix(client):
     assert 3 <= sum(d["late"] for d in data) <= 4
     open_deals = [d for d in data if d["stage"] in rules.OPEN_STAGES]
     assert all(d["close_date"] for d in open_deals)
-    assert all(date.fromisoformat(d["close_date"]) <= FIXED + timedelta(days=125) for d in open_deals)
-    closed = [date.fromisoformat(d["close_date"]) for d in data if d["stage"] in rules.CLOSED_STAGES]
+    assert all(
+        date.fromisoformat(d["close_date"]) <= FIXED + timedelta(days=125) for d in open_deals
+    )
+    closed = [
+        date.fromisoformat(d["close_date"]) for d in data if d["stage"] in rules.CLOSED_STAGES
+    ]
     assert min(closed) >= FIXED - timedelta(days=365) and max(closed) <= FIXED
 
 
@@ -78,9 +91,12 @@ def test_stage_history_ends_at_the_current_stage(client):
     with db.transaction() as conn:
         for d in rows(conn, deals):
             history = [
-                r for r in conn.execute(
-                    select(activities).where(activities.c.deal_id == d["id"], activities.c.kind == "stage_change")
-                    .order_by(activities.c.created_at, activities.c.id))
+                r
+                for r in conn.execute(
+                    select(activities)
+                    .where(activities.c.deal_id == d["id"], activities.c.kind == "stage_change")
+                    .order_by(activities.c.created_at, activities.c.id)
+                )
             ]
             if d["stage"] == "new":
                 assert history == []
@@ -115,6 +131,7 @@ def test_same_output_every_run_for_a_fixed_date(client):
         seed.reset(FIXED)
         with db.transaction() as conn:
             return [rows(conn, t) for t in (organizations, contacts, deals, activities)]
+
     assert dump() == dump()
 
 

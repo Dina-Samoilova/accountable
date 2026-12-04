@@ -36,17 +36,35 @@ export function quickSearch({ organizations, contacts, deals }: Lists, query: st
     {
       type: "organization",
       title: "Organizations",
-      results: orgs.map((o) => ({ type: "organization", id: o.id, label: o.name, detail: o.industry, to: `/organizations/${o.id}` })),
+      results: orgs.map((o) => ({
+        type: "organization",
+        id: o.id,
+        label: o.name,
+        detail: o.industry,
+        to: `/organizations/${o.id}`,
+      })),
     },
     {
       type: "contact",
       title: "Contacts",
-      results: people.map((c) => ({ type: "contact", id: c.id, label: c.name, detail: c.organization_name, to: `/contacts/${c.id}` })),
+      results: people.map((c) => ({
+        type: "contact",
+        id: c.id,
+        label: c.name,
+        detail: c.organization_name,
+        to: `/contacts/${c.id}`,
+      })),
     },
     {
       type: "deal",
       title: "Deals",
-      results: sales.map((d) => ({ type: "deal", id: d.id, label: d.name, detail: d.organization_name, to: `/deals/${d.id}` })),
+      results: sales.map((d) => ({
+        type: "deal",
+        id: d.id,
+        label: d.name,
+        detail: d.organization_name,
+        to: `/deals/${d.id}`,
+      })),
     },
   ];
 

@@ -50,11 +50,20 @@ export function RowMenu({ label, items }: Props) {
 
   return (
     <Menu.Root defaultOpen onOpenChange={(next) => !next && setOpen(false)}>
-      <Menu.Trigger className={styles.trigger} aria-label={label} onClick={(e) => e.stopPropagation()}>
+      <Menu.Trigger
+        className={styles.trigger}
+        aria-label={label}
+        onClick={(e) => e.stopPropagation()}
+      >
         <MoreHorizontal size={18} />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content className={styles.content} align="end" sideOffset={4} onClick={(e) => e.stopPropagation()}>
+        <Menu.Content
+          className={styles.content}
+          align="end"
+          sideOffset={4}
+          onClick={(e) => e.stopPropagation()}
+        >
           {items.map((item) => (
             <Menu.Item
               key={item.label}

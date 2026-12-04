@@ -6,8 +6,16 @@ from backend.main import create_app
 def test_a_record_survives_a_restart(db_file):
     with TestClient(create_app(seed_on_start=False)) as c:
         org = c.post("/api/organizations", json={"name": "Acme Corp"}).json()
-        deal = c.post("/api/deals", json={"name": "D", "organization_id": org["id"], "stage": "new",
-                                          "value": 10, "close_date": "2026-07-01"}).json()
+        deal = c.post(
+            "/api/deals",
+            json={
+                "name": "D",
+                "organization_id": org["id"],
+                "stage": "new",
+                "value": 10,
+                "close_date": "2026-07-01",
+            },
+        ).json()
         c.post(f"/api/deals/{deal['id']}/move", json={"stage": "qualified"})
     with TestClient(create_app(seed_on_start=False)) as c:
         assert [o["name"] for o in c.get("/api/organizations").json()] == ["Acme Corp"]

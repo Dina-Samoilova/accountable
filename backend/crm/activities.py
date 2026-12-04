@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.engine import Connection
 
-from backend.core.db import transaction
+from backend.core.db import inserted_id, transaction
 from backend.core.errors import NotFound, ReadOnly, RuleError
 from backend.core.today import get_today, utc_now
 from backend.crm import rules
@@ -36,7 +36,12 @@ def _get_logged(conn: Connection, activity_id: int):
 
 def _check_links(conn: Connection, cleaned: dict) -> None:
     if cleaned["contact_id"] is not None:
-        if conn.execute(select(contacts.c.id).where(contacts.c.id == cleaned["contact_id"])).first() is None:
+        if (
+            conn.execute(
+                select(contacts.c.id).where(contacts.c.id == cleaned["contact_id"])
+            ).first()
+            is None
+        ):
             raise RuleError({"contact_id": "Pick a contact or a deal"})
     if cleaned["deal_id"] is not None:
         if conn.execute(select(deals.c.id).where(deals.c.id == cleaned["deal_id"])).first() is None:
@@ -49,10 +54,15 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
     now = now or utc_now()
     result = conn.execute(
         insert(activities).values(
-            **cleaned, from_value=None, to_value=None, is_automatic=False, created_at=now, updated_at=now
+            **cleaned,
+            from_value=None,
+            to_value=None,
+            is_automatic=False,
+            created_at=now,
+            updated_at=now,
         )
     )
-    return present(get_row(conn, result.inserted_primary_key[0]))
+    return present(get_row(conn, inserted_id(result)))
 
 
 def update_logged(conn: Connection, activity_id: int, changes: dict, today: date) -> dict:
@@ -69,7 +79,11 @@ def update_logged(conn: Connection, activity_id: int, changes: dict, today: date
     for key in ("kind", "description", "date", "follow_up_date", "done"):
         if key in changes:
             merged[key] = changes[key]
-    if "follow_up_date" in changes and not rules.clean(changes["follow_up_date"]) and "done" not in changes:
+    if (
+        "follow_up_date" in changes
+        and not rules.clean(changes["follow_up_date"])
+        and "done" not in changes
+    ):
         merged["done"] = False
     cleaned = rules.validate_activity(merged)
     conn.execute(
@@ -91,7 +105,11 @@ def set_done(conn: Connection, activity_id: int, done: bool) -> dict:
     row = _get_logged(conn, activity_id)
     if done and row.follow_up_date is None:
         raise RuleError({"done": "Add a follow-up date first"})
-    conn.execute(update(activities).where(activities.c.id == activity_id).values(done=done, updated_at=utc_now()))
+    conn.execute(
+        update(activities)
+        .where(activities.c.id == activity_id)
+        .values(done=done, updated_at=utc_now())
+    )
     return present(get_row(conn, activity_id))
 
 
@@ -132,38 +150,71 @@ def _write_auto(
             updated_at=now,
         )
     )
-    return result.inserted_primary_key[0]
+    return inserted_id(result)
 
 
 def write_stage_change(
-    conn: Connection, deal_id: int, from_stage: str, to_stage: str, today: date, now: datetime | None = None
+    conn: Connection,
+    deal_id: int,
+    from_stage: str,
+    to_stage: str,
+    today: date,
+    now: datetime | None = None,
 ) -> int:
     text = f"Moved from {rules.STAGE_LABELS[from_stage]} to {rules.STAGE_LABELS[to_stage]}"
     return _write_auto(
-        conn, kind="stage_change", description=text, when=today, deal_id=deal_id,
-        from_value=from_stage, to_value=to_stage, now=now,
+        conn,
+        kind="stage_change",
+        description=text,
+        when=today,
+        deal_id=deal_id,
+        from_value=from_stage,
+        to_value=to_stage,
+        now=now,
     )
 
 
 def write_status_change(
-    conn: Connection, contact_id: int, from_status: str, to_status: str, reason: str, today: date,
+    conn: Connection,
+    contact_id: int,
+    from_status: str,
+    to_status: str,
+    reason: str,
+    today: date,
     now: datetime | None = None,
 ) -> int:
-    text = (
-        f"Status changed from {rules.STATUS_LABELS[from_status]} to {rules.STATUS_LABELS[to_status]} ({reason})"
-    )
+    old, new = rules.STATUS_LABELS[from_status], rules.STATUS_LABELS[to_status]
+    text = f"Status changed from {old} to {new} ({reason})"
     return _write_auto(
-        conn, kind="status_change", description=text, when=today, contact_id=contact_id,
-        from_value=from_status, to_value=to_status, now=now,
+        conn,
+        kind="status_change",
+        description=text,
+        when=today,
+        contact_id=contact_id,
+        from_value=from_status,
+        to_value=to_status,
+        now=now,
     )
 
 
 def write_deleted_link(
-    conn: Connection, text: str, today: date, *, contact_id: int | None = None, deal_id: int | None = None,
+    conn: Connection,
+    text: str,
+    today: date,
+    *,
+    contact_id: int | None = None,
+    deal_id: int | None = None,
     now: datetime | None = None,
 ) -> int:
-    return _write_auto(conn, kind="deleted_link", description=text, when=today,
-                       contact_id=contact_id, deal_id=deal_id, now=now)
+    return _write_auto(
+        conn,
+        kind="deleted_link",
+        description=text,
+        when=today,
+        contact_id=contact_id,
+        deal_id=deal_id,
+        now=now,
+    )
 
 
 # ---- Routes ----

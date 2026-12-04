@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Connection
 
-from backend.core.db import transaction
+from backend.core.db import inserted_id, transaction
 from backend.core.errors import NotFound, RuleError
 from backend.core.today import get_today, utc_now
 from backend.crm import activities as activities_mod
@@ -19,7 +19,15 @@ router = APIRouter()
 
 MIN_GAP = 1e-9
 
-_FORM_FIELDS = ("name", "organization_id", "contact_id", "stage", "value", "probability", "close_date")
+_FORM_FIELDS = (
+    "name",
+    "organization_id",
+    "contact_id",
+    "stage",
+    "value",
+    "probability",
+    "close_date",
+)
 
 
 # ---- Reading ----
@@ -46,8 +54,17 @@ def present(row, today: date) -> dict:
     item = {
         k: m[k]
         for k in (
-            "id", "name", "organization_id", "organization_name", "contact_id", "contact_name",
-            "stage", "value", "probability", "close_date", "position",
+            "id",
+            "name",
+            "organization_id",
+            "organization_name",
+            "contact_id",
+            "contact_name",
+            "stage",
+            "value",
+            "probability",
+            "close_date",
+            "position",
         )
     }
     item["late"] = is_late(m["stage"], m["close_date"], today)
@@ -110,24 +127,34 @@ def renumber_column(conn: Connection, stage: str, exclude_id: int | None = None)
 def _neighbour(conn: Connection, neighbour_id: int | None, stage: str, deal_id: int):
     if neighbour_id is None:
         return None
-    row = conn.execute(select(deals.c.id, deals.c.stage, deals.c.position).where(deals.c.id == neighbour_id)).first()
+    row = conn.execute(
+        select(deals.c.id, deals.c.stage, deals.c.position).where(deals.c.id == neighbour_id)
+    ).first()
     if row is None or row.stage != stage or row.id == deal_id:
         raise RuleError({"before_id": "That card isn't in this column any more"})
     return row
 
 
-def place(conn: Connection, deal_id: int, stage: str, before_id: int | None, after_id: int | None) -> float:
+def place(
+    conn: Connection, deal_id: int, stage: str, before_id: int | None, after_id: int | None
+) -> float:
     """Work out and store the position for a card in `stage`. Neither neighbour means the top."""
     if before_id is None and after_id is None:
         pos = top_position(conn, stage, exclude_id=deal_id)
     else:
         before = _neighbour(conn, before_id, stage, deal_id)
         after = _neighbour(conn, after_id, stage, deal_id)
-        if before is not None and after is not None and abs(after.position - before.position) < MIN_GAP:
+        if (
+            before is not None
+            and after is not None
+            and abs(after.position - before.position) < MIN_GAP
+        ):
             renumber_column(conn, stage, exclude_id=deal_id)
             before = _neighbour(conn, before_id, stage, deal_id)
             after = _neighbour(conn, after_id, stage, deal_id)
-        pos = position_between(before.position if before else None, after.position if after else None)
+        pos = position_between(
+            before.position if before else None, after.position if after else None
+        )
     conn.execute(update(deals).where(deals.c.id == deal_id).values(position=pos))
     return pos
 
@@ -138,7 +165,7 @@ def place(conn: Connection, deal_id: int, stage: str, before_id: int | None, aft
 def change_stage(
     conn: Connection,
     deal_id: int,
-    stage: str,
+    stage: str | None,
     before_id: int | None,
     after_id: int | None,
     close_date: date | None,
@@ -154,7 +181,11 @@ def change_stage(
             place(conn, deal_id, stage, before_id, after_id)
         return get_deal(conn, deal_id, today)
 
-    values: dict = {"stage": stage, "probability": rules.DEFAULT_PROBABILITY[stage], "updated_at": utc_now()}
+    values: dict = {
+        "stage": stage,
+        "probability": rules.DEFAULT_PROBABILITY[stage],
+        "updated_at": utc_now(),
+    }
     if stage in rules.CLOSED_STAGES:
         values["close_date"] = today
     elif old in rules.CLOSED_STAGES:
@@ -174,13 +205,21 @@ def change_stage(
 
 
 def _check_links(conn: Connection, cleaned: dict) -> None:
-    if cleaned["organization_id"] is not None and conn.execute(
-        select(organizations.c.id).where(organizations.c.id == cleaned["organization_id"])
-    ).first() is None:
+    if (
+        cleaned["organization_id"] is not None
+        and conn.execute(
+            select(organizations.c.id).where(organizations.c.id == cleaned["organization_id"])
+        ).first()
+        is None
+    ):
         raise RuleError({"organization_id": "Pick an organization"})
-    if cleaned["contact_id"] is not None and conn.execute(
-        select(contacts.c.id).where(contacts.c.id == cleaned["contact_id"])
-    ).first() is None:
+    if (
+        cleaned["contact_id"] is not None
+        and conn.execute(
+            select(contacts.c.id).where(contacts.c.id == cleaned["contact_id"])
+        ).first()
+        is None
+    ):
         raise RuleError({"contact_id": "Pick a contact"})
 
 
@@ -212,7 +251,7 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
             updated_at=now,
         )
     )
-    deal_id = result.inserted_primary_key[0]
+    deal_id = inserted_id(result)
     if stage == "won" and cleaned["contact_id"] is not None:
         contacts_mod.upgrade_to_customer(conn, cleaned["contact_id"], cleaned["name"], today)
     return get_deal(conn, deal_id, today)
@@ -242,7 +281,9 @@ def update_deal(conn: Connection, deal_id: int, changes: dict, today: date) -> d
     if cleaned["stage"] in rules.OPEN_STAGES and row.stage in rules.OPEN_STAGES:
         values["close_date"] = cleaned["close_date"]
     elif not stage_changing:
-        values["close_date"] = cleaned["close_date"] or row.close_date  # Won or Lost: date can be edited
+        values["close_date"] = (
+            cleaned["close_date"] or row.close_date
+        )  # Won or Lost: date can be edited
     if cleaned["probability"] is not None and not stage_changing:
         values["probability"] = cleaned["probability"]
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
@@ -250,7 +291,11 @@ def update_deal(conn: Connection, deal_id: int, changes: dict, today: date) -> d
     if stage_changing:
         change_stage(conn, deal_id, cleaned["stage"], None, None, cleaned["close_date"], today)
         if "probability" in changes and cleaned["probability"] is not None:
-            conn.execute(update(deals).where(deals.c.id == deal_id).values(probability=cleaned["probability"]))
+            conn.execute(
+                update(deals)
+                .where(deals.c.id == deal_id)
+                .values(probability=cleaned["probability"])
+            )
     return get_deal(conn, deal_id, today)
 
 
@@ -306,7 +351,13 @@ def update_route(deal_id: int, body: DealIn, today: date = Depends(get_today)):
 def move_route(deal_id: int, body: MoveIn, today: date = Depends(get_today)):
     with transaction() as conn:
         return change_stage(
-            conn, deal_id, body.stage, body.before_id, body.after_id, _parse_move_date(body.close_date), today
+            conn,
+            deal_id,
+            body.stage,
+            body.before_id,
+            body.after_id,
+            _parse_move_date(body.close_date),
+            today,
         )
 
 

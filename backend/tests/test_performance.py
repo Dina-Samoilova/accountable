@@ -1,4 +1,5 @@
-"""Response times at the --large size (1,000 organizations, 5,000 contacts, 2,000 deals, 20,000 activities)."""
+"""Response times at the --large size (1,000 organizations, 5,000 contacts, 2,000 deals,
+20,000 activities)."""
 
 import time
 
@@ -20,7 +21,9 @@ def big(tmp_path_factory):
     mp.setenv("ACCOUNTABLE_DB", str(path))
     mp.delenv("ACCOUNTABLE_E2E", raising=False)
     today = utc_today()
-    with TestClient(create_app(seed_on_start=False), headers={"X-Client-Date": today.isoformat()}) as c:
+    with TestClient(
+        create_app(seed_on_start=False), headers={"X-Client-Date": today.isoformat()}
+    ) as c:
         seed.reset(today, large=True)
         yield c
     mp.undo()
@@ -36,12 +39,17 @@ def timed(client, method, url, **kwargs):
 
 def test_large_sizes(big):
     with db.transaction() as conn:
-        n = lambda t: conn.execute(select(func.count()).select_from(t)).scalar_one()
+
+        def n(t):
+            return conn.execute(select(func.count()).select_from(t)).scalar_one()
+
         assert n(organizations) >= 1000 and n(contacts) >= 5000 and n(deals) >= 2000
         assert n(activities) >= 20000
 
 
-@pytest.mark.parametrize("url,rows", [("/api/organizations", 1000), ("/api/contacts", 5000), ("/api/deals", 2000)])
+@pytest.mark.parametrize(
+    "url,rows", [("/api/organizations", 1000), ("/api/contacts", 5000), ("/api/deals", 2000)]
+)
 def test_lists_load_under_a_second(big, url, rows):
     elapsed, r = timed(big, "get", url)
     assert len(r.json()) >= rows
@@ -51,12 +59,23 @@ def test_lists_load_under_a_second(big, url, rows):
 def test_timelines_first_page_under_500ms(big):
     with db.transaction() as conn:
         busiest_contact = conn.execute(
-            select(activities.c.contact_id).where(activities.c.contact_id.is_not(None))
-            .group_by(activities.c.contact_id).order_by(func.count().desc()).limit(1)).scalar_one()
+            select(activities.c.contact_id)
+            .where(activities.c.contact_id.is_not(None))
+            .group_by(activities.c.contact_id)
+            .order_by(func.count().desc())
+            .limit(1)
+        ).scalar_one()
         busiest_org = conn.execute(
-            select(contacts.c.organization_id).where(contacts.c.organization_id.is_not(None))
-            .group_by(contacts.c.organization_id).order_by(func.count().desc()).limit(1)).scalar_one()
-    for url in (f"/api/contacts/{busiest_contact}/timeline", f"/api/organizations/{busiest_org}/timeline"):
+            select(contacts.c.organization_id)
+            .where(contacts.c.organization_id.is_not(None))
+            .group_by(contacts.c.organization_id)
+            .order_by(func.count().desc())
+            .limit(1)
+        ).scalar_one()
+    for url in (
+        f"/api/contacts/{busiest_contact}/timeline",
+        f"/api/organizations/{busiest_org}/timeline",
+    ):
         elapsed, r = timed(big, "get", url)
         assert r.json()["items"]
         assert elapsed < 0.5, f"{url} took {elapsed:.2f}s"
@@ -75,8 +94,12 @@ def test_pipeline_board_under_a_second(big):
 
 def test_a_move_under_200ms(big):
     with db.transaction() as conn:
-        deal_id = conn.execute(select(deals.c.id).where(deals.c.stage == "qualified").limit(1)).scalar_one()
-        target = conn.execute(select(deals.c.id).where(deals.c.stage == "proposal").limit(1)).scalar_one()
+        deal_id = conn.execute(
+            select(deals.c.id).where(deals.c.stage == "qualified").limit(1)
+        ).scalar_one()
+        target = conn.execute(
+            select(deals.c.id).where(deals.c.stage == "proposal").limit(1)
+        ).scalar_one()
     start = time.perf_counter()
     r = big.post(f"/api/deals/{deal_id}/move", json={"stage": "proposal", "before_id": target})
     elapsed = time.perf_counter() - start

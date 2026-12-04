@@ -51,19 +51,33 @@ export function ContactPage() {
                 {
                   label: "Organization",
                   value: contact.organization_id ? (
-                    <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+                    <Link to={`/organizations/${contact.organization_id}`}>
+                      {contact.organization_name}
+                    </Link>
                   ) : null,
                 },
                 { label: "Job title", value: contact.job_title },
-                { label: "Email", value: contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null },
-                { label: "Phone", value: contact.phone ? <span className="num">{contact.phone}</span> : null },
+                {
+                  label: "Email",
+                  value: contact.email ? (
+                    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                  ) : null,
+                },
+                {
+                  label: "Phone",
+                  value: contact.phone ? <span className="num">{contact.phone}</span> : null,
+                },
               ]}
             />
             <div className={styles.buttons}>
               <Button icon={<Pencil size={14} />} onClick={() => setEditing(true)}>
                 Edit
               </Button>
-              <Button variant="destructive" icon={<Trash2 size={14} />} onClick={() => setDeleting(true)}>
+              <Button
+                variant="destructive"
+                icon={<Trash2 size={14} />}
+                onClick={() => setDeleting(true)}
+              >
                 Delete
               </Button>
             </div>

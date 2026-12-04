@@ -34,7 +34,11 @@ export const Column = memo(function Column({
   const closed = column.stage === "won" || column.stage === "lost";
 
   return (
-    <section className={styles.column} aria-label={STAGE_LABEL[column.stage]} data-stage={column.stage}>
+    <section
+      className={styles.column}
+      aria-label={STAGE_LABEL[column.stage]}
+      data-stage={column.stage}
+    >
       <header className={styles.columnHead} style={{ background: color.tint }}>
         <div className={styles.columnTitle}>
           <span className={styles.square} style={{ background: color.solid }} aria-hidden />
@@ -72,7 +76,11 @@ export const Column = memo(function Column({
       </SortableContext>
 
       {moreCount > 0 && (
-        <button type="button" className={styles.moreButton} onClick={() => onShowMore(column.stage)}>
+        <button
+          type="button"
+          className={styles.moreButton}
+          onClick={() => onShowMore(column.stage)}
+        >
           Show {moreCount} more
         </button>
       )}

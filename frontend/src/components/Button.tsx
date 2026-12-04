@@ -8,9 +8,20 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
 }
 
-export function Button({ variant = "secondary", icon, children, className, type = "button", ...rest }: Props) {
+export function Button({
+  variant = "secondary",
+  icon,
+  children,
+  className,
+  type = "button",
+  ...rest
+}: Props) {
   return (
-    <button type={type} className={[styles.button, styles[variant], className].filter(Boolean).join(" ")} {...rest}>
+    <button
+      type={type}
+      className={[styles.button, styles[variant], className].filter(Boolean).join(" ")}
+      {...rest}
+    >
       {icon}
       {children}
     </button>

@@ -25,26 +25,43 @@ def entry_query():
         d.c.name.label("deal_name"),
         c.c.name.label("contact_name"),
     ).select_from(
-        activities.outerjoin(d, d.c.id == activities.c.deal_id).outerjoin(c, c.c.id == activities.c.contact_id)
+        activities.outerjoin(d, d.c.id == activities.c.deal_id).outerjoin(
+            c, c.c.id == activities.c.contact_id
+        )
     )
     return query
 
 
 def present_entry(row, label_for: str = "all") -> dict:
-    """label_for: 'deal' or 'contact' labels only that kind, 'all' labels whatever the entry belongs to, 'none' adds no label."""
+    """label_for: 'deal' or 'contact' labels only that kind, 'all' labels whatever the entry
+    belongs to, 'none' adds no label."""
     m = row._mapping
     item = {
         k: m[k]
         for k in (
-            "id", "kind", "contact_id", "deal_id", "description", "date", "follow_up_date", "done",
-            "from_value", "to_value", "is_automatic", "created_at",
+            "id",
+            "kind",
+            "contact_id",
+            "deal_id",
+            "description",
+            "date",
+            "follow_up_date",
+            "done",
+            "from_value",
+            "to_value",
+            "is_automatic",
+            "created_at",
         )
     }
     item["label"] = item["label_type"] = item["label_id"] = None
     if m["deal_id"] is not None and label_for in ("all", "deal"):
         item["label"], item["label_type"], item["label_id"] = m["deal_name"], "deal", m["deal_id"]
     elif m["contact_id"] is not None and label_for in ("all", "contact"):
-        item["label"], item["label_type"], item["label_id"] = m["contact_name"], "contact", m["contact_id"]
+        item["label"], item["label_type"], item["label_id"] = (
+            m["contact_name"],
+            "contact",
+            m["contact_id"],
+        )
     return item
 
 
@@ -71,9 +88,9 @@ def page(conn: Connection, condition, cursor: str | None, label_for: str) -> dic
                 and_(activities.c.date == d, activities.c.created_at == c, activities.c.id < i),
             )
         )
-    query = query.order_by(activities.c.date.desc(), activities.c.created_at.desc(), activities.c.id.desc()).limit(
-        PAGE_SIZE + 1
-    )
+    query = query.order_by(
+        activities.c.date.desc(), activities.c.created_at.desc(), activities.c.id.desc()
+    ).limit(PAGE_SIZE + 1)
     rows = conn.execute(query).all()
     more = len(rows) > PAGE_SIZE
     rows = rows[:PAGE_SIZE]

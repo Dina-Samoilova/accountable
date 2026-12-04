@@ -4,7 +4,12 @@ import { contactSchema } from "./contacts/schema";
 import { dealSchema, makeDealSchema } from "./deals/schema";
 import { organizationSchema } from "./organizations/schema";
 
-type Case = { type: string; name: string; input: Record<string, unknown>; errors: Record<string, string> };
+type Case = {
+  type: string;
+  name: string;
+  input: Record<string, unknown>;
+  errors: Record<string, string>;
+};
 
 const schemas: Record<string, typeof organizationSchema> = {
   organization: organizationSchema,
@@ -38,7 +43,9 @@ describe("deal form", () => {
   const open = { name: "A", organization_id: 1, stage: "new", value: 10, probability: 5 };
 
   it("needs a close date only while open", () => {
-    expect(firstErrors(dealSchema, { ...open, close_date: "" })).toEqual({ close_date: "Add an expected close date" });
+    expect(firstErrors(dealSchema, { ...open, close_date: "" })).toEqual({
+      close_date: "Add an expected close date",
+    });
     expect(firstErrors(dealSchema, { ...open, stage: "won", close_date: "" })).toEqual({});
     expect(firstErrors(dealSchema, { ...open, stage: "lost", close_date: "" })).toEqual({});
   });
@@ -49,7 +56,9 @@ describe("deal form", () => {
       close_date: "Pick a date of today or later",
     });
     expect(firstErrors(reopen, { ...open, close_date: "2026-12-04" })).toEqual({});
-    expect(firstErrors(reopen, { ...open, close_date: "" })).toEqual({ close_date: "Add an expected close date" });
+    expect(firstErrors(reopen, { ...open, close_date: "" })).toEqual({
+      close_date: "Add an expected close date",
+    });
   });
 
   it("lets an open deal that is already late keep its date when it is not being reopened", () => {

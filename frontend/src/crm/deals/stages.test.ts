@@ -2,7 +2,14 @@ import { DEFAULT_PROBABILITY, OPEN_STAGES, isLate, isOpen } from "./stages";
 
 describe("default probabilities", () => {
   it("match the spec", () => {
-    expect(DEFAULT_PROBABILITY).toEqual({ new: 5, qualified: 20, proposal: 50, negotiation: 70, won: 100, lost: 0 });
+    expect(DEFAULT_PROBABILITY).toEqual({
+      new: 5,
+      qualified: 20,
+      proposal: 50,
+      negotiation: 70,
+      won: 100,
+      lost: 0,
+    });
   });
   it("has four open stages in order", () => {
     expect(OPEN_STAGES).toEqual(["new", "qualified", "proposal", "negotiation"]);

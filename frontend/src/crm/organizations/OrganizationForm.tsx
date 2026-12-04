@@ -24,10 +24,23 @@ interface Props {
 
 export function OrganizationForm({ open, onOpenChange, organization, onSaved }: Props) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={organization ? "Edit organization" : "Add organization"}>
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={organization ? "Edit organization" : "Add organization"}
+    >
       <Body organization={organization} onClose={() => onOpenChange(false)} onSaved={onSaved} />
     </Dialog>
   );
+}
+
+function organizationDefaults(organization?: Organization): OrganizationFormValues {
+  return {
+    name: organization?.name ?? "",
+    website: organization?.website ?? "",
+    industry: organization?.industry ?? "",
+    notes: organization?.notes ?? "",
+  };
 }
 
 function Body({
@@ -45,7 +58,10 @@ function Body({
   const [problem, setProblem] = useState<ServerProblem | null>(null);
 
   // Industries already in use, each once, ignoring capitals (R1.1).
-  const industries = useMemo(() => industrySuggestions(organizations?.map((o) => o.industry) ?? []), [organizations]);
+  const industries = useMemo(
+    () => industrySuggestions(organizations?.map((o) => o.industry) ?? []),
+    [organizations],
+  );
 
   const {
     register,
@@ -54,12 +70,7 @@ function Body({
     formState: { errors, isSubmitting },
   } = useForm<OrganizationFormValues>({
     resolver: zodResolver(organizationSchema) as Resolver<OrganizationFormValues>,
-    defaultValues: {
-      name: organization?.name ?? "",
-      website: organization?.website ?? "",
-      industry: organization?.industry ?? "",
-      notes: organization?.notes ?? "",
-    },
+    defaultValues: organizationDefaults(organization),
   });
 
   const submit = handleSubmit(async (values) => {
@@ -78,10 +89,20 @@ function Body({
     <form onSubmit={submit} className={styles.form} noValidate>
       {problem?.duplicate && <DuplicateNotice to="/organizations" existing={problem.duplicate} />}
       {problem?.message && <p className={styles.problem}>{problem.message}</p>}
-      <TextField label="Name" autoFocus error={errors.name?.message} {...register("name")} />
+      <TextField label="Name" error={errors.name?.message} {...register("name")} />
       <div className={styles.grid}>
-        <TextField label="Website" placeholder="example.com" error={errors.website?.message} {...register("website")} />
-        <TextField label="Industry" list={listId} error={errors.industry?.message} {...register("industry")} />
+        <TextField
+          label="Website"
+          placeholder="example.com"
+          error={errors.website?.message}
+          {...register("website")}
+        />
+        <TextField
+          label="Industry"
+          list={listId}
+          error={errors.industry?.message}
+          {...register("industry")}
+        />
       </div>
       <datalist id={listId}>
         {industries.map((industry) => (

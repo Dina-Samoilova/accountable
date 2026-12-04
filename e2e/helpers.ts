@@ -17,7 +17,8 @@ export async function dragCard(
   const startX = from.x + from.width / 2;
   const startY = from.y + from.height / 2;
   const endX = to.x + to.width / 2;
-  const endY = where === "above" ? to.y + 4 : where === "below" ? to.y + to.height - 4 : to.y + to.height / 2;
+  const endY =
+    where === "above" ? to.y + 4 : where === "below" ? to.y + to.height - 4 : to.y + to.height / 2;
 
   await page.mouse.move(startX, startY);
   await page.mouse.down();
@@ -41,7 +42,11 @@ export async function fillForm(scope: Page | Locator, values: Record<string, str
 /** Picks an option in a searchable picker such as Organization or Main contact. */
 export async function pick(page: Page, label: string, option: string | RegExp) {
   await page.getByRole("combobox", { name: label, exact: true }).click();
-  await page.getByRole("listbox", { name: label }).getByRole("option", { name: option }).first().click();
+  await page
+    .getByRole("listbox", { name: label })
+    .getByRole("option", { name: option })
+    .first()
+    .click();
 }
 
 /**
@@ -73,5 +78,7 @@ export function rowNames(page: Page, tableLabel: string): Promise<string[]> {
   return page
     .getByRole("table", { name: tableLabel })
     .getByRole("row")
-    .evaluateAll((rows) => rows.slice(1).map((r) => (r.querySelector('[role="cell"]')?.textContent ?? "").trim()));
+    .evaluateAll((rows) =>
+      rows.slice(1).map((r) => (r.querySelector('[role="cell"]')?.textContent ?? "").trim()),
+    );
 }

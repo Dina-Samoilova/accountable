@@ -15,7 +15,12 @@ const org = (id: number, name: string): OrganizationListItem => ({
   deal_count: 0,
   open_pipeline_value: 0,
 });
-const contact = (id: number, name: string, organization_id: number | null, organization_name: string | null): Contact => ({
+const contact = (
+  id: number,
+  name: string,
+  organization_id: number | null,
+  organization_name: string | null,
+): Contact => ({
   id,
   name,
   email: `${name}@x.com`,

@@ -7,14 +7,38 @@ import { QuickSearch } from "./QuickSearch";
 import { MAX_RESULTS, quickSearch } from "./searchRecords";
 
 const org = (id: number, name: string): OrganizationListItem => ({
-  id, name, website: null, industry: "Retail", notes: null, contact_count: 0, deal_count: 0, open_pipeline_value: 0,
+  id,
+  name,
+  website: null,
+  industry: "Retail",
+  notes: null,
+  contact_count: 0,
+  deal_count: 0,
+  open_pipeline_value: 0,
 });
 const contact = (id: number, name: string): Contact => ({
-  id, name, email: "x@y.com", phone: null, job_title: null, organization_id: 1, organization_name: "Acme", status: "lead",
+  id,
+  name,
+  email: "x@y.com",
+  phone: null,
+  job_title: null,
+  organization_id: 1,
+  organization_name: "Acme",
+  status: "lead",
 });
 const deal = (id: number, name: string): Deal => ({
-  id, name, organization_id: 1, organization_name: "Acme", contact_id: null, contact_name: null, stage: "new",
-  value: 1, probability: 5, close_date: "2027-01-01", position: id, late: false,
+  id,
+  name,
+  organization_id: 1,
+  organization_name: "Acme",
+  contact_id: null,
+  contact_name: null,
+  stage: "new",
+  value: 1,
+  probability: 5,
+  close_date: "2027-01-01",
+  position: id,
+  late: false,
 });
 
 const orgs = [org(1, "Acme Corp"), org(2, "Beta Ltd"), org(3, "ACME Labs")];
@@ -47,7 +71,9 @@ describe("quickSearch", () => {
   it("returns nothing for a blank query or no matches", () => {
     expect(quickSearch({ organizations: orgs, contacts: people, deals: sales }, "  ")).toEqual([]);
     expect(quickSearch({ organizations: orgs, contacts: people, deals: sales }, "zzz")).toEqual([]);
-    expect(quickSearch({ organizations: undefined, contacts: undefined, deals: undefined }, "a")).toEqual([]);
+    expect(
+      quickSearch({ organizations: undefined, contacts: undefined, deals: undefined }, "a"),
+    ).toEqual([]);
   });
 });
 

@@ -29,7 +29,9 @@ export function Timeline({ kind, id, contactId, dealId }: Props) {
 
   return (
     <Panel title="Timeline" className={styles.timeline}>
-      {(contactId !== undefined || dealId !== undefined) && <LogActivityForm contactId={contactId} dealId={dealId} />}
+      {(contactId !== undefined || dealId !== undefined) && (
+        <LogActivityForm contactId={contactId} dealId={dealId} />
+      )}
       {timeline.isPending ? (
         <p className="muted">Loading...</p>
       ) : timeline.isError ? (
@@ -59,11 +61,7 @@ export function Timeline({ kind, id, contactId, dealId }: Props) {
         </div>
       )}
       {editing && (
-        <ActivityForm
-          open
-          onOpenChange={(open) => !open && setEditing(null)}
-          activity={editing}
-        />
+        <ActivityForm open onOpenChange={(open) => !open && setEditing(null)} activity={editing} />
       )}
       <ConfirmDelete
         open={deleting !== null}

@@ -27,8 +27,12 @@ def test_deal_closing_on_header_date_is_not_late(client):
 def test_header_changes_what_late_means(client):
     org = make_org(client)
     make_deal(client, org, name="D", close_date="2026-06-15")
-    assert client.get("/api/deals", headers={"X-Client-Date": "2026-06-16"}).json()[0]["late"] is True
-    assert client.get("/api/deals", headers={"X-Client-Date": "2026-06-15"}).json()[0]["late"] is False
+    assert (
+        client.get("/api/deals", headers={"X-Client-Date": "2026-06-16"}).json()[0]["late"] is True
+    )
+    assert (
+        client.get("/api/deals", headers={"X-Client-Date": "2026-06-15"}).json()[0]["late"] is False
+    )
 
 
 def test_closed_deals_are_never_late(client):

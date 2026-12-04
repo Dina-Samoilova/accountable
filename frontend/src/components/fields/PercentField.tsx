@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import { Field } from "./Field";
 import styles from "./fields.module.css";
+import { useTextMirror } from "./useTextMirror";
 
 interface Props {
   label: string;
@@ -19,12 +19,16 @@ function parse(text: string): number | null {
   return Number.isNaN(n) ? null : n;
 }
 
-export function PercentField({ label, value, onChange, onBlur, error, fieldClassName, name }: Props) {
-  const [text, setText] = useState(value === null || value === undefined ? "" : String(value));
-  useEffect(() => {
-    if (parse(text) !== value) setText(value === null || value === undefined ? "" : String(value));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+export function PercentField({
+  label,
+  value,
+  onChange,
+  onBlur,
+  error,
+  fieldClassName,
+  name,
+}: Props) {
+  const [text, setText] = useTextMirror(value, parse);
 
   return (
     <Field label={label} error={error} className={fieldClassName}>
