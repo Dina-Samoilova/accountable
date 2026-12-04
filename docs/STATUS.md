@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built to `docs/plan.md`, phases 0 to 8. All three test runners pass.
+The MVP is built to `docs/changes/mvp/plan.md`, phases 0 to 8. All three test runners pass.
 
 ## Run it
 

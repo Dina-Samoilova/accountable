@@ -1,8 +1,8 @@
 # Plan: building the Accountable MVP
 
-This plan explains how to build what `docs/spec.md` describes, which in turn delivers `docs/intent.md`. The stack is in `docs/TECH_STACK.md`. Requirement numbers (R1 to R8) and concern numbers (1 to 12) refer to the spec.
+This plan explains how to build what `docs/spec.md` describes, which in turn delivers `docs/intent.md`. The stack is in `docs/TECH_STACK.md`. Requirement numbers (R1 to R8) refer to the spec. The spec once listed twelve "concerns"; they are now ordinary requirements, and this plan names them directly.
 
-The repo has no app code yet. Everything below is new, apart from `docs/STATUS.md`, which is updated at the end of each phase.
+The MVP described here is built. The repo now has the backend, frontend and tests listed below, and `docs/STATUS.md` records what was done and how it was checked. The "Files that change" section lists what the MVP added, apart from `docs/STATUS.md`, which was updated at the end of each phase.
 
 ## Files that change
 
@@ -201,7 +201,7 @@ Each phase ends with its tests passing and `docs/STATUS.md` updated. The backend
    - **Expected revenue:** the sum of value × probability ÷ 100 over open deals, rounded to whole dollars at the end.
    - **Win rate:** won ÷ (won + lost), counting deals closed in the 90 days up to today. It shows "No closed deals" when the bottom is zero.
    - **Months:** the current month and the 11 before it, by close date, with empty months as 0.
-   - **Funnel:** deals created in the last 12 months, using Concern 5's rule. A deal reaches every open stage up to the furthest one it has been in, going by its current stage and every `from_value` and `to_value` in its history. Won deals reach every stage. Lost deals reach only the stages before they were lost.
+   - **Funnel:** deals created in the last 12 months, using the spec's funnel rule (Dashboard figures). A deal reaches every open stage up to the furthest one it has been in, going by its current stage and every `from_value` and `to_value` in its history. Won deals reach every stage. Lost deals reach only the stages before they were lost.
    - **Follow-ups:** activities that aren't done and have a follow-up date before today or within the next 14 days. Sorted by date, so overdue ones come first, and all of them are returned. The panel shows 10.
    - **Recent activity:** the 10 newest entries by `created_at`.
 3. `backend/seed.py` with the spec's counts and rules, stage histories that match each deal's current stage, and `--large`. `npm run seed`, and seeding at startup when the database is new or empty.
@@ -221,7 +221,7 @@ Each phase ends with its tests passing and `docs/STATUS.md` updated. The backend
 
 1. The organizations, contacts and deals lists, with the Add, Edit and Delete dialogs. Clicking a row opens the record's page. Duplicates show the 409 message with a link to the existing record. `ConfirmDelete` shows the counts from the delete preview.
    - The organization form suggests the industries already used.
-   - The deal form's main contact picker lists the organization's contacts first (Concern 7).
+   - The deal form's main contact picker lists the organization's contacts first (R1.3).
    - A Won or Lost deal's close date can be edited (R3.3).
 2. The record pages: details panel, linked records, timeline with "Log activity", Done checkboxes, edit and delete on logged entries, and the automatic entries' style.
 3. A sonner toast after each save ("Deal saved").
@@ -285,7 +285,7 @@ Ordered from most to least risky.
 13. **No migrations.** `create_all` doesn't change existing tables, so a schema change later in the build needs `npm run seed` to reset. This is fine for the MVP, and STATUS.md says so. Alembic comes with the move to Supabase.
 14. **Working offline.** Fonts or chart assets fetched from a CDN would break offline use. *Mitigation:* Fontsource packages only. The end-to-end fixture fails any test whose page requests something outside localhost.
 
-**What this could break:** there's no app code yet, so nothing existing. The changes outside new folders are:
+**What this could break:** the repo had no app code when the MVP started, so no existing code was affected. The changes outside new folders are:
 - the root `package.json` and `pyproject.toml`
 - `docs/STATUS.md`
 - the Folders section and two commands in `docs/spec.md`
@@ -317,7 +317,7 @@ All of these run from `npm test`. Requirement numbers show what each test proves
 **`test_openapi.py`**
 - The committed `frontend/src/api/openapi.json` matches `app.openapi()`. If it fails, run `npm run types`.
 
-**`test_today.py`** (R3.7, Concern 10)
+**`test_today.py`** (R3.7)
 - A valid header sets today.
 - A missing or malformed header falls back to the UTC date.
 - A deal closing on the header date isn't late, and one closing the day before is.
@@ -353,7 +353,7 @@ All of these run from `npm test`. Requirement numbers show what each test proves
 - Marking done without a follow-up date returns 422.
 - Removing the follow-up date sets done back to false.
 
-**`test_stage_moves.py`** (R3, Concern 11)
+**`test_stage_moves.py`** (R3, R3.8, R3.9)
 - The stage default probability is set on a move.
 - A hand-set probability is kept until the stage changes.
 - Won or Lost sets the close date to today.
@@ -378,20 +378,20 @@ All of these run from `npm test`. Requirement numbers show what each test proves
 - **Deal:** the deal's activities are deleted.
 - **Transactions:** a failure part-way leaves everything unchanged.
 
-**`test_timeline.py`** (timeline rules, Concern 8)
+**`test_timeline.py`** (timeline rules, R3.10)
 - A contact's timeline includes its main deals' activities, labelled with the deal name.
 - Changing the main contact moves those entries, and status entries stay where they were.
 - An organization's timeline shows each entry once with the right label.
 - Order is date, then created time, newest first.
 - Cursor paging returns every entry once.
 
-**`test_pipeline.py`** (Concern 4)
+**`test_pipeline.py`** (Pipeline screen: Won and Lost columns)
 - Won and Lost return the last 90 days by default, and all with `closed_days=all`.
 - The column totals count every closed deal.
 - The board totals leave out Won and Lost.
 - Expected revenue per column.
 
-**`test_dashboard.py`** (intent's dashboard, Concerns 5 and 12)
+**`test_dashboard.py`** (intent's dashboard, spec's Dashboard figures: funnel and months)
 - From a hand-built dataset:
   - expected revenue and open totals
   - won this month and win rate (and the case with nothing closed)
@@ -451,7 +451,7 @@ All of these run from `npm test`. Requirement numbers show what each test proves
 - The deal form needs a close date only while open.
 - Reopening needs a date of today or later.
 
-**`crm/pipeline/applyMove.test.ts`** (R8.4, Concern 4)
+**`crm/pipeline/applyMove.test.ts`** (R8.4, Pipeline screen)
 - `applyMove` within a column (order and positions).
 - `applyMove` across open columns (counts, totals and expected revenue, with the board totals unchanged).
 - Moving to Won (the board totals drop and the Won total rises, hidden deals included).
@@ -475,7 +475,7 @@ All of these run from `npm test`. Requirement numbers show what each test proves
 **`crm/deals/DealForm.test.tsx`**
 - Changing the stage updates the probability field.
 - Saving with no organization shows "Pick an organization".
-- The main contact picker lists the chosen organization's contacts first (Concern 7).
+- The main contact picker lists the chosen organization's contacts first (R1.3).
 
 **`crm/organizations/OrganizationForm.test.tsx`** (R1.1)
 - The industry field suggests the industries already used, each once.
@@ -589,7 +589,7 @@ Every requirement in the spec and every success criterion in the intent, with th
 | R2.3 Duplicates refused, message links to the existing record | 1, 5 | test_organizations, test_contacts, organizations.spec, contacts.spec |
 | R2.4 Value and probability ranges | 1, 4 | test_rules, validation.test |
 | R2.5 Frontend checks first, backend has the final say | 1, 4, 5 | shared validation cases, client.test |
-| Concern 6: email or phone, with its message | 1, 4 | test_contacts, contacts.spec |
+| R1.2: email or phone, with its message | 1, 4 | test_contacts, contacts.spec |
 
 #### Stages and status
 
@@ -603,16 +603,16 @@ Every requirement in the spec and every success criterion in the intent, with th
 | R3.4 Reopen dialog, and cancel leaves the card | 2, 6 | test_stage_moves, pipeline.spec |
 | R3.5 Main contact becomes a customer, never lowered | 2, 6 | test_stage_moves, pipeline.spec |
 | R3.6 Late deals stand out in the table and on cards | 1, 5, 6 | test_deals, stages.test, deals.spec, pipeline.spec |
-| R3.7 / Concern 10: "today" from the browser, UTC fallback | 1, 4 | test_today, dates.test, client.test |
-| Concern 2: a deal with no organization can be dragged | 2 | test_stage_moves |
-| Concern 11: changing the stage in the form works like a drag | 2, 5 | test_stage_moves, deals.spec |
+| R3.7: "today" from the browser, UTC fallback | 1, 4 | test_today, dates.test, client.test |
+| R3.9: a deal with no organization can be dragged | 2 | test_stage_moves |
+| R3.8: changing the stage in the form works like a drag | 2, 5 | test_stage_moves, deals.spec |
 
 #### Deletes
 
 | Requirement | Phase | Proof |
 |---|---|---|
 | R4.1 Organization: links kept, note on each | 2, 5 | test_deletes, deletes.spec |
-| R4.2 / Concern 1: contact's activities deleted, deals unlinked with a note | 2, 5 | test_deletes, deletes.spec |
+| R4.2: contact's activities deleted, deals unlinked with a note | 2, 5 | test_deletes, deletes.spec |
 | R4.3 Deal and its activities | 2, 5 | test_deletes, deletes.spec |
 | R4.4 Activity: plain confirm, no delete on automatic entries | 1, 5 | test_activities, activities.spec |
 | Confirm dialog shows counts | 2, 4, 5 | test_deletes, ConfirmDelete.test, deletes.spec |
@@ -630,7 +630,7 @@ Every requirement in the spec and every success criterion in the intent, with th
 | Deals filter: Open, Won, Lost or All | 5 | deals.spec |
 | Organization page: contacts, deals, combined timeline | 2, 5 | test_timeline, organizations.spec |
 | Contact page and deal page show their linked records | 5 | contacts.spec, deals.spec |
-| Concern 7: picker lists the organization's contacts first | 4, 5 | DealForm.test, deals.spec |
+| R1.3: picker lists the organization's contacts first | 4, 5 | DealForm.test, deals.spec |
 | R6.1–R6.4 Formats | 4 | format.test |
 | R6.2 Short totals with the full figure in a tooltip | 4, 7 | format.test, dashboard.spec |
 
@@ -639,9 +639,9 @@ Every requirement in the spec and every success criterion in the intent, with th
 | Requirement | Phase | Proof |
 |---|---|---|
 | Contact timeline includes its main-contact deals' activities, labelled | 2, 5 | test_timeline, activities.spec |
-| Concern 8: changing the main contact moves those entries | 2 | test_timeline |
+| R3.10: changing the main contact moves those entries | 2 | test_timeline |
 | Organization timeline: each entry once, labelled | 2, 5 | test_timeline, organizations.spec |
-| Concern 9: future dates allowed, same-date order by save time | 1, 2 | test_activities, test_timeline |
+| R1.4: future dates allowed, same-date order by save time | 1, 2 | test_activities, test_timeline |
 | Paging, with "Load more" | 2, 5 | test_timeline, activities.spec |
 | Log an activity on a deal or a contact, date defaults to today | 5 | activities.spec |
 | Follow-up Done checkbox on a timeline | 5 | activities.spec |
@@ -655,7 +655,7 @@ Every requirement in the spec and every success criterion in the intent, with th
 | Drag across and within columns, and it holds after a refresh | 2, 6 | test_positions, test_stage_moves, pipeline.spec |
 | Board and column totals change at once | 3, 6 | test_pipeline, applyMove.test, pipeline.spec |
 | Add a deal straight into a column | 6 | pipeline.spec |
-| Concern 4: Won and Lost show 90 days, "Show all", totals count every deal | 3, 6 | test_pipeline, pipeline.spec |
+| Pipeline screen: Won and Lost show 90 days, "Show all", totals count every deal | 3, 6 | test_pipeline, pipeline.spec |
 | Keyboard dragging | 6 | pipeline.spec |
 | Card filter box | 6 | pipeline.spec |
 | Card goes back with a message if the server refuses | 6 | pipeline.spec |
@@ -669,8 +669,8 @@ Every requirement in the spec and every success criterion in the intent, with th
 | Expected revenue, open value and count | 3, 7 | test_dashboard, dashboard.spec |
 | Won this month, win rate, late count | 3, 7 | test_dashboard, dashboard.spec |
 | Open pipeline by stage | 3, 7 | test_dashboard, dashboard.spec |
-| Concern 12: revenue by month (line) and deals won by month (bar) | 3, 7 | test_dashboard, dashboard.spec |
-| Concern 5: sales funnel | 3, 7 | test_dashboard, dashboard.spec |
+| Dashboard figures (months): revenue by month (line) and deals won by month (bar) | 3, 7 | test_dashboard, dashboard.spec |
+| Dashboard figures (funnel): sales funnel | 3, 7 | test_dashboard, dashboard.spec |
 | Follow-ups, overdue or due in 14 days, tick to mark done, "Show all" | 3, 7 | test_dashboard, dashboard.spec |
 | Recent activity, latest 10 | 3, 7 | test_dashboard, pipeline.spec |
 | Chart tooltips with exact figures | 7 | dashboard.spec |
@@ -692,6 +692,6 @@ Every requirement in the spec and every success criterion in the intent, with th
 | R8.1–R8.3 Response times at the large size | 3, 8 | test_performance, search.test, Phase 8 timing |
 | R8.4 Smooth dragging at the large size | 6, 8 | applyMove.test, Phase 8 by hand |
 | Tests use their own database | 0 | conftest guard, test_testing_route |
-| Concern 3, brand tokens, light mode, 1280px and up | 0, 4–8 | 1440×900 Playwright window, by eye |
+| Look and feel: stage colors, brand tokens, light mode, 1280px and up | 0, 4–8 | 1440×900 Playwright window, by eye |
 | Success criterion 1: non-technical start, lands on the dashboard | 0, 3, 7 | dashboard.spec, Phase 8 |
 | Success criterion 9: walk-through in a real browser | 8 | Manual |
