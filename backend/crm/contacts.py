@@ -5,6 +5,7 @@ from datetime import date, datetime
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Connection
+from sqlalchemy.exc import IntegrityError
 
 from backend.core.db import transaction
 from backend.core.errors import DuplicateError, NotFound, RuleError
@@ -77,7 +78,11 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
     _check_duplicate(conn, key)
     _check_organization(conn, cleaned["organization_id"])
     now = now or utc_now()
-    result = conn.execute(insert(contacts).values(**cleaned, email_key=key, created_at=now, updated_at=now))
+    try:
+        result = conn.execute(insert(contacts).values(**cleaned, email_key=key, created_at=now, updated_at=now))
+    except IntegrityError:
+        _check_duplicate(conn, key)  # a save that raced this one: report it as a duplicate
+        raise
     return present(get_row(conn, result.inserted_primary_key[0]))
 
 
@@ -89,9 +94,13 @@ def update_contact(conn: Connection, contact_id: int, changes: dict, today: date
     key = rules.email_key(cleaned["email"])
     _check_duplicate(conn, key, own_id=contact_id)
     _check_organization(conn, cleaned["organization_id"])
-    conn.execute(
-        update(contacts).where(contacts.c.id == contact_id).values(**cleaned, email_key=key, updated_at=utc_now())
-    )
+    try:
+        conn.execute(
+            update(contacts).where(contacts.c.id == contact_id).values(**cleaned, email_key=key, updated_at=utc_now())
+        )
+    except IntegrityError:
+        _check_duplicate(conn, key, own_id=contact_id)
+        raise
     return present(get_row(conn, contact_id))
 
 
@@ -133,7 +142,7 @@ def delete_contact(conn: Connection, contact_id: int, today: date) -> None:
 
 @router.get("/contacts", response_model=list[ContactOut])
 def list_route(status: str | None = None):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return list_all(conn, status=status)
 
 
@@ -145,7 +154,7 @@ def create_route(body: ContactIn, today: date = Depends(get_today)):
 
 @router.get("/contacts/{contact_id}", response_model=ContactDetail)
 def get_route(contact_id: int, today: date = Depends(get_today)):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return get_detail(conn, contact_id, today)
 
 
@@ -157,7 +166,7 @@ def update_route(contact_id: int, body: ContactIn, today: date = Depends(get_tod
 
 @router.get("/contacts/{contact_id}/delete-preview", response_model=DeletePreview)
 def preview_route(contact_id: int):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return delete_preview(conn, contact_id)
 
 

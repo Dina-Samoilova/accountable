@@ -18,6 +18,7 @@ router = APIRouter()
 
 FUNNEL_STAGES = ["new", "qualified", "proposal", "negotiation", "won"]
 FOLLOW_UP_DAYS = 14
+FOLLOW_UP_LIMIT = 100  # the panel shows 10, and "Show all" opens at most this many
 WIN_RATE_DAYS = 90
 
 
@@ -143,6 +144,8 @@ def _funnel(conn: Connection, today: date) -> list[dict]:
     counts = [0] * len(FUNNEL_STAGES)
     values = [0] * len(FUNNEL_STAGES)
     for d in deal_rows:
+        if d.stage == "lost" and d.id not in history:
+            continue  # no history, so no known stage it reached before it was lost
         for i in range(_reach(d.stage, history.get(d.id, set())) + 1):
             counts[i] += 1
             values[i] += d.value
@@ -165,6 +168,7 @@ def _follow_ups(conn: Connection, today: date) -> list[dict]:
             activities.c.follow_up_date <= today + timedelta(days=FOLLOW_UP_DAYS),
         )
         .order_by(activities.c.follow_up_date, activities.c.id)
+        .limit(FOLLOW_UP_LIMIT)
     )
     return [present_entry(r) for r in conn.execute(query)]
 
@@ -187,5 +191,5 @@ def build(conn: Connection, today: date) -> dict:
 
 @router.get("/dashboard", response_model=DashboardOut)
 def dashboard_route(today: date = Depends(get_today)):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return build(conn, today)

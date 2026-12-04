@@ -32,6 +32,13 @@ class ReadOnly(Exception):
 
 
 def register_handlers(app: FastAPI) -> None:
+    @app.exception_handler(OverflowError)
+    async def _overflow(_: Request, exc: OverflowError):
+        # An id in the URL too big for SQLite can't match any record.
+        if "SQLite INTEGER" in str(exc):
+            return JSONResponse({"message": "Not found"}, status_code=404)
+        raise exc
+
     @app.exception_handler(RuleError)
     async def _rule(_: Request, exc: RuleError):
         return JSONResponse({"errors": exc.errors}, status_code=422)

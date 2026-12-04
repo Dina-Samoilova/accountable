@@ -212,7 +212,10 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
             updated_at=now,
         )
     )
-    return get_deal(conn, result.inserted_primary_key[0], today)
+    deal_id = result.inserted_primary_key[0]
+    if stage == "won" and cleaned["contact_id"] is not None:
+        contacts_mod.upgrade_to_customer(conn, cleaned["contact_id"], cleaned["name"], today)
+    return get_deal(conn, deal_id, today)
 
 
 def update_deal(conn: Connection, deal_id: int, changes: dict, today: date) -> dict:
@@ -277,7 +280,7 @@ def _parse_move_date(value) -> date | None:
 
 @router.get("/deals", response_model=list[DealOut])
 def list_route(today: date = Depends(get_today)):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return list_all(conn, today)
 
 
@@ -289,7 +292,7 @@ def create_route(body: DealIn, today: date = Depends(get_today)):
 
 @router.get("/deals/{deal_id}", response_model=DealOut)
 def get_route(deal_id: int, today: date = Depends(get_today)):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return get_deal(conn, deal_id, today)
 
 
@@ -309,7 +312,7 @@ def move_route(deal_id: int, body: MoveIn, today: date = Depends(get_today)):
 
 @router.get("/deals/{deal_id}/delete-preview", response_model=DeletePreview)
 def preview_route(deal_id: int):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return delete_preview(conn, deal_id)
 
 

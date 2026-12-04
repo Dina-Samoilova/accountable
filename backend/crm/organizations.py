@@ -5,6 +5,7 @@ from datetime import date, datetime
 from fastapi import APIRouter, Depends, Response
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Connection
+from sqlalchemy.exc import IntegrityError
 
 from backend.core.db import transaction
 from backend.core.errors import DuplicateError, NotFound
@@ -101,9 +102,13 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
     key = rules.name_key(cleaned["name"])
     _check_duplicate(conn, key)
     now = now or utc_now()
-    result = conn.execute(
-        insert(organizations).values(**cleaned, name_key=key, created_at=now, updated_at=now)
-    )
+    try:
+        result = conn.execute(
+            insert(organizations).values(**cleaned, name_key=key, created_at=now, updated_at=now)
+        )
+    except IntegrityError:
+        _check_duplicate(conn, key)  # a save that raced this one: report it as a duplicate
+        raise
     return present(get_row(conn, result.inserted_primary_key[0]))
 
 
@@ -114,11 +119,15 @@ def update_org(conn: Connection, org_id: int, changes: dict, today: date) -> dic
     cleaned = rules.validate_organization(merged)
     key = rules.name_key(cleaned["name"])
     _check_duplicate(conn, key, own_id=org_id)
-    conn.execute(
-        update(organizations)
-        .where(organizations.c.id == org_id)
-        .values(**cleaned, name_key=key, updated_at=utc_now())
-    )
+    try:
+        conn.execute(
+            update(organizations)
+            .where(organizations.c.id == org_id)
+            .values(**cleaned, name_key=key, updated_at=utc_now())
+        )
+    except IntegrityError:
+        _check_duplicate(conn, key, own_id=org_id)
+        raise
     return present(get_row(conn, org_id))
 
 
@@ -151,7 +160,7 @@ def delete_org(conn: Connection, org_id: int, today: date) -> None:
 
 @router.get("/organizations", response_model=list[OrganizationListItem])
 def list_route():
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return list_all(conn)
 
 
@@ -163,7 +172,7 @@ def create_route(body: OrganizationIn, today: date = Depends(get_today)):
 
 @router.get("/organizations/{org_id}", response_model=OrganizationDetail)
 def get_route(org_id: int, today: date = Depends(get_today)):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return get_detail(conn, org_id, today)
 
 
@@ -175,7 +184,7 @@ def update_route(org_id: int, body: OrganizationIn, today: date = Depends(get_to
 
 @router.get("/organizations/{org_id}/delete-preview", response_model=DeletePreview)
 def preview_route(org_id: int):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return delete_preview(conn, org_id)
 
 

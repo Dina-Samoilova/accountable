@@ -16,6 +16,8 @@ from backend.crm.tables import deals
 
 router = APIRouter()
 
+MAX_CLOSED_DAYS = 36500
+
 
 def parse_closed_days(value: str) -> int | None:
     """None means all."""
@@ -25,7 +27,7 @@ def parse_closed_days(value: str) -> int | None:
         days = int(value)
     except ValueError:
         raise RuleError({"closed_days": "Use a number of days or all"})
-    if days < 0:
+    if days < 0 or days > MAX_CLOSED_DAYS:
         raise RuleError({"closed_days": "Use a number of days or all"})
     return days
 
@@ -85,5 +87,5 @@ def board(conn: Connection, today: date, closed_days: int | None = 90) -> dict:
 @router.get("/pipeline", response_model=PipelineOut)
 def pipeline_route(closed_days: str = Query("90"), today: date = Depends(get_today)):
     days = parse_closed_days(closed_days)
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return board(conn, today, days)

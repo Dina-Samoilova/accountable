@@ -18,7 +18,7 @@ def init_engine(path: Path | None = None) -> Engine:
         _engine.dispose()
     path = Path(path) if path else settings.db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(f"sqlite:///{path.as_posix()}", connect_args={"timeout": 30})
+    engine = create_engine(f"sqlite:///{path.as_posix()}", connect_args={"timeout": 30, "isolation_level": None})
 
     @event.listens_for(engine, "connect")
     def _pragmas(dbapi_conn, _record):
@@ -27,6 +27,13 @@ def init_engine(path: Path | None = None) -> Engine:
         cur.execute("PRAGMA journal_mode=WAL")
         cur.execute("PRAGMA synchronous=NORMAL")
         cur.close()
+
+    @event.listens_for(engine, "begin")
+    def _begin_immediate(conn):
+        # Take the write lock up front, so a read followed by a write can't fail with "database is locked".
+        # Read-only requests skip it, so they don't queue behind each other.
+        read_only = conn.get_execution_options().get("readonly")
+        conn.exec_driver_sql("BEGIN" if read_only else "BEGIN IMMEDIATE")
 
     _engine = engine
     return engine
@@ -55,9 +62,10 @@ def drop_all() -> None:
 
 
 @contextmanager
-def transaction():
-    """One transaction: commits on success, rolls back on any exception."""
-    with get_engine().begin() as conn:
+def transaction(readonly: bool = False):
+    """One transaction: commits on success, rolls back on any exception. `readonly` is for GET routes."""
+    engine = get_engine().execution_options(readonly=True) if readonly else get_engine()
+    with engine.begin() as conn:
         yield conn
 
 

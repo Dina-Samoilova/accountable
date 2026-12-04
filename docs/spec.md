@@ -9,7 +9,7 @@ All twelve are answered, and the rest of the spec follows the answers. The numbe
 1. **What happens to a contact's own activities when the contact is deleted.** The intent covers the deals they were main contact on, but not the notes, calls and emails logged on the contact. *Agreed:* they're deleted with the contact, the same as a deal's activities, and the confirm dialog says how many will go.
 2. **Dragging a deal that has no organization.** After an organization is deleted, its deals must get one on their next edit. *Agreed:* moving a card on the pipeline doesn't count as an edit, so it's allowed. Only saving the deal form asks for an organization.
 3. **Six stages, five brand colors.** The brand gives five colors, and Raspberry is the alert color, which late deals and overdue follow-ups need. *Agreed:* the four open stages use Sea Green, Marigold, Coral and Cerulean in that order. Won uses Midnight, and Lost uses a muted grey-blue. Raspberry is kept for "late" and "overdue" only.
-4. **Won and Lost columns at full size.** With 2,000 deals, most will eventually be Won or Lost, and a board with over a thousand cards gets slow to render and drag. *Agreed:* the Won and Lost columns show deals closed in the last 90 days, with a "Show all" link at the bottom of each. The column totals still count every Won or Lost deal, and the board's totals already leave them out.
+4. **Won and Lost columns at full size.** With 2,000 deals, most will eventually be Won or Lost, and a board with over a thousand cards gets slow to render and drag. *Agreed:* the Won and Lost columns show deals closed in the last 90 days, with a "Show all" link at the bottom of each. "Show all" switches both columns together, because the board has one `closed_days` setting. The column totals still count every Won or Lost deal, and the board's totals already leave them out.
 5. **What "value reaching each stage" means in the funnel.** *Agreed:* a deal reaches a stage if it's at that stage now, has been there before (going by its stage-change history), or is at a later open stage or Won. Lost deals count for the stages they reached before they were lost. The funnel covers deals created in the last 12 months.
 6. **Email or phone is required for every contact.** That means a lead known only by name can't be saved. *Agreed:* keep it as it is. The form says "Add an email or a phone number" so the reason is clear.
 7. **Main contact from another organization.** The intent doesn't say whether a deal's main contact has to work at the deal's organization. *Agreed:* any contact is allowed. The picker lists the organization's contacts first.
@@ -33,7 +33,7 @@ Numbering keeps requirements easy to refer to in the plan and tests.
 
 **R1.4 Activity:** type (Note, Call or Email), description (required), date (required), exactly one of contact or deal, follow-up date (optional), done (only meaningful with a follow-up date).
 
-**R1.5 Automatic entries:** stage changes, status changes and notes about deleted records. They show on timelines and in recent activity, look different from logged activities, and can't be edited or deleted.
+**R1.5 Automatic entries:** stage changes, status changes caused by winning a deal (R3.5) and notes about deleted records. Editing a contact's status by hand writes no entry. They show on timelines and in recent activity, look different from logged activities, and can't be edited or deleted.
 
 ### R2. Rules for saving
 
@@ -203,7 +203,7 @@ JSON under `/api`. Every request from the frontend carries the `X-Client-Date` h
 | `POST`, `PATCH`, `DELETE /api/deals/{id}`, `GET .../delete-preview` | Add, edit (including stage), delete, counts |
 | `GET /api/deals/{id}` | One deal |
 | `POST /api/deals/{id}/move` | `{stage, before_id, after_id, close_date?}`: change stage and place in one call |
-| `GET /api/pipeline?closed_days=90` | Cards by stage, with each column's total and expected revenue |
+| `GET /api/pipeline?closed_days=90` | Cards by stage, with each column's total, expected revenue and `hidden_count` (closed deals left off by `closed_days`) |
 | `GET /api/{organizations,contacts,deals}/{id}/timeline?cursor=` | Timeline, newest first, 50 entries a page |
 | `POST /api/activities`, `PATCH`, `DELETE /api/activities/{id}` | Logged activities only; automatic entries return `403` |
 | `PATCH /api/activities/{id}/done` | Mark a follow-up done or not done |
@@ -237,7 +237,7 @@ The follow-ups take A's layout: a clear checkbox at the start of each row to mar
 | `--page` | `#F0F4F5` | Page background |
 | `--panel` | `#FFFFFF` | Panels, cards, table, dialogs |
 | `--ink` | `#073B4C` Midnight | Text, icons, Won |
-| `--ink-muted` | Midnight at 65% | Labels, secondary text |
+| `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Labels, secondary text |
 | `--line` | Midnight at 8% | Table row dividers only |
 | `--primary` | `#06D6A0` Sea Green, Midnight text | Primary buttons, New stage |
 | `--primary-text` | `#047A5B` darkened Sea Green | Sea Green used as text |
@@ -294,14 +294,14 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
   - Sales funnel: centred bars that narrow from New to Won, each in its stage color with the stage name on it. On the right are the value that reached each stage and the share that came from the stage before (Concern 5).
 - A row of two panels:
   - Follow-ups, in mockup A's layout:
-    - Up to 10 that are overdue or due in the next 14 days, overdue first, then by date. A "Show all" link follows if there are more.
+    - Up to 10 that are overdue or due in the next 14 days, overdue first, then by date. A "Show all" link follows if there are more. The API returns at most 100.
     - Each row has a 20px checkbox at the start to mark it done, the description with its contact or deal as a link under it, and a label on the right: "Overdue by 3 days" in a Raspberry chip, or "Due in 5 days" in a grey chip.
     - Ticking the box marks the follow-up done, and the row leaves the list.
   - Recent activity: the latest 10 entries, logged and automatic, as compact rows. Each row has a type icon, the text, the linked record and a short date. Automatic entries are muted.
 - All charts have tooltips with exact figures, and axes in JetBrains Mono.
 
 **Lists**
-- Organizations: name, industry, website, contacts, open deals, pipeline value.
+- Organizations: name, industry, website, contacts, deals (all of them), open pipeline value.
 - Contacts: name, organization, job title, email, phone, status. Status filter tabs: All, Lead, Qualified, Customer, each with a count.
 - Deals: name, organization ("No organization" in muted text if none), main contact, stage chip, value, probability, close date (Late chip if late). A filter for Open, Won, Lost or All, defaulting to Open.
 - Search matches any text column, ignoring case. Clicking a heading sorts, and clicking again reverses the order. The row actions (Edit, Delete) are in a "more" menu at the end of the row.

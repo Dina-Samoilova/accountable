@@ -28,7 +28,7 @@ There are no migrations. If a table changes, run `npm run seed` to rebuild the d
 - **Frontend** (`frontend/src/`): shared `components/`, `lib/`, `api/`, and one folder per section under `crm/`. Types come from the backend's OpenAPI.
 - **Screens**: dashboard, organizations, contacts, deals (lists, forms, record pages with timelines), and the pipeline board with drag and drop, optimistic totals, rollback and the reopen dialog.
 - **Sample data**: 10 organizations, 25 contacts, 30 deals, 153 activities (74 logged), dated from the day it runs.
-- **Tests**: 157 pytest, 123 Vitest, 64 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
+- **Tests**: 170 pytest, 123 Vitest, 64 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
 - **Layout rules checked by grep**: nothing in `backend/core/` or in `frontend/src/{components,lib,api}` imports from `crm`, and `backend/crm/` never reads the clock.
 
 ## Checked at the large size
@@ -60,3 +60,30 @@ What was slow and what fixed it: the dashboard loaded all three big lists for it
 ## Walk-through
 
 Every screen and action was used in Chrome at the sample size: dashboard (search, tooltips, follow-ups, log activity, add deal), the three lists (add, search, sort, edit, delete, duplicates, status tabs), record pages (timeline, log, done, edit, delete), and the pipeline (drag across and within columns, keyboard, reopen with cancel and confirm, refused move, filter, "+", show all). The console was clear. It found two things, both fixed and now covered by tests: editing a logged activity on a deal could not save, and a late deal lost its Late chip when dragged between open columns.
+
+## Review findings (branch review against `docs/REVIEW.md`)
+
+No Important findings. Seven smaller ones, all fixed:
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | A deal created directly as Won (for example with "+" on the Won column) did not make its Lead or Qualified main contact a Customer (R3.5) | `deals.create` now calls `upgrade_to_customer` for Won. Test in `backend/tests/test_review_fixes.py` |
+| 2 | Two saves racing on the same organization name or contact email hit the unique index and returned a 500 | Create and update catch `IntegrityError`, re-run the duplicate check and return the 409 with the existing record |
+| 3 | The dashboard returned every overdue follow-up, however many | Capped at 100 (`FOLLOW_UP_LIMIT`). The panel still shows 10 and "Show all" |
+| 4 | Spec said the organizations list shows "open deals"; the code shows all deals | Spec changed to match the code |
+| 5 | Spec said muted text is Midnight at 65%; the code uses 72% for contrast | Spec changed to match the code |
+| 6 | Spec described "Show all" per column; it switches Won and Lost together | Spec changed to say so |
+| 7 | Deal timelines passed the string `"none"` to a parameter documented as `'deal'`, `'contact'` or `None` | `label_for` is now `'deal'`, `'contact'`, `'all'` or `'none'`, documented on `present_entry` |
+
+## Second branch review (against `docs/REVIEW.md`)
+
+No Important findings. Found and fixed in the same change (3 was confirmed by the author, no code change):
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | Out-of-range numbers returned 500: a huge id in the URL (spec says 404), a huge `organization_id` or `contact_id` in a body, `closed_days=99999999999`, and an `X-Client-Date` of `0001-01-01` or `9999-12-31` | A huge id in a URL is a 404 (handler for SQLite's overflow error). Ids in request bodies are limited to 1 to 2^63-1 (`RecordId` in `schemas.py`, a 422). `closed_days` is limited to 36,500. An `X-Client-Date` outside 2000 to 2100 falls back to the UTC date. Tests in `test_review_fixes.py` |
+| 2 | Each request reads, then writes, in a deferred SQLite transaction, so overlapping writes could fail with "database is locked" (500) | Every transaction starts with `BEGIN IMMEDIATE` (`core/db.py`), so the write lock is taken at the first read. Test opens a second connection to prove it |
+| 3 | Findings 4, 5 and 6 of the first review were fixed by editing `spec.md` instead of the code | Reasons are sound (65% muted text fails 4.5:1 contrast). Spec edits confirmed by the author |
+| 4 | `hidden_count` on pipeline columns was in the API but not in the spec | Added to the API table in `spec.md` |
+| 5 | Nit: `IntegrityError` import out of order in `contacts.py` and `organizations.py` | Import order fixed |
+| 6 | Nit: the funnel counted a deal created directly as Lost (no stage history) as having reached New | A Lost deal with no stage history is left out of the funnel. Test added |

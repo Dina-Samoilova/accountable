@@ -1,14 +1,18 @@
 """Pydantic request and response models. Names become the TypeScript type names."""
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StrictInt
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
 Kind = Literal["note", "call", "email", "stage_change", "status_change", "deleted_link"]
 LabelType = Literal["contact", "deal"]
+
+
+# SQLite integers are 64-bit; a larger id can't exist, so refuse it as a bad value.
+RecordId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 
 
 # ---- Requests. Fields are lenient so the rules can give plain-word messages. ----
@@ -26,24 +30,24 @@ class ContactIn(BaseModel):
     email: str | None = None
     phone: str | None = None
     job_title: str | None = None
-    organization_id: int | None = None
+    organization_id: RecordId | None = None
     status: str | None = None
 
 
 class DealIn(BaseModel):
     name: str | None = None
-    organization_id: int | None = None
-    contact_id: int | None = None
+    organization_id: RecordId | None = None
+    contact_id: RecordId | None = None
     stage: str | None = None
-    value: int | None = None
-    probability: int | None = None
+    value: StrictInt | None = None
+    probability: StrictInt | None = None
     close_date: str | None = None
 
 
 class MoveIn(BaseModel):
     stage: str | None = None
-    before_id: int | None = None
-    after_id: int | None = None
+    before_id: RecordId | None = None
+    after_id: RecordId | None = None
     close_date: str | None = None
 
 
@@ -51,8 +55,8 @@ class ActivityIn(BaseModel):
     kind: str | None = None
     description: str | None = None
     date: str | None = None
-    contact_id: int | None = None
-    deal_id: int | None = None
+    contact_id: RecordId | None = None
+    deal_id: RecordId | None = None
     follow_up_date: str | None = None
     done: bool | None = None
 

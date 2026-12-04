@@ -30,8 +30,8 @@ def entry_query():
     return query
 
 
-def present_entry(row, label_for: str | None = None) -> dict:
-    """label_for: 'deal', 'contact' or None. None labels whatever the entry belongs to."""
+def present_entry(row, label_for: str = "all") -> dict:
+    """label_for: 'deal' or 'contact' labels only that kind, 'all' labels whatever the entry belongs to, 'none' adds no label."""
     m = row._mapping
     item = {
         k: m[k]
@@ -41,9 +41,9 @@ def present_entry(row, label_for: str | None = None) -> dict:
         )
     }
     item["label"] = item["label_type"] = item["label_id"] = None
-    if m["deal_id"] is not None and label_for in (None, "deal"):
+    if m["deal_id"] is not None and label_for in ("all", "deal"):
         item["label"], item["label_type"], item["label_id"] = m["deal_name"], "deal", m["deal_id"]
-    elif m["contact_id"] is not None and label_for in (None, "contact"):
+    elif m["contact_id"] is not None and label_for in ("all", "contact"):
         item["label"], item["label_type"], item["label_id"] = m["contact_name"], "contact", m["contact_id"]
     return item
 
@@ -60,7 +60,7 @@ def _decode(cursor: str) -> tuple[date, datetime, int]:
         raise RuleError({"cursor": "Check this value"})
 
 
-def page(conn: Connection, condition, cursor: str | None, label_for: str | None) -> dict:
+def page(conn: Connection, condition, cursor: str | None, label_for: str) -> dict:
     query = entry_query().where(condition)
     if cursor:
         d, c, i = _decode(cursor)
@@ -105,22 +105,22 @@ def organization_timeline(conn: Connection, org_id: int, cursor: str | None = No
         or_(deals.c.organization_id == org_id, deals.c.contact_id.in_(org_contacts))
     )
     condition = or_(activities.c.contact_id.in_(org_contacts), activities.c.deal_id.in_(org_deals))
-    return page(conn, condition, cursor, None)
+    return page(conn, condition, cursor, "all")
 
 
 @router.get("/contacts/{contact_id}/timeline", response_model=TimelinePage)
 def contact_route(contact_id: int, cursor: str | None = None):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return contact_timeline(conn, contact_id, cursor)
 
 
 @router.get("/deals/{deal_id}/timeline", response_model=TimelinePage)
 def deal_route(deal_id: int, cursor: str | None = None):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return deal_timeline(conn, deal_id, cursor)
 
 
 @router.get("/organizations/{org_id}/timeline", response_model=TimelinePage)
 def organization_route(org_id: int, cursor: str | None = None):
-    with transaction() as conn:
+    with transaction(readonly=True) as conn:
         return organization_timeline(conn, org_id, cursor)
