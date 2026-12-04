@@ -121,10 +121,11 @@ browser  ──>  Vite dev server (frontend/, port 5173)  ──/api proxy──
   - Fontsource for Instrument Sans, Instrument Serif and JetBrains Mono.
 - **Backend:** FastAPI, SQLAlchemy Core (no raw SQL, no ORM models), Pydantic for request and response shapes, uvicorn.
 - **Root scripts:**
-  - `npm run dev` uses `concurrently` to start `uv run uvicorn backend.main:app --reload` and `vite`.
+  - `npm run dev` uses `concurrently` to start `uv run uvicorn backend.main:app --reload --port 8000` and `vite`, and prints the address to open.
   - `npm run seed` runs `uv run python -m backend.seed`.
+  - `npm run types` writes the backend's OpenAPI schema to `frontend/src/api/openapi.json` and generates `schema.d.ts` from it, so the frontend's types follow the backend.
   - `npm test` runs pytest, Vitest and Playwright in turn and fails if any fails.
-- **Test database:** set by the `ACCOUNTABLE_DB` environment variable. Tests point it at a temporary file, so they never touch `data/accountable.db`.
+- **Test database:** set by the `ACCOUNTABLE_DB` environment variable. Tests point it at a temporary file, so they never touch `data/accountable.db`. The end-to-end tests also set `ACCOUNTABLE_E2E=1`, which adds a reset route that exists in no other run.
 
 ### Folders
 

@@ -1,0 +1,77 @@
+import { type Locator, type Page, expect } from "@playwright/test";
+
+/**
+ * Drags a card with real mouse steps. dnd-kit needs some movement before a drag starts (5px),
+ * so this moves a little, then in steps to the target, and waits for the placeholder before dropping.
+ * `where` picks the half of the target card to drop on: "above" puts the card before it, "below" after it.
+ */
+export async function dragCard(
+  page: Page,
+  card: Locator,
+  target: Locator,
+  where: "above" | "below" | "inside" = "inside",
+) {
+  const from = await card.boundingBox();
+  const to = await target.boundingBox();
+  if (!from || !to) throw new Error("dragCard: card or target is not visible");
+  const startX = from.x + from.width / 2;
+  const startY = from.y + from.height / 2;
+  const endX = to.x + to.width / 2;
+  const endY = where === "above" ? to.y + 4 : where === "below" ? to.y + to.height - 4 : to.y + to.height / 2;
+
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 8, startY + 8, { steps: 3 }); // past the 5px start distance
+  await page.mouse.move(endX, endY, { steps: 25 });
+  await expect(page.locator('[data-placeholder="true"]')).toBeVisible();
+  await page.mouse.up();
+  await expect(page.locator('[data-placeholder="true"]')).toHaveCount(0);
+}
+
+/** Fills form fields by their labels. Text boxes and dates are typed, selects are chosen by label. */
+export async function fillForm(scope: Page | Locator, values: Record<string, string>) {
+  for (const [label, value] of Object.entries(values)) {
+    const field = scope.getByLabel(label, { exact: true });
+    const tag = await field.evaluate((el) => el.tagName.toLowerCase());
+    if (tag === "select") await field.selectOption({ label: value });
+    else await field.fill(value);
+  }
+}
+
+/** Picks an option in a searchable picker such as Organization or Main contact. */
+export async function pick(page: Page, label: string, option: string | RegExp) {
+  await page.getByRole("combobox", { name: label, exact: true }).click();
+  await page.getByRole("listbox", { name: label }).getByRole("option", { name: option }).first().click();
+}
+
+/**
+ * Opens the "more" menu on the row that contains `text` and chooses an item. Long tables only draw the rows
+ * on screen, so a text match is first narrowed with the search box, the way a person would.
+ */
+export async function openRowMenu(page: Page, text: string | RegExp, item: "Edit" | "Delete") {
+  if (typeof text === "string") await page.getByRole("searchbox", { name: "Search" }).fill(text);
+  const row = page.getByRole("row").filter({ hasText: text }).first();
+  await row.getByRole("button", { name: /^Actions for/ }).click();
+  await page.getByRole("menuitem", { name: item }).click();
+}
+
+export async function expectToast(page: Page, text: string | RegExp) {
+  await expect(page.locator("[data-sonner-toast]").filter({ hasText: text }).first()).toBeVisible();
+}
+
+/** Clicks a column heading and waits until the table says it's sorted by it. */
+export async function sortBy(page: Page, heading: string, direction: "ascending" | "descending") {
+  const header = page.getByRole("columnheader", { name: heading });
+  for (let i = 0; i < 3; i++) {
+    if ((await header.getAttribute("aria-sort")) === direction) return;
+    await header.getByRole("button").click();
+  }
+  await expect(header).toHaveAttribute("aria-sort", direction);
+}
+
+export function rowNames(page: Page, tableLabel: string): Promise<string[]> {
+  return page
+    .getByRole("table", { name: tableLabel })
+    .getByRole("row")
+    .evaluateAll((rows) => rows.slice(1).map((r) => (r.querySelector('[role="cell"]')?.textContent ?? "").trim()));
+}

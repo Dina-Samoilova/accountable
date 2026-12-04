@@ -1,0 +1,13 @@
+.message {
+  line-height: 1.5;
+}
+.error {
+  margin-top: 10px;
+  color: var(--alert-text);
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}

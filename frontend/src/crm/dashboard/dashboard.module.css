@@ -1,0 +1,348 @@
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.headlinePanel {
+  padding: 14px;
+}
+.headlineRow {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.headline {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: #fff;
+}
+.headlineLabel {
+  font-size: 12px;
+  color: var(--mist);
+}
+.headlineFigure {
+  margin-top: 4px;
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-family: var(--font-mono);
+}
+.headlineSub {
+  margin-top: 6px;
+  color: var(--mist);
+}
+.headlineStats {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 16px;
+  margin: auto 0 0;
+  padding-top: 18px;
+}
+.headlineStats dt {
+  font-size: 11px;
+  color: var(--mist);
+}
+.headlineStats dd {
+  margin: 3px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.noData {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--mist);
+}
+.lateFigure {
+  color: #ff9db3;
+}
+.headlineRight {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 6px 4px 0;
+  min-width: 0;
+}
+.blocksWrap {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+}
+.blocks {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+}
+.blockColumn {
+  flex-basis: 0;
+  min-width: 118px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.block {
+  display: flex;
+  align-items: flex-end;
+  height: 92px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}
+.blockValue {
+  margin-top: 4px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.blockSub {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.threeUp {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.twoUp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.chart {
+  min-width: 0;
+}
+.chartTip {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--shadow-pop);
+}
+.chartTipLabel {
+  font-size: 11px;
+  color: var(--mist);
+}
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.funnelRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 12px;
+  align-items: center;
+}
+.funnelTrack {
+  display: flex;
+  justify-content: center;
+}
+.funnelBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.funnelFigures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+  font-size: 12px;
+}
+.funnelShare {
+  font-size: 11px;
+}
+.tip {
+  z-index: 80;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px;
+  box-shadow: var(--shadow-pop);
+}
+.hasTip {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--info-text);
+  font-weight: 500;
+}
+.linkButton:hover {
+  text-decoration: underline;
+}
+.followList,
+.recentList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.followRow {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 6px 0;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.followRow:first-child {
+  box-shadow: none;
+}
+.check {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1.5px var(--field-edge);
+  color: var(--ink);
+}
+.check[data-state="checked"] {
+  background: var(--primary);
+  box-shadow: none;
+}
+.followMain {
+  min-width: 0;
+}
+.followText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.followLink {
+  font-size: 12px;
+}
+.recentRow {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 38px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.recentRow:first-child {
+  box-shadow: none;
+}
+.recentAuto {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+.recentText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recentLink {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.recentDate {
+  font-size: 12px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.quick {
+  position: relative;
+}
+.quickBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 300px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--ink-muted);
+}
+.quickBox:focus-within {
+  outline: 2px solid var(--info);
+}
+.quickBox input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+}
+.quickBox input::placeholder {
+  color: var(--ink-muted);
+}
+.quickList {
+  position: absolute;
+  z-index: 40;
+  top: 42px;
+  left: 0;
+  width: 360px;
+  max-height: 420px;
+  overflow: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+}
+.quickGroup {
+  margin: 6px 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.quickOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+}
+.quickOption span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quickOption span:last-child {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.quickActive {
+  background: var(--ink-tint);
+}
+.quickEmpty {
+  padding: 10px 8px;
+}

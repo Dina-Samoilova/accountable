@@ -1,0 +1,47 @@
+{
+  "today": "2026-12-04",
+  "cases": [
+    {"type": "organization", "name": "name only", "input": {"name": "Acme Corp"}, "errors": {}},
+    {"type": "organization", "name": "blank name", "input": {"name": "   "}, "errors": {"name": "Add a name"}},
+    {"type": "organization", "name": "website without scheme", "input": {"name": "Acme", "website": "acme.com"}, "errors": {}},
+    {"type": "organization", "name": "website with https and path", "input": {"name": "Acme", "website": "https://acme.com/about"}, "errors": {}},
+    {"type": "organization", "name": "website without a dot", "input": {"name": "Acme", "website": "acme"}, "errors": {"website": "Enter a website like example.com"}},
+    {"type": "organization", "name": "website with spaces", "input": {"name": "Acme", "website": "acme .com"}, "errors": {"website": "Enter a website like example.com"}},
+
+    {"type": "contact", "name": "email only", "input": {"name": "Jane Smith", "email": "jane@acme.com", "status": "lead"}, "errors": {}},
+    {"type": "contact", "name": "phone only", "input": {"name": "Jane Smith", "phone": "555 0100", "status": "customer"}, "errors": {}},
+    {"type": "contact", "name": "no email or phone", "input": {"name": "Jane Smith", "status": "lead"}, "errors": {"email": "Add an email or a phone number"}},
+    {"type": "contact", "name": "blank email and phone", "input": {"name": "Jane Smith", "email": " ", "phone": "", "status": "lead"}, "errors": {"email": "Add an email or a phone number"}},
+    {"type": "contact", "name": "email missing domain", "input": {"name": "Jane", "email": "jane@", "status": "lead"}, "errors": {"email": "Enter a valid email like name@example.com"}},
+    {"type": "contact", "name": "email without dot in domain", "input": {"name": "Jane", "email": "jane@acme", "status": "lead"}, "errors": {"email": "Enter a valid email like name@example.com"}},
+    {"type": "contact", "name": "email with two at signs", "input": {"name": "Jane", "email": "a@b@acme.com", "status": "lead"}, "errors": {"email": "Enter a valid email like name@example.com"}},
+    {"type": "contact", "name": "bad email even with a phone", "input": {"name": "Jane", "email": "jane", "phone": "555", "status": "lead"}, "errors": {"email": "Enter a valid email like name@example.com"}},
+    {"type": "contact", "name": "missing name and status", "input": {"email": "jane@acme.com"}, "errors": {"name": "Add a name", "status": "Pick a status"}},
+
+    {"type": "deal", "name": "valid open deal", "input": {"name": "Website rebuild", "organization_id": 1, "stage": "proposal", "value": 6500, "probability": 50, "close_date": "2026-12-20"}, "errors": {}},
+    {"type": "deal", "name": "late open deal is still valid", "input": {"name": "Website rebuild", "organization_id": 1, "stage": "proposal", "value": 6500, "probability": 50, "close_date": "2026-11-01"}, "errors": {}},
+    {"type": "deal", "name": "missing organization", "input": {"name": "Website rebuild", "stage": "new", "value": 100, "close_date": "2026-12-20"}, "errors": {"organization_id": "Pick an organization"}},
+    {"type": "deal", "name": "open deal without close date", "input": {"name": "Website rebuild", "organization_id": 1, "stage": "new", "value": 100}, "errors": {"close_date": "Add an expected close date"}},
+    {"type": "deal", "name": "won deal without close date", "input": {"name": "Website rebuild", "organization_id": 1, "stage": "won", "value": 100, "probability": 100}, "errors": {}},
+    {"type": "deal", "name": "missing name and stage", "input": {"organization_id": 1, "value": 100, "close_date": "2026-12-20"}, "errors": {"name": "Add a name", "stage": "Pick a stage"}},
+    {"type": "deal", "name": "missing value", "input": {"name": "A", "organization_id": 1, "stage": "new", "close_date": "2026-12-20"}, "errors": {"value": "Add a value"}},
+    {"type": "deal", "name": "value at the top of the range", "input": {"name": "A", "organization_id": 1, "stage": "new", "value": 100000000, "close_date": "2026-12-20"}, "errors": {}},
+    {"type": "deal", "name": "value above the range", "input": {"name": "A", "organization_id": 1, "stage": "new", "value": 100000001, "close_date": "2026-12-20"}, "errors": {"value": "Value must be between $0 and $100,000,000"}},
+    {"type": "deal", "name": "negative value", "input": {"name": "A", "organization_id": 1, "stage": "new", "value": -1, "close_date": "2026-12-20"}, "errors": {"value": "Value must be between $0 and $100,000,000"}},
+    {"type": "deal", "name": "zero value", "input": {"name": "A", "organization_id": 1, "stage": "new", "value": 0, "close_date": "2026-12-20"}, "errors": {}},
+    {"type": "deal", "name": "fractional value", "input": {"name": "A", "organization_id": 1, "stage": "new", "value": 12.5, "close_date": "2026-12-20"}, "errors": {"value": "Enter a whole number"}},
+    {"type": "deal", "name": "probability above 100", "input": {"name": "A", "organization_id": 1, "stage": "new", "value": 5, "probability": 101, "close_date": "2026-12-20"}, "errors": {"probability": "Probability must be between 0 and 100"}},
+    {"type": "deal", "name": "negative probability", "input": {"name": "A", "organization_id": 1, "stage": "new", "value": 5, "probability": -1, "close_date": "2026-12-20"}, "errors": {"probability": "Probability must be between 0 and 100"}},
+    {"type": "deal", "name": "probability 0 and 100", "input": {"name": "A", "organization_id": 1, "stage": "new", "value": 5, "probability": 0, "close_date": "2026-12-20"}, "errors": {}},
+
+    {"type": "activity", "name": "note on a contact", "input": {"kind": "note", "description": "Met at the fair", "date": "2026-12-04", "contact_id": 1}, "errors": {}},
+    {"type": "activity", "name": "call on a deal with follow-up", "input": {"kind": "call", "description": "Pricing call", "date": "2026-12-04", "deal_id": 2, "follow_up_date": "2026-12-10"}, "errors": {}},
+    {"type": "activity", "name": "future date is allowed", "input": {"kind": "call", "description": "Planned call", "date": "2027-01-15", "deal_id": 2}, "errors": {}},
+    {"type": "activity", "name": "neither contact nor deal", "input": {"kind": "note", "description": "Hello", "date": "2026-12-04"}, "errors": {"contact_id": "Pick a contact or a deal"}},
+    {"type": "activity", "name": "both contact and deal", "input": {"kind": "note", "description": "Hello", "date": "2026-12-04", "contact_id": 1, "deal_id": 2}, "errors": {"contact_id": "Pick either a contact or a deal, not both"}},
+    {"type": "activity", "name": "missing description and date", "input": {"kind": "email", "description": " ", "contact_id": 1}, "errors": {"description": "Add a description", "date": "Add a date"}},
+    {"type": "activity", "name": "unknown type", "input": {"kind": "text", "description": "Hello", "date": "2026-12-04", "contact_id": 1}, "errors": {"kind": "Pick a type"}},
+    {"type": "activity", "name": "done without follow-up date", "input": {"kind": "call", "description": "Hello", "date": "2026-12-04", "contact_id": 1, "done": true}, "errors": {"done": "Add a follow-up date first"}},
+    {"type": "activity", "name": "done with follow-up date", "input": {"kind": "call", "description": "Hello", "date": "2026-12-04", "contact_id": 1, "follow_up_date": "2026-12-01", "done": true}, "errors": {}}
+  ]
+}

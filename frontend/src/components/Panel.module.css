@@ -1,0 +1,23 @@
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  padding: 16px 18px;
+  min-width: 0;
+}
+.flush {
+  padding: 0;
+  overflow: hidden;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}

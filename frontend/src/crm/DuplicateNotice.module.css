@@ -1,0 +1,11 @@
+.notice {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--alert-tint);
+  color: var(--alert-text);
+}
+.notice a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+}

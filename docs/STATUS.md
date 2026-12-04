@@ -1,7 +1,62 @@
-The project has not yet started.
+# Status
 
-- docs/intent.md: filled in the open details (delete behaviour, Won/Lost columns, stage probabilities, close dates, optional links, shared timelines, sample data size).
-- docs/intent.md: interview answers added (contact becomes customer on a won deal, reopening closed deals, one link per activity, 14-day follow-up window, organization timeline, read-only automatic entries, required fields, no duplicates, performance target, US formats).
-- docs/spec.md: requirements and design for the MVP (data model, API, screens, brand tokens, sample data, tests), with 12 concerns at the top, all answered (backend in UTC, "today" from the browser).
-- docs/mockups/: three mockups of the dashboard and pipeline (A Clear desk, B Midnight rail, C Open plan), each an HTML file with a full-page screenshot beside it, sharing sample figures from data.js. Mockup B chosen, with A's follow-up checkboxes; recorded in docs/spec.md.
-- docs/plan.md: build plan in nine phases, with the files that change, risks, and the pytest, Vitest and Playwright tests that prove it. Code is split into a shared layer (backend/core, frontend components/lib/api) and one folder per product area (crm), so later areas sit beside it; TypeScript types are generated from the backend. docs/spec.md Folders section updated to match. A traceability table in Proof maps every requirement to its phase and tests; gaps it found are now in the plan (industry suggestions, done needs a follow-up date, dashboard quick search). Mac and Linux are not checked for now. No code yet.
+The MVP is built to `docs/plan.md`, phases 0 to 8. All three test runners pass.
+
+## Run it
+
+You need Node.js 24 or later and `uv`. On Windows this is checked. Mac and Linux are not checked yet; the scripts avoid shell-specific syntax, so they should work.
+
+```
+npm install        # also runs `uv sync` for the Python side
+npm run dev        # starts the API (port 8000) and the web app, then prints "Open http://localhost:5173"
+```
+
+The data is a SQLite file at `data/accountable.db`. A new or empty database is filled with the sample data when the API starts. It works offline (fonts are npm packages).
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | API and web app together |
+| `npm run seed` | Resets the database to the sample data. `npm run seed -- --large` adds about 1,000 organizations, 5,000 contacts, 2,000 deals and 20,000 activities for size checks |
+| `npm test` | pytest, then Vitest, then Playwright (installed Chrome). Needs nothing else running. They use their own ports (8001, 5174) and database files |
+| `npm run types` | Regenerates `frontend/src/api/openapi.json` and `schema.d.ts` from the backend. Run it whenever `backend/crm/schemas.py` changes. A pytest test fails if they are out of date |
+
+There are no migrations. If a table changes, run `npm run seed` to rebuild the database. Alembic comes with the move to Supabase.
+
+## Done
+
+- **Backend** (`backend/`): `core/` (settings, db, errors, today) and `crm/` (organizations, contacts, deals, activities, timeline, pipeline, dashboard). SQLAlchemy Core, no raw SQL. Every delete and stage change is one transaction.
+- **Frontend** (`frontend/src/`): shared `components/`, `lib/`, `api/`, and one folder per section under `crm/`. Types come from the backend's OpenAPI.
+- **Screens**: dashboard, organizations, contacts, deals (lists, forms, record pages with timelines), and the pipeline board with drag and drop, optimistic totals, rollback and the reopen dialog.
+- **Sample data**: 10 organizations, 25 contacts, 30 deals, 153 activities (74 logged), dated from the day it runs.
+- **Tests**: 157 pytest, 123 Vitest, 64 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
+- **Layout rules checked by grep**: nothing in `backend/core/` or in `frontend/src/{components,lib,api}` imports from `crm`, and `backend/crm/` never reads the clock.
+
+## Checked at the large size
+
+Real Chrome against `npm run dev`, with the `--large` data (1,010 organizations, 5,025 contacts, 2,030 deals, 25,870 activities). Times vary a lot on this machine, so these are ranges over several runs.
+
+| Requirement | Measured |
+|---|---|
+| R8.1 Lists under 1 s | 0.13 to 0.25 s moving between screens. 0.65 to 1.2 s for a full page load, which includes the dev server sending every module |
+| R8.1 Search and sort under 100 ms | Median about 50 ms, slowest about 100 ms (5,025 contacts) |
+| R8.2 Record pages and timelines under 500 ms | 0.16 to 0.19 s from a list. API timelines under 35 ms |
+| R8.3 Dashboard under 1 s | 0.5 s moving between screens. 0.96 to 1.2 s for a full page load. API 0.1 to 0.27 s |
+| R8.4 Smooth dragging | Frames stay at 17 ms while moving. There is one pause of about 0.2 to 0.3 s when a card is picked up, and about 0.1 s on drop |
+
+What was slow and what fixed it: the dashboard loaded all three big lists for its search box (now loaded on first use), the table drew a Radix menu on every row (now only on the open row), TanStack's default text sort (now a plain collator), and every card redrew on each drag move (now memoized). Each change was measured before and after.
+
+## Choices and limits to know about
+
+- The board draws 25 cards per column, then offers "Show N more". Without that, a column of 130 cards makes pick-up pause for half a second.
+- "Show all" on Won or Lost switches both columns, because the board has one `closed_days` setting.
+- Reopening from Won or Lost is never applied before the server answers (plan risk 1). Other moves are, and expected revenue can be off by $1 until the answer arrives.
+- Muted text is Midnight at 72%, not 65%, to keep the 4.5:1 contrast the spec asks for.
+- Chrome logs every 409 and 422 as a console error. The Playwright fixture lets those two through (the form handles them); any other console error or request outside localhost fails the test.
+- The organizations list shows all deals, not open deals, because the API returns `deal_count`.
+- Duplicate contact emails say "Jane Smith already uses this email." with a link to Jane Smith.
+- The funnel counts a deal that was reopened from Won as having reached Won, because the rule reads every stage in its history.
+- Instrument Serif is installed but no screen uses it.
+
+## Walk-through
+
+Every screen and action was used in Chrome at the sample size: dashboard (search, tooltips, follow-ups, log activity, add deal), the three lists (add, search, sort, edit, delete, duplicates, status tabs), record pages (timeline, log, done, edit, delete), and the pipeline (drag across and within columns, keyboard, reopen with cancel and confirm, refused move, filter, "+", show all). The console was clear. It found two things, both fixed and now covered by tests: editing a logged activity on a deal could not save, and a late deal lost its Late chip when dragged between open columns.

@@ -1,0 +1,28 @@
+.box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  width: 260px;
+  padding: 0 12px;
+  background: var(--panel);
+  border-radius: var(--radius-control);
+  color: var(--ink-muted);
+}
+.box:focus-within {
+  outline: 2px solid var(--info);
+}
+.box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+}
+.box input::placeholder {
+  color: var(--ink-muted);
+}
+.box input::-webkit-search-cancel-button {
+  cursor: pointer;
+}

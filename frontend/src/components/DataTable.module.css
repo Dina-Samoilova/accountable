@@ -1,0 +1,83 @@
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+}
+.table {
+  min-width: 760px;
+}
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel);
+}
+.headRow,
+.row {
+  display: grid;
+  align-items: center;
+  column-gap: 12px;
+  padding: 0 14px 0 18px;
+}
+.headRow {
+  height: 100%;
+}
+.headCell {
+  min-width: 0;
+}
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.sortButton:hover {
+  color: var(--ink);
+}
+.right {
+  justify-content: flex-end;
+  text-align: right;
+  width: 100%;
+}
+.body {
+  position: relative;
+}
+.row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-shadow: inset 0 1px 0 var(--line);
+  outline-offset: -2px;
+}
+.clickable {
+  cursor: pointer;
+}
+.clickable:hover {
+  background: color-mix(in srgb, var(--info) 5%, white);
+}
+.cell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menuCell {
+  display: flex;
+  justify-content: flex-end;
+}
+.none {
+  padding: 32px 18px;
+  text-align: center;
+}
