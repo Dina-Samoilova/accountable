@@ -21,3 +21,13 @@
   gap: 8px;
   font-size: 12px;
 }
+
+.titleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.hint {
+  font-size: 12px;
+}

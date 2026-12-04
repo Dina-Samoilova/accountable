@@ -3,8 +3,8 @@ import { useState } from "react";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
 import { Panel } from "../../components/Panel";
-import { todayLocal } from "../../lib/dates";
-import { date } from "../../lib/format";
+import { format } from "date-fns";
+import { toDate, todayLocal } from "../../lib/dates";
 import { ActivityForm } from "../activities/ActivityForm";
 import { DealForm } from "../deals/DealForm";
 import { useDashboard } from "./api";
@@ -24,7 +24,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" hint={date(todayLocal())}>
+      <PageHeader title="Dashboard" hint={format(toDate(todayLocal()), "EEEE, MMM d, yyyy")}>
         <QuickSearch />
         <Button icon={<NotebookPen size={15} />} onClick={() => setLogging(true)}>
           Log activity
@@ -40,24 +40,27 @@ export function DashboardPage() {
         <p role="alert">The dashboard did not load.</p>
       ) : (
         <div className={styles.grid}>
-          <Panel className={styles.headlinePanel}>
+          <Panel flush className={styles.headlinePanel}>
             <div className={styles.headlineRow}>
               <HeadlinePanel headline={data.headline} />
               <div className={styles.headlineRight}>
-                <h2>Open pipeline by stage</h2>
+                <div className={styles.headlineTitle}>
+                  <h2>Open pipeline by stage</h2>
+                  <p className="muted">value of open deals, with expected revenue</p>
+                </div>
                 <PipelineBlocks blocks={data.pipeline} />
               </div>
             </div>
           </Panel>
 
           <div className={styles.threeUp}>
-            <Panel title="Revenue won by month">
+            <Panel title="Revenue won" hint="by month, last 12 months">
               <RevenueChart months={data.months} />
             </Panel>
-            <Panel title="Deals won by month">
+            <Panel title="Deals won" hint="by month, last 12 months">
               <WonChart months={data.months} />
             </Panel>
-            <Panel title="Sales funnel">
+            <Panel title="Sales funnel" hint="value reaching each stage, 12 months">
               <Funnel steps={data.funnel} />
             </Panel>
           </div>

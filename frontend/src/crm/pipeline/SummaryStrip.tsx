@@ -33,6 +33,7 @@ export function SummaryStrip({ board }: { board: Pipeline }) {
           </dd>
         </div>
       </dl>
+      <div className={styles.barWrap}>
       <div className={styles.bar} role="img" aria-label="Open value by stage">
         {open.map((c) => (
           <span
@@ -41,6 +42,8 @@ export function SummaryStrip({ board }: { board: Pipeline }) {
             style={{ flexGrow: c.total, background: STAGE_COLOR[c.stage].solid }}
           />
         ))}
+      </div>
+      <p className="muted" aria-hidden>Open value by stage</p>
       </div>
     </div>
   );

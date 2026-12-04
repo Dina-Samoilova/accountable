@@ -25,19 +25,18 @@ export const CardView = memo(function CardView({ deal, overlay }: { deal: Deal; 
           {deal.late ? <LateChip /> : null}
           {deal.close_date && <span className="num muted">{date(deal.close_date)}</span>}
         </span>
-        <span className="num muted">{percent(deal.probability)}</span>
-      </div>
-      <span
-        className={styles.probTrack}
-        role="img"
-        aria-label={`${percent(deal.probability)} probability of close`}
-        title={`${percent(deal.probability)} probability of close`}
-      >
         <span
-          className={styles.probFill}
-          style={{ width: `${deal.probability}%`, background: STAGE_COLOR[deal.stage].solid }}
-        />
-      </span>
+          className={styles.probTrack}
+          role="img"
+          aria-label={`${percent(deal.probability)} probability of close`}
+          title={`${percent(deal.probability)} probability of close`}
+        >
+          <span
+            className={styles.probFill}
+            style={{ width: `${deal.probability}%`, background: STAGE_COLOR[deal.stage].solid }}
+          />
+        </span>
+      </div>
     </div>
   );
 });

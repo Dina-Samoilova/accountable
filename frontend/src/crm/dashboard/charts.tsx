@@ -41,7 +41,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
           <YAxis tick={AXIS} axisLine={false} tickLine={false} width={44} tickFormatter={compactMoney} />
           <Tooltip content={<ChartTip format={money} />} cursor={{ stroke: INFO, strokeOpacity: 0.3 }} />
           <Area
-            type="monotone"
+            type="linear"
             dataKey="revenue"
             stroke={INFO}
             strokeWidth={2.5}

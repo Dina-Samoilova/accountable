@@ -27,10 +27,8 @@ export function PipelineBlocks({ blocks }: { blocks: Dashboard["pipeline"] }) {
             <p className={styles.blockValue}>
               <MoneyFigure value={b.value} />
             </p>
-            <p className={`${styles.blockSub} muted num`}>
-              {b.count} {b.count === 1 ? "deal" : "deals"}
-              <br />
-              {money(b.expected)} exp.
+            <p className={`${styles.blockSub} muted num`} style={{ whiteSpace: "nowrap" }}>
+              {b.count} {b.count === 1 ? "deal" : "deals"} &middot; {money(b.expected)} exp.
             </p>
           </div>
         ))}

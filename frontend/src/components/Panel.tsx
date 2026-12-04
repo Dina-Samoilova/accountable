@@ -3,18 +3,22 @@ import styles from "./Panel.module.css";
 
 interface Props {
   title?: ReactNode;
+  hint?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
   flush?: boolean;
 }
 
-export function Panel({ title, actions, children, className, flush }: Props) {
+export function Panel({ title, hint, actions, children, className, flush }: Props) {
   return (
     <section className={[styles.panel, flush ? styles.flush : "", className].filter(Boolean).join(" ")}>
-      {(title || actions) && (
+      {(title || hint || actions) && (
         <header className={styles.header}>
-          {title && <h2>{title}</h2>}
+          <div className={styles.titleGroup}>
+            {title && <h2>{title}</h2>}
+            {hint && <p className={`${styles.hint} muted`}>{hint}</p>}
+          </div>
           {actions && <div className={styles.actions}>{actions}</div>}
         </header>
       )}

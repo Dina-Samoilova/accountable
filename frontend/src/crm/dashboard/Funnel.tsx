@@ -9,7 +9,7 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
   const top = steps[0]?.value ?? 0;
   return (
     <ul className={styles.funnel} data-testid="funnel" aria-label="Sales funnel">
-      {steps.map((s) => {
+      {steps.map((s, i) => {
         const width = top > 0 ? Math.max((s.value / top) * 100, 22) : 22;
         return (
           <li key={s.stage} className={styles.funnelRow} data-testid={`funnel-${s.stage}`}>
@@ -34,7 +34,7 @@ export function Funnel({ steps }: { steps: Dashboard["funnel"] }) {
             </div>
             <div className={styles.funnelFigures}>
               <span className="num">{moneyShort(s.value)}</span>
-              <span className={`num muted ${styles.funnelShare}`}>{s.share === null ? "" : `${s.share}%`}</span>
+              <span className={`muted ${styles.funnelShare}`}>{s.share === null ? "Deals created" : `${s.share}% from ${STAGE_LABEL[steps[i - 1].stage]}`}</span>
             </div>
           </li>
         );
