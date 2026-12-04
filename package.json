@@ -14,8 +14,8 @@
     "test:backend": "uv run pytest --cov",
     "test:frontend": "npm run test -w frontend",
     "test:e2e": "playwright test",
-    "format": "prettier --write frontend e2e playwright.config.ts eslint.config.mjs && uv run ruff format backend",
-    "check:format": "prettier --check frontend e2e playwright.config.ts eslint.config.mjs && uv run ruff format --check backend",
+    "format": "prettier --write frontend e2e .claude/hooks playwright.config.ts eslint.config.mjs && uv run ruff format backend",
+    "check:format": "prettier --check frontend e2e .claude/hooks playwright.config.ts eslint.config.mjs && uv run ruff format --check backend",
     "check:lint": "eslint . && uv run ruff check backend",
     "check:types": "tsc --noEmit -p frontend && uv run ty check backend",
     "check:secrets": "gitleaks dir . --config .gitleaks.toml --no-banner",
@@ -30,6 +30,7 @@
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "lefthook": "^2.3.1",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.2",
     "typescript-eslint": "^8.74.0"

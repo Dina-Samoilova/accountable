@@ -26,4 +26,9 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     rules: { complexity: ["error", 15] },
   },
+  {
+    files: [".claude/hooks/*.mjs"],
+    languageOptions: { globals: { ...globals.node, Response: "readonly" } },
+    rules: { complexity: ["error", 15] },
+  },
 );

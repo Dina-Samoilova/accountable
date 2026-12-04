@@ -1,0 +1,27 @@
+# Quick pre-commit checks. Tests are skipped on purpose; run `npm run check` for those.
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: false
+        jobs:
+          - name: prettier
+            glob: "{frontend,e2e}/**/*.{ts,tsx,js,jsx,mjs,css,json,html}"
+            exclude: "frontend/src/api/{schema.d.ts,openapi.json}"
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            glob: ["backend/*.py", "backend/**/*.py"]
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: lint
+            run: npm run check:lint
+          - name: types
+            run: npm run check:types
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --config .gitleaks.toml --no-banner
