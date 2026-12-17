@@ -4,7 +4,7 @@
   align-items: center;
   gap: 6px;
   padding: 14px 0;
-  background: var(--ink);
+  background: var(--deep);
   color: var(--mist);
   height: 100vh;
 }
@@ -16,7 +16,7 @@
   margin-bottom: 14px;
   border-radius: 10px;
   background: var(--primary);
-  color: var(--ink);
+  color: var(--midnight);
   font-weight: 700;
   font-size: 20px;
 }
@@ -34,15 +34,18 @@
   text-decoration: none;
 }
 .item:hover {
-  background: rgba(205, 216, 219, 0.12);
+  background: var(--rail-hover);
   text-decoration: none;
 }
 .active,
 .active:hover {
   background: var(--primary);
-  color: var(--ink);
+  color: var(--midnight);
   font-weight: 600;
 }
 .item:focus-visible {
   outline-color: var(--primary);
+}
+.bottom {
+  margin-top: auto;
 }

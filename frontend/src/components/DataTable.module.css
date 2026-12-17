@@ -65,7 +65,7 @@
   cursor: pointer;
 }
 .clickable:hover {
-  background: color-mix(in srgb, var(--info) 5%, white);
+  background: var(--row-hover);
 }
 .cell {
   min-width: 0;

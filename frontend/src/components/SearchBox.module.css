@@ -10,7 +10,7 @@
   color: var(--ink-muted);
 }
 .box:focus-within {
-  outline: 2px solid var(--info);
+  outline: 2px solid var(--focus-ring);
 }
 .box input {
   flex: 1;

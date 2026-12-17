@@ -8,13 +8,20 @@ import "../styles/tokens.css";
 import "../styles/global.css";
 
 import { QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode } from "react";
+import { type CSSProperties, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { App } from "./App";
 import { queryClient } from "./queryClient";
+
+// Sonner reads these variables, so messages follow the mode through the tokens
+const TOAST_COLORS = {
+  "--normal-bg": "var(--panel)",
+  "--normal-text": "var(--ink)",
+  "--normal-border": "var(--line)",
+} as CSSProperties;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -24,7 +31,7 @@ createRoot(document.getElementById("root")!).render(
           <App />
         </BrowserRouter>
       </TooltipProvider>
-      <Toaster position="bottom-right" />
+      <Toaster position="bottom-right" style={TOAST_COLORS} />
     </QueryClientProvider>
   </StrictMode>,
 );

@@ -60,7 +60,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--info);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -88,5 +88,14 @@ a:hover {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--primary) 35%, white);
+  background: var(--selection);
+}
+
+/* Native controls and scrollbars follow the mode */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }

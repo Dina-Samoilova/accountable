@@ -2,6 +2,17 @@
 
 The MVP is built to `docs/changes/mvp/plan.md`, phases 0 to 8. All three test runners pass.
 
+## Dark mode
+
+Built to `docs/changes/dark-mode/plan.md`. The toggle is at the bottom of the rail. The choice is in `localStorage` (`accountable-theme`) and an inline script in `index.html` applies it before the first paint.
+
+- **Tokens**: every color is a token in `tokens.css`. Dark values sit on `:root[data-theme="dark"]`. No hex or rgba is left outside that file (checked by grep). Charts and stage colors read the tokens through `var()`, and Recharts accepts that, so no helper was needed.
+- **Dark values**: `--info-text` `#4CB8DC`, `--alert-text` `#FF7D9A`, `--primary-text` and `--secondary-text` stay Sea Green and Marigold (already above 4.5:1 on both surfaces).
+- **Added `--raised`**: a black dialog was lost against the black list behind it (plan risk 7), so dialogs, menus, pickers, the quick-search results and the dragged card use a faint Sea Mist tint of the panel in dark mode. It is the same as `--panel` in light mode.
+- **Checked**: light screenshots of the dashboard and pipeline were byte-identical to the baseline after the token move (phase 1). The four screenshots are in `docs/changes/dark-mode/`. Walked in dark mode: dashboard with chart tooltip, organizations list, row menu, add dialog with errors, deal page, contact page, pipeline with a card mid-drag, and a toast. Not walked by eye: the delete and reopen dialogs (they share the dialog styles).
+- **Known gap, not from this change**: white text on Cerulean (3.96:1) and on Raspberry (3.62:1) is under 4.5:1 in both modes. The spec says it passes. `contrast.test.ts` holds those two pairs at 3:1 and every other pairing at 4.5:1. Fixing them means darkening two brand colors, which changes light mode, so it needs a decision.
+- **Tests**: `theme.test.ts`, `ThemeToggle.test.tsx`, `contrast.test.ts` (Vitest) and `e2e/theme.spec.ts` (6 tests).
+
 ## Run it
 
 You need Node.js 24 or later and `uv`. On Windows this is checked. Mac and Linux are not checked yet; the scripts avoid shell-specific syntax, so they should work.
@@ -29,7 +40,7 @@ There are no migrations. If a table changes, run `npm run seed` to rebuild the d
 - **Frontend** (`frontend/src/`): shared `components/`, `lib/`, `api/`, and one folder per section under `crm/`. Types come from the backend's OpenAPI.
 - **Screens**: dashboard, organizations, contacts, deals (lists, forms, record pages with timelines), and the pipeline board with drag and drop, optimistic totals, rollback and the reopen dialog.
 - **Sample data**: 10 organizations, 25 contacts, 30 deals, 153 activities (74 logged), dated from the day it runs.
-- **Tests**: 170 pytest, 419 Vitest, 64 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
+- **Tests**: 170 pytest, 516 Vitest, 70 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
 - **Layout rules checked by grep**: nothing in `backend/core/` or in `frontend/src/{components,lib,api}` imports from `crm`, and `backend/crm/` never reads the clock.
 
 ## Checked at the large size

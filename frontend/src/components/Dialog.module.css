@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(7, 59, 76, 0.45);
+  background: var(--scrim);
   z-index: 50;
 }
 .content {
@@ -13,7 +13,7 @@
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 48px);
   overflow: auto;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-pop);
   padding: 22px 24px 20px;

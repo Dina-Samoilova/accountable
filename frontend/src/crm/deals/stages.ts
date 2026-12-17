@@ -24,12 +24,28 @@ export const DEFAULT_PROBABILITY: Record<Stage, number> = {
 
 /** Solid colors for charts and chips. Text is the readable ink on that fill. */
 export const STAGE_COLOR: Record<Stage, { solid: string; tint: string; text: string }> = {
-  new: { solid: "#06D6A0", tint: "var(--stage-new-tint)", text: "#073B4C" },
-  qualified: { solid: "#FFC145", tint: "var(--stage-qualified-tint)", text: "#073B4C" },
-  proposal: { solid: "#F78C6B", tint: "var(--stage-proposal-tint)", text: "#073B4C" },
-  negotiation: { solid: "#118AB2", tint: "var(--stage-negotiation-tint)", text: "#FFFFFF" },
-  won: { solid: "#073B4C", tint: "var(--stage-won-tint)", text: "#FFFFFF" },
-  lost: { solid: "#8FA5AC", tint: "var(--stage-lost-tint)", text: "#073B4C" },
+  new: { solid: "var(--stage-new)", tint: "var(--stage-new-tint)", text: "var(--stage-new-text)" },
+  qualified: {
+    solid: "var(--stage-qualified)",
+    tint: "var(--stage-qualified-tint)",
+    text: "var(--stage-qualified-text)",
+  },
+  proposal: {
+    solid: "var(--stage-proposal)",
+    tint: "var(--stage-proposal-tint)",
+    text: "var(--stage-proposal-text)",
+  },
+  negotiation: {
+    solid: "var(--stage-negotiation)",
+    tint: "var(--stage-negotiation-tint)",
+    text: "var(--stage-negotiation-text)",
+  },
+  won: { solid: "var(--stage-won)", tint: "var(--stage-won-tint)", text: "var(--stage-won-text)" },
+  lost: {
+    solid: "var(--stage-lost)",
+    tint: "var(--stage-lost-tint)",
+    text: "var(--stage-lost-text)",
+  },
 };
 
 export function isOpen(stage: Stage): boolean {

@@ -21,7 +21,7 @@
 }
 .primary {
   background: var(--primary);
-  color: var(--ink);
+  color: var(--midnight);
 }
 .secondary {
   background: var(--panel);
@@ -30,7 +30,7 @@
 }
 .destructive {
   background: var(--alert);
-  color: #fff;
+  color: var(--white);
 }
 .ghost {
   background: transparent;

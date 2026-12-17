@@ -268,14 +268,24 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Text, icons, Won |
 | `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Sea Mist at 72% | Labels, secondary text |
 | `--line` | Midnight at 8% | Sea Mist at 8% | Table row dividers only |
+| `--field-edge` | Midnight at 28% | Sea Mist at 28% | Form field and checkbox edges |
+| `--mist` | `#CDD8DB` Sea Mist | same | Text and icons on `--deep` |
+| `--midnight` | `#073B4C` | same | Text on Sea Green, Marigold, Coral and Sea Mist fills |
+| `--white` | `#FFFFFF` | same | Text on Cerulean, Raspberry and `--deep` fills |
+| `--raised` | same as `--panel` | Sea Mist at 9% over black | Dialogs, menus, pickers and dragged cards, so they read against a black panel |
+| `--shadow-pop` | Midnight at 20%, 32px blur | black at 70% | Dialogs, menus, tooltips, dragged cards |
+| `--scrim` | Midnight at 45% | black at 60% | Behind dialogs |
 | `--deep` | `#073B4C` Midnight | `#073B4C` Midnight | Navigation rail and the dashboard headline block, with Sea Mist and white text on them |
 | `--primary` | `#06D6A0` Sea Green, Midnight text | same | Primary buttons, New stage |
-| `--primary-text` | `#047A5B` darkened Sea Green | Sea Green lightened until it meets 4.5:1 | Sea Green used as text |
+| `--primary-text` | `#047A5B` darkened Sea Green | `#06D6A0` Sea Green, already above 4.5:1 | Sea Green used as text |
 | `--secondary` | `#FFC145` Marigold, Midnight text | same | Qualified stage |
-| `--secondary-text` | `#8A5D00` darkened Marigold | Marigold lightened until it meets 4.5:1 | Marigold used as text |
+| `--secondary-text` | `#8A5D00` darkened Marigold | `#FFC145` Marigold, already above 4.5:1 | Marigold used as text |
 | `--tertiary` | `#F78C6B` Coral, Midnight text | same | Proposal stage |
-| `--info` | `#118AB2` Cerulean, white text | same fill; lightened until it meets 4.5:1 where it is text, a link or the focus ring | Negotiation stage, links, focus ring |
-| `--alert` | `#EF476F` Raspberry, white text | same fill; lightened until it meets 4.5:1 where it is text | Late, overdue, delete buttons, errors |
+| `--info` | `#118AB2` Cerulean, white text | same | Negotiation stage |
+| `--info-text` | `#0D6F8F` | `#4CB8DC` | Links |
+| `--focus-ring` | `--info` | `--info-text` | Focus outline |
+| `--alert` | `#EF476F` Raspberry, white text | same | Delete buttons, error edges |
+| `--alert-text` | `#B8264B` | `#FF7D9A` | Late, overdue, errors |
 | `--lost` | `#8FA5AC` grey-blue | same | Lost stage |
 
 Midnight is dark ink in light mode and would disappear on the dark page, so in dark mode `--ink` is Sea Mist and Won uses Sea Mist, with Midnight text on it. The rail and the headline block keep Midnight, which is lighter than the dark page and black panels.

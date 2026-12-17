@@ -95,11 +95,11 @@
   padding: 0;
   border: 0;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--plus-wash);
   color: var(--ink);
 }
 .plus:hover {
-  background: #fff;
+  background: var(--panel);
 }
 .columnTotals {
   margin-top: 6px;
@@ -127,7 +127,7 @@
   gap: 6px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--panel);
+  background: var(--raised);
 }
 .overlay {
   box-shadow: var(--shadow-pop);

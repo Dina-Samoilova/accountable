@@ -19,7 +19,7 @@
   color: var(--ink);
 }
 .control:focus {
-  outline: 2px solid var(--info);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 0;
 }
 .control[aria-invalid="true"] {
@@ -82,7 +82,7 @@
   z-index: 70;
   width: var(--radix-popover-trigger-width);
   min-width: 260px;
-  background: var(--panel);
+  background: var(--raised);
   border-radius: 10px;
   box-shadow: var(--shadow-pop);
   padding: 8px;
@@ -97,7 +97,7 @@
   background: var(--panel);
 }
 .pickerSearch:focus {
-  outline: 2px solid var(--info);
+  outline: 2px solid var(--focus-ring);
 }
 .pickerList {
   max-height: 240px;

@@ -20,8 +20,8 @@
   font-weight: 500;
 }
 .toggleItem[data-state="on"] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--deep);
+  color: var(--white);
 }
 .logForm {
   display: flex;
@@ -112,6 +112,7 @@
 }
 .checkbox[data-state="checked"] {
   background: var(--primary);
+  color: var(--midnight);
   box-shadow: none;
 }
 .date {

@@ -1,6 +1,7 @@
 import { Building2, Handshake, KanbanSquare, LayoutDashboard, Users } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import styles from "./Rail.module.css";
+import { ThemeToggle } from "./ThemeToggle";
 
 const ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -27,6 +28,9 @@ export function Rail() {
           <span>{label}</span>
         </NavLink>
       ))}
+      <div className={styles.bottom}>
+        <ThemeToggle />
+      </div>
     </nav>
   );
 }

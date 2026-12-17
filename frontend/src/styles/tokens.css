@@ -7,6 +7,9 @@
   --line: rgba(7, 59, 76, 0.08);
   --field-edge: rgba(7, 59, 76, 0.28);
   --mist: #cdd8db; /* Sea Mist, ink on dark */
+  --deep: #073b4c; /* Midnight in both modes: rail, headline block, tooltips */
+  --midnight: #073b4c; /* Text on Sea Green, Marigold, Coral and Sea Mist fills */
+  --white: #ffffff; /* Text on Cerulean, Raspberry and Midnight fills */
 
   /* Brand colors */
   --primary: #06d6a0; /* Sea Green, Midnight text */
@@ -19,23 +22,42 @@
   --alert: #ef476f; /* Raspberry, white text */
   --alert-text: #b8264b;
   --lost: #8fa5ac;
+  --focus-ring: var(--info);
+  --alert-on-deep: #ff9db3; /* Raspberry lightened for the Midnight headline block */
 
-  /* Tints, about 14% on white */
-  --primary-tint: color-mix(in srgb, var(--primary) 14%, white);
-  --secondary-tint: color-mix(in srgb, var(--secondary) 18%, white);
-  --tertiary-tint: color-mix(in srgb, var(--tertiary) 16%, white);
-  --info-tint: color-mix(in srgb, var(--info) 14%, white);
-  --alert-tint: color-mix(in srgb, var(--alert) 14%, white);
-  --lost-tint: color-mix(in srgb, var(--lost) 20%, white);
-  --ink-tint: color-mix(in srgb, var(--ink) 10%, white);
+  /* Tints, about 14% on the panel */
+  --primary-tint: color-mix(in srgb, var(--primary) 14%, var(--panel));
+  --secondary-tint: color-mix(in srgb, var(--secondary) 18%, var(--panel));
+  --tertiary-tint: color-mix(in srgb, var(--tertiary) 16%, var(--panel));
+  --info-tint: color-mix(in srgb, var(--info) 14%, var(--panel));
+  --alert-tint: color-mix(in srgb, var(--alert) 14%, var(--panel));
+  --lost-tint: color-mix(in srgb, var(--lost) 20%, var(--panel));
+  --ink-tint: color-mix(in srgb, var(--ink) 10%, var(--panel));
 
-  /* Stage colors (Won is Midnight) */
+  /* Washes and overlays */
+  --scrim: rgba(7, 59, 76, 0.45);
+  --row-hover: color-mix(in srgb, var(--info) 5%, var(--panel));
+  --selection: color-mix(in srgb, var(--primary) 35%, var(--panel));
+  --rail-hover: rgba(205, 216, 219, 0.12);
+  --plus-wash: rgba(255, 255, 255, 0.7);
+
+  /* Charts */
+  --axis: #52727f;
+  --chart-cursor: rgba(7, 59, 76, 0.06);
+
+  /* Stage colors (Won is --ink) */
   --stage-new: var(--primary);
   --stage-qualified: var(--secondary);
   --stage-proposal: var(--tertiary);
   --stage-negotiation: var(--info);
   --stage-won: var(--ink);
   --stage-lost: var(--lost);
+  --stage-new-text: var(--midnight);
+  --stage-qualified-text: var(--midnight);
+  --stage-proposal-text: var(--midnight);
+  --stage-negotiation-text: var(--white);
+  --stage-won-text: var(--white);
+  --stage-lost-text: var(--midnight);
   --stage-new-tint: var(--primary-tint);
   --stage-qualified-tint: var(--secondary-tint);
   --stage-proposal-tint: var(--tertiary-tint);
@@ -46,6 +68,7 @@
   /* Shape */
   --radius-panel: 12px;
   --radius-control: 8px;
+  --raised: var(--panel); /* Dialogs, menus and dragged cards */
   --shadow-pop: 0 10px 32px rgba(7, 59, 76, 0.2);
 
   /* Type */
@@ -54,4 +77,33 @@
   --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 
   --rail-width: 76px;
+}
+
+:root[data-theme="dark"] {
+  --page: #04232e;
+  --panel: #000000;
+  --ink: #cdd8db; /* Sea Mist */
+  --ink-muted: rgba(205, 216, 219, 0.72);
+  --line: rgba(205, 216, 219, 0.08);
+  --field-edge: rgba(205, 216, 219, 0.28);
+
+  /* Lightened until they pass 4.5:1 on the page and the panel */
+  --primary-text: #06d6a0;
+  --secondary-text: #ffc145;
+  --info-text: #4cb8dc;
+  --alert-text: #ff7d9a;
+  --focus-ring: var(--info-text);
+
+  --stage-won-text: var(--midnight);
+
+  --scrim: rgba(0, 0, 0, 0.6);
+  --plus-wash: rgba(0, 0, 0, 0.45);
+  --axis: var(--ink-muted);
+  --chart-cursor: rgba(205, 216, 219, 0.1);
+  --raised: color-mix(
+    in srgb,
+    var(--ink) 9%,
+    var(--panel)
+  ); /* A black dialog is lost on a black page */
+  --shadow-pop: 0 10px 32px rgba(0, 0, 0, 0.7);
 }

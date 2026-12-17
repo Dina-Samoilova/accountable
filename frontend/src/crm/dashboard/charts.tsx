@@ -14,9 +14,9 @@ import type { Dashboard } from "../../api/types";
 import { money, moneyShort, month } from "../../lib/format";
 import styles from "./dashboard.module.css";
 
-const INFO = "#118AB2";
-const MIDNIGHT = "#073B4C";
-const AXIS = { fontFamily: "JetBrains Mono, monospace", fontSize: 11, fill: "#52727f" };
+const INFO = "var(--info)";
+const INK = "var(--ink)";
+const AXIS = { fontFamily: "JetBrains Mono, monospace", fontSize: 11, fill: "var(--axis)" };
 
 interface ChartTipProps {
   active?: boolean;
@@ -44,7 +44,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
     <div className={styles.chart} data-testid="revenue-chart">
       <ResponsiveContainer width="100%" height={210}>
         <AreaChart data={months} margin={{ top: 22, right: 12, bottom: 0, left: 0 }}>
-          <CartesianGrid vertical={false} stroke="rgba(7,59,76,0.08)" />
+          <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis
             dataKey="month"
             tickFormatter={(m) => month(m, true)}
@@ -71,8 +71,8 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
             strokeWidth={2.5}
             fill={INFO}
             fillOpacity={0.12}
-            dot={{ r: 3, fill: "#fff", stroke: INFO, strokeWidth: 2 }}
-            activeDot={{ r: 5, fill: INFO, stroke: "#fff", strokeWidth: 2 }}
+            dot={{ r: 3, fill: "var(--panel)", stroke: INFO, strokeWidth: 2 }}
+            activeDot={{ r: 5, fill: INFO, stroke: "var(--panel)", strokeWidth: 2 }}
             isAnimationActive={false}
           />
           {best && best.revenue > 0 && (
@@ -84,7 +84,7 @@ export function RevenueChart({ months }: { months: Dashboard["months"] }) {
               label={{
                 value: moneyShort(best.revenue),
                 position: "top",
-                style: { ...AXIS, fill: "#073B4C", fontWeight: 500 },
+                style: { ...AXIS, fill: INK, fontWeight: 500 },
               }}
             />
           )}
@@ -99,7 +99,7 @@ export function WonChart({ months }: { months: Dashboard["months"] }) {
     <div className={styles.chart} data-testid="won-chart">
       <ResponsiveContainer width="100%" height={210}>
         <BarChart data={months} margin={{ top: 22, right: 12, bottom: 0, left: 0 }}>
-          <CartesianGrid vertical={false} stroke="rgba(7,59,76,0.08)" />
+          <CartesianGrid vertical={false} stroke="var(--line)" />
           <XAxis
             dataKey="month"
             tickFormatter={(m) => month(m, true)}
@@ -111,11 +111,11 @@ export function WonChart({ months }: { months: Dashboard["months"] }) {
           <YAxis tick={AXIS} axisLine={false} tickLine={false} width={28} allowDecimals={false} />
           <Tooltip
             content={<ChartTip format={(v: number) => `${v} ${v === 1 ? "deal" : "deals"} won`} />}
-            cursor={{ fill: "rgba(7,59,76,0.06)" }}
+            cursor={{ fill: "var(--chart-cursor)" }}
           />
           <Bar
             dataKey="count"
-            fill={MIDNIGHT}
+            fill={INK}
             radius={[4, 4, 0, 0]}
             maxBarSize={22}
             isAnimationActive={false}

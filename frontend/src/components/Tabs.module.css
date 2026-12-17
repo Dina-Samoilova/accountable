@@ -21,8 +21,8 @@
   color: var(--ink);
 }
 .tab[aria-selected="true"] {
-  background: var(--ink);
-  color: #fff;
+  background: var(--deep);
+  color: var(--white);
 }
 .count {
   font-size: 11px;
