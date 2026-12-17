@@ -23,3 +23,7 @@ Update `docs/spec.md` when a change alters what the product does, and `docs/STAT
 ## Testing
 
 `npm test` runs the backend (pytest), frontend (Vitest) and end-to-end (Playwright) tests, and fails if any fail. Run it before finishing work.
+
+## Deploy
+
+Follow `docs/IMPROVE.md` at Deploy, after the review fixes and before the merge.
