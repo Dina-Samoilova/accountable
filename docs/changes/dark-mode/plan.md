@@ -61,8 +61,8 @@ Each phase ends with `npm run check:quick` passing. The first phases must leave 
 
 ### Phase 2: dark values
 
-1. Add the `:root[data-theme="dark"]` block with the values from the spec table: `--page #04232E`, `--panel #000000`, `--ink` Sea Mist, muted and line at Sea Mist 72% and 8%, `--deep` unchanged.
-2. Choose the lightened `--primary-text`, `--secondary-text`, `--info-text`, `--alert-text` and the link and focus-ring color so each passes 4.5:1 on both `#000000` and `#04232E`. Work out the ratios first, then pick the values.
+1. Add the `:root[data-theme="dark"]` block with the values from the spec table: `--page #04232E`, `--panel #0A2F3C` (deep teal), `--ink` Sea Mist, muted and line at Sea Mist 72% and 8%, `--deep` unchanged.
+2. Choose the lightened `--primary-text`, `--secondary-text`, `--info-text`, `--alert-text` and the link and focus-ring color so each passes 4.5:1 on both `#0A2F3C` and `#04232E`. Work out the ratios first, then pick the values.
 3. Won uses Sea Mist with Midnight text. Set the dark tint, shadow and overlay values.
 4. Add `contrast.test.ts` in this phase, so the values are checked as they are chosen.
 
@@ -93,10 +93,10 @@ Each phase ends with `npm run check:quick` passing. The first phases must leave 
 1. **Light mode changes by accident.** Moving colors into tokens can shift a shade. Mitigation: phase 1 changes nothing visible and is compared against baseline screenshots. Tints change from `white` to `var(--panel)`, which is the same value in light mode.
 2. **Hard-coded colors left behind.** A missed hex shows as a light patch in dark mode. Mitigation: after phase 4, search `frontend/src` for hex, `rgb(` and `rgba(` outside `tokens.css`, and the screen-by-screen walk through.
 3. **`--ink` used as a background.** A background left on `--ink` would turn Sea Mist in dark mode and hide its text. Mitigation: phase 1 moves each of these to `--deep` before any dark value exists. Search for `background: var(--ink)` at the end.
-4. **Contrast failures.** Cerulean and Raspberry used as text probably fall under 4.5:1 on the dark page. Tints on black and `--ink-muted` on both surfaces also need checking. Mitigation: pick the values by ratio and have `contrast.test.ts` fail on any pairing under 4.5:1. The test lists the pairings by hand, so a new pairing needs a new line.
+4. **Contrast failures.** Cerulean and Raspberry used as text probably fall under 4.5:1 on the dark page. Tints on the deep teal panel and `--ink-muted` on both surfaces also need checking. Mitigation: pick the values by ratio and have `contrast.test.ts` fail on any pairing under 4.5:1. The test lists the pairings by hand, so a new pairing needs a new line.
 5. **Recharts and `var()`.** SVG attributes written by Recharts might not resolve CSS variables, or may need re-rendering on a mode switch. Mitigation: try it in phase 4. The fallback is one helper that reads the computed variable values, called when the mode changes.
 6. **Flash of the wrong mode.** React mounts after the HTML paints. Mitigation: the inline script sets `data-theme` before the app loads. The e2e test reloads and checks it.
-7. **Shadows and separation on black.** Dialogs and dragged cards use a soft shadow, which barely shows on black panels and a dark page. Mitigation: check them in phase 4. If a dialog doesn't read, use a lighter overlay or a faint panel tint through a token. No outline is added, because panels have none.
+7. **Shadows and separation on the dark panel.** Dialogs and dragged cards use a soft shadow, which barely shows on a dark panel over a dark page. Mitigation: check them in phase 4. If a dialog does not read, use a lighter overlay or a faint panel tint through a token (`--raised`). No outline is added, because panels have none.
 8. **Contrast test is partly tied to how colors are written.** It parses `tokens.css`, including `color-mix` and alpha values. Mitigation: keep it small, resolve colors in one helper, and test the helper against known values.
 9. **Screenshots drift.** Sample dates move with the day the seed runs. Mitigation: take all four from one fresh `npm run seed`, one after another.
 10. **Spec and tokens are out of step.** The spec table lacks some tokens that exist. Mitigation: phase 5 adds the rows.
@@ -127,10 +127,10 @@ Existing tests (`app.test.tsx`, `Details.test.tsx`, `StageChip`, `stages.test.ts
 These use the shared fixture, so they also fail on console errors and on requests outside localhost.
 
 1. **Starts in light mode:** on a fresh browser context the page has no dark mode, the page background is `#F0F4F5`, and the toggle reads "Switch to dark mode".
-2. **Toggle switches the mode:** clicking it turns the page background to `#04232E` and a panel to black, and the toggle now reads "Switch to light mode".
+2. **Toggle switches the mode:** clicking it turns the page background to `#04232E` and a panel to deep teal `#0A2F3C`, and the toggle now reads "Switch to light mode".
 3. **Remembered after a reload:** switch to dark, reload, and the page is still dark. Switch back to light, reload, and it is light.
 4. **Stays on every page:** in dark mode, go to Organizations, Contacts, Deals, Pipeline and a record page. Each is dark, and each shows the toggle.
-5. **Dialogs and messages follow:** in dark mode open the Add deal dialog and save one. The dialog's background is the dark panel color and the toast background is not white.
+5. **Dialogs and messages follow:** in dark mode open the Add deal dialog and save one. The dialog background is dark (the raised tint of the deep teal panel) and the toast background is the dark panel color, not white.
 6. **No flash:** with dark saved, the `data-theme` attribute is already `dark` on the first `domcontentloaded`, before the app's script has rendered.
 
 ### By hand, recorded in `docs/STATUS.md`

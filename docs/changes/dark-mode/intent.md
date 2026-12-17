@@ -32,4 +32,4 @@ A dark mode with a toggle on every page, across every section.
 
 - The toggle sits at the bottom of the navigation rail, which is on every page.
 - The choice is stored in the browser (localStorage) and applied before the page paints, so there is no flash of the wrong mode. No backend change.
-- In dark mode the Midnight uses swap to light values: text turns light, Won becomes a light tone, and the rail and the dashboard headline block become a surface slightly lighter than the dark page. The plan picks the exact values and checks their contrast.
+- In dark mode the Midnight uses swap to light values: text turns light, Won becomes a light tone, and the rail and the dashboard headline block become a surface slightly lighter than the dark page. Panels are a deep teal (`#0A2F3C`) from the same family as the page and the rail, not black, so the dark look matches the brand colors. The plan picks the exact values and checks their contrast.

@@ -4,7 +4,7 @@ import { expectToast, fillForm, pick } from "./helpers";
 
 const LIGHT_PAGE = "rgb(240, 244, 245)"; // #F0F4F5
 const DARK_PAGE = "rgb(4, 35, 46)"; // #04232E
-const DARK_PANEL = "rgb(0, 0, 0)";
+const DARK_PANEL = "rgb(10, 47, 60)";
 const WHITE = "rgb(255, 255, 255)";
 
 const backgroundOf = (target: Locator) =>
@@ -77,7 +77,7 @@ test("dialogs and messages follow the mode", async ({ page }) => {
 
   await page.getByRole("button", { name: "Add deal" }).click();
   const dialog = page.getByRole("dialog", { name: "Add deal" });
-  expect(brightness(await backgroundOf(dialog))).toBeLessThan(0.2);
+  expect(brightness(await backgroundOf(dialog))).toBeLessThan(0.4);
 
   await fillForm(dialog, { Name: "Dark mode deal", Stage: "New", Value: "1200" });
   await pick(page, "Organization", "Ironbridge Manufacturing");
@@ -85,7 +85,7 @@ test("dialogs and messages follow the mode", async ({ page }) => {
   await expectToast(page, "Deal saved");
   const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Deal saved" }).first();
   expect(await backgroundOf(toast)).not.toBe(WHITE);
-  expect(brightness(await backgroundOf(toast))).toBeLessThan(0.2);
+  expect(brightness(await backgroundOf(toast))).toBeLessThan(0.4);
 });
 
 test("the saved mode is on the page before the app has rendered", async ({ page }) => {

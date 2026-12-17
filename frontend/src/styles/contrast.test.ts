@@ -111,7 +111,7 @@ describe("the color helper", () => {
 describe("tokens.css", () => {
   it("gives dark mode its own page and panel", () => {
     expect(modes.dark["--page"]).toBe("#04232e");
-    expect(modes.dark["--panel"]).toBe("#000000");
+    expect(modes.dark["--panel"]).toBe("#0a2f3c");
   });
 });
 

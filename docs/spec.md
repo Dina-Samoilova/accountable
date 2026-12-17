@@ -264,7 +264,7 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--page` | `#F0F4F5` | `#04232E` | Page background |
-| `--panel` | `#FFFFFF` | `#000000` | Panels, cards, table, dialogs |
+| `--panel` | `#FFFFFF` | `#0A2F3C` deep teal | Panels, cards, table, dialogs |
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Text, icons, Won |
 | `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Sea Mist at 72% | Labels, secondary text |
 | `--line` | Midnight at 8% | Sea Mist at 8% | Table row dividers only |
@@ -272,7 +272,7 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--mist` | `#CDD8DB` Sea Mist | same | Text and icons on `--deep` |
 | `--midnight` | `#073B4C` | same | Text on Sea Green, Marigold, Coral and Sea Mist fills |
 | `--white` | `#FFFFFF` | same | Text on Cerulean, Raspberry and `--deep` fills |
-| `--raised` | same as `--panel` | Sea Mist at 9% over black | Dialogs, menus, pickers and dragged cards, so they read against a black panel |
+| `--raised` | same as `--panel` | Sea Mist at 9% over the panel | Dialogs, menus, pickers and dragged cards, so they stand out from the panel behind them |
 | `--shadow-pop` | Midnight at 20%, 32px blur | black at 70% | Dialogs, menus, tooltips, dragged cards |
 | `--scrim` | Midnight at 45% | black at 60% | Behind dialogs |
 | `--deep` | `#073B4C` Midnight | `#073B4C` Midnight | Navigation rail and the dashboard headline block, with Sea Mist and white text on them |
@@ -288,11 +288,11 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--alert-text` | `#B8264B` | `#FF7D9A` | Late, overdue, errors |
 | `--lost` | `#8FA5AC` grey-blue | same | Lost stage |
 
-Midnight is dark ink in light mode and would disappear on the dark page, so in dark mode `--ink` is Sea Mist and Won uses Sea Mist, with Midnight text on it. The rail and the headline block keep Midnight, which is lighter than the dark page and black panels.
+Midnight is dark ink in light mode and would disappear on the dark page, so in dark mode `--ink` is Sea Mist and Won uses Sea Mist, with Midnight text on it. The rail and the headline block keep Midnight, which is lighter than the dark page and the dark panels.
 
 Stage colors: the four open stages use Sea Green, Marigold, Coral and Cerulean in that order. Won uses `--ink` (Midnight in light mode, Sea Mist in dark mode) and Lost uses the muted grey-blue. Raspberry is kept for "late" and "overdue" only.
 
-Each color also has a tint (about 14% of the color on the panel, so light on white and dark on black) for chips and chart fills. Text contrast meets WCAG AA (4.5:1) in both modes: Midnight on Sea Green, Marigold and Coral, white on Cerulean, Raspberry and Midnight, and Midnight on Sea Mist (Won in dark mode). In dark mode, chip and label text uses `--ink` on the tint.
+Each color also has a tint (about 14% of the color on the panel, so light on white and dark on teal) for chips and chart fills. Text contrast meets WCAG AA (4.5:1) in both modes: Midnight on Sea Green, Marigold and Coral, white on Cerulean, Raspberry and Midnight, and Midnight on Sea Mist (Won in dark mode). In dark mode, chip and label text uses `--ink` on the tint.
 
 **Type:**
 - Instrument Sans for headings and body. Page titles 24px semibold, panel titles 14px semibold, body 13px, labels 11 to 12px.
@@ -300,7 +300,7 @@ Each color also has a tint (about 14% of the color on the panel, so light on whi
 - Instrument Serif is installed for a tagline or a quote. No screen uses it today.
 
 **Surfaces:**
-- Panels (white in light mode, black in dark mode) with a 12px radius and no outline. A soft shadow appears only on cards being dragged and on dialogs.
+- Panels (white in light mode, deep teal in dark mode) with a 12px radius and no outline. A soft shadow appears only on cards being dragged and on dialogs.
 - No one-sided borders. No line across the top of the page.
 - No gradient fills. Charts use flat fills, plus at most a light fade under the revenue line.
 

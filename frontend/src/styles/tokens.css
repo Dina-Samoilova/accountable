@@ -81,7 +81,7 @@
 
 :root[data-theme="dark"] {
   --page: #04232e;
-  --panel: #000000;
+  --panel: #0a2f3c;
   --ink: #cdd8db; /* Sea Mist */
   --ink-muted: rgba(205, 216, 219, 0.72);
   --line: rgba(205, 216, 219, 0.08);
@@ -97,13 +97,13 @@
   --stage-won-text: var(--midnight);
 
   --scrim: rgba(0, 0, 0, 0.6);
-  --plus-wash: rgba(0, 0, 0, 0.45);
+  --plus-wash: rgba(4, 35, 46, 0.55);
   --axis: var(--ink-muted);
   --chart-cursor: rgba(205, 216, 219, 0.1);
   --raised: color-mix(
     in srgb,
     var(--ink) 9%,
     var(--panel)
-  ); /* A black dialog is lost on a black page */
+  ); /* Lifts dialogs off the panel behind them */
   --shadow-pop: 0 10px 32px rgba(0, 0, 0, 0.7);
 }
