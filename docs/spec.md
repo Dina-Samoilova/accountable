@@ -14,7 +14,7 @@ Users and systems:
 - One salesperson, using it on their own computer every day.
 - No other systems are involved.
 
-Not in the product yet: sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Not in the product yet: sign-in, user accounts or several users; a layout for phones; following the device's own dark mode setting; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Requirements
 
@@ -99,6 +99,15 @@ With about 1,000 organizations, 5,000 contacts, 2,000 deals and 20,000 activitie
 - R8.3 The dashboard loads in under 1 second.
 - R8.4 Dragging on the pipeline stays smooth and the totals update at once.
 
+### R9. Light and dark mode
+
+- R9.1 The app has a light mode and a dark mode. Light is the default.
+- R9.2 A toggle at the bottom of the navigation rail switches between them. The rail is on every page, so the toggle is too. It is a button with an icon (sun or moon) and an accessible name that says which mode it switches to ("Switch to dark mode").
+- R9.3 The choice is kept in the browser (`localStorage`, key `accountable-theme`, value `light` or `dark`) and applied before the first paint, so a reload never flashes the wrong mode. It is per browser, not per user, and the backend knows nothing about it. A missing or unreadable value means light.
+- R9.4 Everything follows the mode: pages, lists, panels, forms, dialogs, menus, tooltips, chips, charts, drag overlays and sonner messages.
+- R9.5 Text meets WCAG AA (4.5:1) in both modes.
+- R9.6 Light mode looks the same as it did before dark mode, apart from the toggle.
+
 ## Design
 
 ### Architecture
@@ -150,8 +159,8 @@ frontend/src/
   app/             entry, routes, rail, query client
   api/             fetch client, query keys, types generated from the backend's OpenAPI
   components/      shared brand UI: Button, Dialog, DataTable, form fields
-  lib/             format.ts (money, dates), dates.ts (today), search.ts
-  styles/          tokens.css, global styles
+  lib/             format.ts (money, dates), dates.ts (today), search.ts, theme.ts (read, save and apply the mode)
+  styles/          tokens.css (light and dark values), global styles
   crm/             one folder per section (organizations, contacts, deals,
                    activities, pipeline, dashboard) with its pages, form, hooks and logic
 e2e/
@@ -240,7 +249,7 @@ All figures use today from R3.7.
 
 ### Look and feel
 
-Follows the brand skill. Light mode only, built for screens 1280px wide and up.
+Follows the brand skill. Light and dark mode, built for screens 1280px wide and up.
 
 **Chosen look: mockup B, Midnight rail** (`docs/mockups/b-midnight-rail.html` and `.png`), with the follow-up checkboxes from mockup A. It was chosen for:
 - its dark Midnight navigation rail
@@ -250,27 +259,30 @@ Follows the brand skill. Light mode only, built for screens 1280px wide and up.
 
 Mockups A and C stay in `docs/mockups/` for reference only.
 
-**Tokens** (in `frontend/src/styles/tokens.css`, as CSS variables, so a dark mode can be added later by swapping values):
+**Tokens** (in `frontend/src/styles/tokens.css`, as CSS variables). Light values are on `:root`. Dark values are set once, on `:root[data-theme="dark"]`, and components use only the tokens, so no component has its own dark overrides. Recharts colors read the same variables.
 
-| Token | Value | Use |
-|---|---|---|
-| `--page` | `#F0F4F5` | Page background |
-| `--panel` | `#FFFFFF` | Panels, cards, table, dialogs |
-| `--ink` | `#073B4C` Midnight | Text, icons, Won |
-| `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Labels, secondary text |
-| `--line` | Midnight at 8% | Table row dividers only |
-| `--primary` | `#06D6A0` Sea Green, Midnight text | Primary buttons, New stage |
-| `--primary-text` | `#047A5B` darkened Sea Green | Sea Green used as text |
-| `--secondary` | `#FFC145` Marigold, Midnight text | Qualified stage |
-| `--secondary-text` | `#8A5D00` darkened Marigold | Marigold used as text |
-| `--tertiary` | `#F78C6B` Coral, Midnight text | Proposal stage |
-| `--info` | `#118AB2` Cerulean, white text | Negotiation stage, links, focus ring |
-| `--alert` | `#EF476F` Raspberry, white text | Late, overdue, delete buttons, errors |
-| `--lost` | `#8FA5AC` grey-blue | Lost stage |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--page` | `#F0F4F5` | `#04232E` | Page background |
+| `--panel` | `#FFFFFF` | `#000000` | Panels, cards, table, dialogs |
+| `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Text, icons, Won |
+| `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Sea Mist at 72% | Labels, secondary text |
+| `--line` | Midnight at 8% | Sea Mist at 8% | Table row dividers only |
+| `--deep` | `#073B4C` Midnight | `#073B4C` Midnight | Navigation rail and the dashboard headline block, with Sea Mist and white text on them |
+| `--primary` | `#06D6A0` Sea Green, Midnight text | same | Primary buttons, New stage |
+| `--primary-text` | `#047A5B` darkened Sea Green | Sea Green lightened until it meets 4.5:1 | Sea Green used as text |
+| `--secondary` | `#FFC145` Marigold, Midnight text | same | Qualified stage |
+| `--secondary-text` | `#8A5D00` darkened Marigold | Marigold lightened until it meets 4.5:1 | Marigold used as text |
+| `--tertiary` | `#F78C6B` Coral, Midnight text | same | Proposal stage |
+| `--info` | `#118AB2` Cerulean, white text | same fill; lightened until it meets 4.5:1 where it is text, a link or the focus ring | Negotiation stage, links, focus ring |
+| `--alert` | `#EF476F` Raspberry, white text | same fill; lightened until it meets 4.5:1 where it is text | Late, overdue, delete buttons, errors |
+| `--lost` | `#8FA5AC` grey-blue | same | Lost stage |
 
-Stage colors: the four open stages use Sea Green, Marigold, Coral and Cerulean in that order. Won uses Midnight and Lost uses the muted grey-blue. Raspberry is kept for "late" and "overdue" only.
+Midnight is dark ink in light mode and would disappear on the dark page, so in dark mode `--ink` is Sea Mist and Won uses Sea Mist, with Midnight text on it. The rail and the headline block keep Midnight, which is lighter than the dark page and black panels.
 
-Each color also has a light tint (about 14% on white) for chips and chart fills. Text contrast meets WCAG AA (4.5:1): Midnight on Sea Green, Marigold and Coral, and white on Cerulean, Raspberry and Midnight.
+Stage colors: the four open stages use Sea Green, Marigold, Coral and Cerulean in that order. Won uses `--ink` (Midnight in light mode, Sea Mist in dark mode) and Lost uses the muted grey-blue. Raspberry is kept for "late" and "overdue" only.
+
+Each color also has a tint (about 14% of the color on the panel, so light on white and dark on black) for chips and chart fills. Text contrast meets WCAG AA (4.5:1) in both modes: Midnight on Sea Green, Marigold and Coral, white on Cerulean, Raspberry and Midnight, and Midnight on Sea Mist (Won in dark mode). In dark mode, chip and label text uses `--ink` on the tint.
 
 **Type:**
 - Instrument Sans for headings and body. Page titles 24px semibold, panel titles 14px semibold, body 13px, labels 11 to 12px.
@@ -278,19 +290,20 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
 - Instrument Serif is installed for a tagline or a quote. No screen uses it today.
 
 **Surfaces:**
-- White panels with a 12px radius and no outline. A soft shadow appears only on cards being dragged and on dialogs.
+- Panels (white in light mode, black in dark mode) with a 12px radius and no outline. A soft shadow appears only on cards being dragged and on dialogs.
 - No one-sided borders. No line across the top of the page.
 - No gradient fills. Charts use flat fills, plus at most a light fade under the revenue line.
 
 **Layout:**
 - A navigation rail 76px wide down the left:
-  - It's filled Midnight, with Sea Mist icons and short labels under them: Dashboard, Orgs, Contacts, Deals, Pipeline.
+  - It's filled Midnight in both modes, with Sea Mist icons and short labels under them: Dashboard, Orgs, Contacts, Deals, Pipeline.
   - The current section sits on a Sea Green tile with Midnight text.
   - A Sea Green "A" mark sits at the top.
+  - The light and dark mode toggle (R9) sits at the bottom, styled like the other rail items, with a sun or moon icon and the label "Light" or "Dark" for the mode it switches to.
 - The content area starts with one row: the page title with the date or a short hint beside it, then the search box and the Add buttons. The panels follow below it, 14px apart.
 
 **Components:**
-- Buttons: primary is Sea Green with Midnight text, secondary is white with Midnight text, and destructive is Raspberry with white text. All are 36px tall with an 8px radius.
+- Buttons: primary is Sea Green with Midnight text, secondary is the panel color with `--ink` text (white with Midnight text in light mode), and destructive is Raspberry with white text. All are 36px tall with an 8px radius.
 - Stage chips: the stage color as a tint with a solid dot and Midnight text.
 - Status chips: Lead uses the Cerulean tint, Qualified Marigold and Customer Sea Green.
 - Late: Raspberry text on a Raspberry tint, "Late", next to the date. Overdue follow-ups use the same style.
@@ -304,14 +317,14 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
 **Dashboard**
 - Top row: "Dashboard" with today's date, a quick search, a "Log activity" button and an "Add deal" button. The quick search matches organization, contact and deal names, shows up to 8 results grouped by type, and picking one opens its page. Its lists load on first use. "Log activity" opens the activity form with a picker for the contact or deal.
 - Headline panel, full width, in two parts:
-  - On the left, a Midnight block with white text:
+  - On the left, a Midnight block (`--deep`) with white text, the same in both modes:
     - the expected revenue from open deals, in large JetBrains Mono
     - "from $178,000 across 15 open deals" under it
     - three small figures: won this month, win rate over the last 90 days, and deals running late, the last in a light Raspberry
   - On the right, the open pipeline by stage: one block per open stage, in its stage color with its name written on it, sized by value with 2px gaps. Under each block are the value and "4 deals · $9,300 exp.".
 - A row of three panels:
   - Revenue won by month: a line chart over 12 months, with a Cerulean line and a light fill. The highest month is labelled.
-  - Deals won by month: a bar chart over 12 months, with Midnight bars to match Won.
+  - Deals won by month: a bar chart over 12 months, with `--ink` bars to match Won (Midnight in light mode, Sea Mist in dark mode).
   - Sales funnel: centred bars that narrow from New to Won, each in its stage color with the stage name on it. On the right are the value that reached each stage and the share that came from the stage before.
 - A row of two panels:
   - Follow-ups:
@@ -387,10 +400,12 @@ Each color also has a light tint (about 14% on white) for chips and chart fills.
   - Late and overdue logic.
   - Form validation, using the same `shared/validation-cases.json` as pytest.
   - Pipeline total calculations after a move (`applyMove`).
+  - Reading, saving and applying the mode in `theme.ts` (including a missing or invalid stored value), the toggle's label and icon, a contrast check that every text and surface pairing in `tokens.css` meets 4.5:1 in both modes,
   - Search, the API client, query invalidation, and the delete dialog, deal form, organization form and quick search.
 - **Playwright (installed Chrome):**
   - Every test resets the data first, fails on any console error (except the 409 and 422 responses the forms handle), and fails if the page requests anything outside localhost.
   - The dashboard loads with sample data and its figures match the API.
+  - The mode toggle: it starts in light mode, switching sets dark mode on the page, and the choice is still there after a reload and on another page. Switching back works the same way.
   - Adding, searching, sorting, editing and deleting in each list, and checking it after a refresh.
   - The duplicate and required-field messages.
   - The contact status filter.
