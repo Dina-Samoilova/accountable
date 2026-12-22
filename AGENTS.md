@@ -20,6 +20,8 @@ Update `docs/spec.md` when a change alters what the product does, and `docs/STAT
 
 `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes the formatting.
 
+CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on every push. It leaves out the end-to-end tests, so run `npm run check` on your own computer before each merge.
+
 ## Testing
 
 `npm test` runs the backend (pytest), frontend (Vitest) and end-to-end (Playwright) tests, and fails if any fail. Run it before finishing work.

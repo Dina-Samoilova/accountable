@@ -403,7 +403,7 @@ Each color also has a tint (about 14% of the color on the panel, so light on whi
 
 ### Testing
 
-`npm test` runs all three runners.
+`npm test` runs all three runners. CI runs `npm run check:quick` on every push, which leaves out Playwright, so the end-to-end tests run only on your own computer.
 
 - **pytest:**
   - The rules: required fields, formats, duplicates with case and spaces, out-of-range input.
