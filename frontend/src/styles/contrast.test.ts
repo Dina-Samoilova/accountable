@@ -47,6 +47,7 @@ const TEXT_ON_SURFACE: [string, string][] = [
   ["--alert-text", "--menu-hover"],
   ["--mist", "--deep"],
   ["--white", "--deep"],
+  ["--selected-text", "--selected"],
   ["--alert-on-deep", "--deep"],
   ["--midnight", "--primary"],
   ["--midnight", "--secondary"],
@@ -70,12 +71,14 @@ const TEXT_ON_SURFACE: [string, string][] = [
   ["--ink", "--row-hover"],
 ];
 
-/** Not text (focus ring, chart line and bars), so they need 3:1 */
+/** Not text (focus ring, chart line and bars, the chosen tab or toggle), so they need 3:1 */
 const NON_TEXT: [string, string][] = [
   ["--focus-ring", "--page"],
   ["--focus-ring", "--panel"],
   ["--info", "--panel"],
   ["--ink", "--panel"],
+  ["--selected", "--panel"],
+  ["--selected", "--ink-tint"],
 ];
 
 function ratio(tokens: Tokens, foreground: string, background: string): number {
@@ -90,6 +93,13 @@ describe.each(Object.entries(modes))("%s mode contrast", (_mode, tokens) => {
 
   it.each(NON_TEXT)("%s on %s is at least 3:1", (foreground, background) => {
     expect(ratio(tokens, foreground, background)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// A quiet background for the probability bar: faint, but never the same as the card, dragged or not
+describe.each(Object.entries(modes))("%s mode probability track", (_mode, tokens) => {
+  it.each(["--panel", "--raised"])("stands out from %s", (card) => {
+    expect(ratio(tokens, "--track", card)).toBeGreaterThanOrEqual(1.15);
   });
 });
 

@@ -20,8 +20,8 @@
   font-weight: 500;
 }
 .toggleItem[data-state="on"] {
-  background: var(--deep);
-  color: var(--white);
+  background: var(--selected);
+  color: var(--selected-text);
 }
 .logForm {
   display: flex;

@@ -127,9 +127,10 @@
   gap: 6px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--raised);
+  background: var(--panel);
 }
 .overlay {
+  background: var(--raised);
   box-shadow: var(--shadow-pop);
   cursor: grabbing;
 }
@@ -183,7 +184,7 @@
   height: 4px;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--ink-tint);
+  background: var(--track);
 }
 .probFill {
   display: block;

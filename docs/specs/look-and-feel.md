@@ -37,16 +37,19 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--page` | `#F0F4F5` | `#04232E` | Page background |
 | `--panel` | `#FFFFFF` | `#0A2F3C` deep teal | Panels, cards, table, dialogs |
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Text, icons, Won |
-| `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Sea Mist at 80% (72% fails 4.5:1 on the Marigold and grey-blue tints) | Labels, secondary text |
+| `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Sea Mist at 80% (72% fails 4.5:1 on the Marigold and grey-blue tints) | Labels, secondary text, placeholders |
 | `--line` | Midnight at 8% | Sea Mist at 8% | Table row dividers only |
 | `--field-edge` | Midnight at 28% | Sea Mist at 28% | Form field and checkbox edges |
 | `--mist` | `#CDD8DB` Sea Mist | same | Text and icons on `--deep` |
 | `--midnight` | `#073B4C` | same | Text on Sea Green, Marigold, Coral and Sea Mist fills |
 | `--white` | `#FFFFFF` | same | Text on Cerulean, Raspberry and `--deep` fills |
+| `--selected` | `--deep` | `--ink` Sea Mist | The chosen tab, and the chosen Note, Call or Email |
+| `--selected-text` | `--white` | `--midnight` | Text and icons on `--selected` |
 | `--raised` | same as `--panel` | Sea Mist at 9% over the panel | Dialogs, menus, pickers, search results and dragged cards, so they stand out from the panel behind them |
 | `--shadow-pop` | Midnight at 20%, 32px blur | black at 70% | Dialogs, menus, tooltips, dragged cards |
 | `--scrim` | Midnight at 45% | black at 60% | Behind dialogs |
 | `--ink-tint` | Midnight at 10% on the panel | Sea Mist at 10% on the panel | Neutral chip fill |
+| `--track` | Midnight at 10% | Sea Mist at 20% | Behind the probability bar on pipeline cards |
 | `--row-hover` | Cerulean at 5% on the panel | same mix | Hovered table rows |
 | `--menu-hover` | same as `--ink-tint` | the page color | Highlighted item in dropdowns, row menus, the user menu and search results |
 | `--selection` | Sea Green at 35% on the panel | same mix | Selected text background |
@@ -68,7 +71,7 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--alert-text` | `#B8264B` | `#FF7D9A` | Late, overdue, errors |
 | `--lost` | `#8FA5AC` grey-blue | same | Lost stage |
 
-Midnight is dark ink in light mode and would disappear on the dark page, so in dark mode `--ink` is Sea Mist and Won uses Sea Mist, with Midnight text on it. The rail and the headline block keep Midnight, which is lighter than the dark page and the dark panels.
+Midnight is dark ink in light mode and would disappear on the dark page, so in dark mode `--ink` is Sea Mist and Won uses Sea Mist, with Midnight text on it. The chosen tab or toggle does the same. The rail and the headline block keep Midnight, which is lighter than the dark page and the dark panels.
 
 Stage colors: the four open stages use Sea Green, Marigold, Coral and Cerulean in that order. Won uses `--ink` (Midnight in light mode, Sea Mist in dark mode) and Lost uses the muted grey-blue. Raspberry is kept for "late" and "overdue" only.
 
