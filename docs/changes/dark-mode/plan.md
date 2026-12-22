@@ -1,6 +1,6 @@
 # Plan: dark mode
 
-This plan delivers `docs/changes/dark-mode/intent.md`. The product as it will be is in `docs/spec.md` (R9 and Look and feel). No new dependencies and no backend changes.
+This plan delivers `docs/changes/dark-mode/intent.md`. The product as it will be is in `docs/spec.md` (R9 and Look and feel). No new dependencies. The one backend change is a small seed fix (see below).
 
 ## What I found in the code
 
@@ -47,7 +47,7 @@ These findings shape the plan.
 | `docs/spec.md` | Add the tokens the table is missing (see above). Adjust any wording that turns out wrong after the build. |
 | `docs/STATUS.md` | Record what was done and how it was checked |
 
-Nothing in `backend/` changes, and `docs/spec.md` R9 is already written.
+The only backend change is a fix found during review: `backend/seed.py` caps seeded timestamps at the current time, because today's sample activities were stamped later than the real clock and made two existing e2e tests fail before late afternoon. It has a pytest and a sentence in the spec's Sample data section. `docs/spec.md` R9 is already written.
 
 ## Order of work
 

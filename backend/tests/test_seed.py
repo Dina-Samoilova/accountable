@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 
 from backend import seed
 from backend.core import db
-from backend.core.today import utc_today
+from backend.core.today import utc_now, utc_today
 from backend.crm import rules
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.main import create_app
@@ -15,6 +15,13 @@ FIXED = date(2026, 6, 15)
 
 def rows(conn, table):
     return [dict(r._mapping) for r in conn.execute(select(table).order_by(table.c.id))]
+
+
+def test_no_row_is_stamped_after_now(client):
+    seed.reset(utc_today())
+    with db.transaction() as conn:
+        newest = conn.execute(select(func.max(activities.c.created_at))).scalar_one()
+    assert newest <= utc_now()
 
 
 def seeded_conn(client):

@@ -384,7 +384,7 @@ Each color also has a tint (about 14% of the color on the panel, so light on whi
 
 ### Sample data
 
-`backend/seed.py` builds the data from a fixed random seed, with dates set relative to the UTC date when it runs, so the screens look current whenever it's run:
+`backend/seed.py` builds the data from a fixed random seed, with dates set relative to the UTC date when it runs, so the screens look current whenever it's run. Times of day are never later than the moment it runs, so sample rows never outrank activity the app writes afterwards:
 
 - 10 organizations across software, healthcare, logistics, retail, finance and manufacturing.
 - 25 contacts across all three statuses, each with an email (and most with a phone).
