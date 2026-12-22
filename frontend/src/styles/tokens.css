@@ -17,9 +17,9 @@
   --secondary: #ffc145; /* Marigold, Midnight text */
   --secondary-text: #8a5d00;
   --tertiary: #f78c6b; /* Coral, Midnight text */
-  --info: #118ab2; /* Cerulean, white text */
+  --info: #107fa4; /* Cerulean darkened to 4.5:1 with white text */
   --info-text: #0d6f8f;
-  --alert: #ef476f; /* Raspberry, white text */
+  --alert: #d23e62; /* Raspberry darkened to 4.5:1 with white text */
   --alert-text: #b8264b;
   --lost: #8fa5ac;
   --focus-ring: var(--info);
@@ -83,7 +83,7 @@
   --page: #04232e;
   --panel: #0a2f3c;
   --ink: #cdd8db; /* Sea Mist */
-  --ink-muted: rgba(205, 216, 219, 0.72);
+  --ink-muted: rgba(205, 216, 219, 0.8);
   --line: rgba(205, 216, 219, 0.08);
   --field-edge: rgba(205, 216, 219, 0.28);
 

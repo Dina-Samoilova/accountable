@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
-import { expectToast, fillForm, pick } from "./helpers";
+import { expect, get, must, test } from "./fixtures";
+import { dragCard, expectToast, fillForm, openRowMenu, pick } from "./helpers";
 
 const LIGHT_PAGE = "rgb(240, 244, 245)"; // #F0F4F5
 const DARK_PAGE = "rgb(4, 35, 46)"; // #04232E
@@ -86,6 +86,29 @@ test("dialogs and messages follow the mode", async ({ page }) => {
   const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Deal saved" }).first();
   expect(await backgroundOf(toast)).not.toBe(WHITE);
   expect(brightness(await backgroundOf(toast))).toBeLessThan(0.4);
+});
+
+test("the delete dialog follows the mode", async ({ page }) => {
+  await page.goto("/organizations");
+  await goDark(page);
+
+  await openRowMenu(page, "Ironbridge Manufacturing", "Delete");
+  const dialog = page.getByRole("dialog", { name: /^Delete / });
+  await expect(dialog).toBeVisible();
+  expect(brightness(await backgroundOf(dialog))).toBeLessThan(0.4);
+});
+
+test("the reopen dialog follows the mode", async ({ page, api }) => {
+  const won = must((await get(api, "/pipeline")).columns.find((c) => c.stage === "won")).cards[0];
+  await page.goto("/pipeline");
+  await goDark(page);
+
+  // Not by role: Radix hides the page from the accessibility tree while a dialog is open
+  const target = page.locator('section[data-stage="qualified"]').getByTestId("card").first();
+  await dragCard(page, page.getByTestId("card").filter({ hasText: won.name }), target, "above");
+  const dialog = page.getByRole("dialog", { name: "Reopen deal" });
+  await expect(dialog).toBeVisible();
+  expect(brightness(await backgroundOf(dialog))).toBeLessThan(0.4);
 });
 
 test("the saved mode is on the page before the app has rendered", async ({ page }) => {

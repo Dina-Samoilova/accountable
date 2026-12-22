@@ -10,6 +10,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "frontend/src/api/schema.d.ts",
       "test-results/**",
+      "playwright-report/**",
       "course/**",
       "community_contributions/**",
       ".venv/**",

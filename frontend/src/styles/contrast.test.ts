@@ -50,21 +50,29 @@ const TEXT_ON_SURFACE: [string, string][] = [
   ["--midnight", "--tertiary"],
   ["--midnight", "--lost"],
   ["--stage-won-text", "--stage-won"],
+  ["--white", "--info"],
+  ["--white", "--alert"],
+  ["--stage-negotiation-text", "--stage-negotiation"],
+  ["--stage-new-text", "--stage-new"],
+  ["--stage-qualified-text", "--stage-qualified"],
+  ["--stage-proposal-text", "--stage-proposal"],
+  ["--stage-lost-text", "--stage-lost"],
+  ["--ink-muted", "--primary-tint"],
+  ["--ink-muted", "--secondary-tint"],
+  ["--ink-muted", "--tertiary-tint"],
+  ["--ink-muted", "--info-tint"],
+  ["--ink-muted", "--alert-tint"],
+  ["--ink-muted", "--lost-tint"],
+  ["--ink-muted", "--ink-tint"],
+  ["--ink", "--row-hover"],
 ];
 
-/** The focus ring is not text, so it needs 3:1 */
+/** Not text (focus ring, chart line and bars), so they need 3:1 */
 const NON_TEXT: [string, string][] = [
   ["--focus-ring", "--page"],
   ["--focus-ring", "--panel"],
-];
-
-/**
- * White on Cerulean and on Raspberry is about 4.0:1 and 3.6:1. Those fills are brand colors and
- * light mode must not change, so they are held at the 3:1 minimum for bold UI text for now.
- */
-const KNOWN_BELOW_AA: [string, string][] = [
-  ["--white", "--info"],
-  ["--white", "--alert"],
+  ["--info", "--panel"],
+  ["--ink", "--panel"],
 ];
 
 function ratio(tokens: Tokens, foreground: string, background: string): number {
@@ -77,12 +85,9 @@ describe.each(Object.entries(modes))("%s mode contrast", (_mode, tokens) => {
     expect(ratio(tokens, foreground, background)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each([...NON_TEXT, ...KNOWN_BELOW_AA])(
-    "%s on %s is at least 3:1",
-    (foreground, background) => {
-      expect(ratio(tokens, foreground, background)).toBeGreaterThanOrEqual(3);
-    },
-  );
+  it.each(NON_TEXT)("%s on %s is at least 3:1", (foreground, background) => {
+    expect(ratio(tokens, foreground, background)).toBeGreaterThanOrEqual(3);
+  });
 });
 
 describe("the color helper", () => {

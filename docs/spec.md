@@ -106,7 +106,7 @@ With about 1,000 organizations, 5,000 contacts, 2,000 deals and 20,000 activitie
 - R9.3 The choice is kept in the browser (`localStorage`, key `accountable-theme`, value `light` or `dark`) and applied before the first paint, so a reload never flashes the wrong mode. It is per browser, not per user, and the backend knows nothing about it. A missing or unreadable value means light.
 - R9.4 Everything follows the mode: pages, lists, panels, forms, dialogs, menus, tooltips, chips, charts, drag overlays and sonner messages.
 - R9.5 Text meets WCAG AA (4.5:1) in both modes.
-- R9.6 Light mode looks the same as it did before dark mode, apart from the toggle.
+- R9.6 Light mode looks the same as it did before dark mode, apart from the toggle and two slightly darker brand colors (Cerulean and Raspberry), which R9.5 needs.
 
 ## Design
 
@@ -266,7 +266,7 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--page` | `#F0F4F5` | `#04232E` | Page background |
 | `--panel` | `#FFFFFF` | `#0A2F3C` deep teal | Panels, cards, table, dialogs |
 | `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Text, icons, Won |
-| `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Sea Mist at 72% | Labels, secondary text |
+| `--ink-muted` | Midnight at 72% (65% fails 4.5:1 contrast) | Sea Mist at 80% (72% fails 4.5:1 on the Marigold and grey-blue tints) | Labels, secondary text |
 | `--line` | Midnight at 8% | Sea Mist at 8% | Table row dividers only |
 | `--field-edge` | Midnight at 28% | Sea Mist at 28% | Form field and checkbox edges |
 | `--mist` | `#CDD8DB` Sea Mist | same | Text and icons on `--deep` |
@@ -275,16 +275,24 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--raised` | same as `--panel` | Sea Mist at 9% over the panel | Dialogs, menus, pickers and dragged cards, so they stand out from the panel behind them |
 | `--shadow-pop` | Midnight at 20%, 32px blur | black at 70% | Dialogs, menus, tooltips, dragged cards |
 | `--scrim` | Midnight at 45% | black at 60% | Behind dialogs |
+| `--ink-tint` | Midnight at 10% on the panel | Sea Mist at 10% on the panel | Neutral chip fill |
+| `--row-hover` | Cerulean at 5% on the panel | same mix | Hovered table rows |
+| `--selection` | Sea Green at 35% on the panel | same mix | Selected text background |
+| `--rail-hover` | Sea Mist at 12% | same | Hovered rail items |
+| `--plus-wash` | white at 70% | `#04232E` at 55% | Add button on pipeline columns |
+| `--axis` | `#52727F` | `--ink-muted` | Chart axis labels |
+| `--chart-cursor` | Midnight at 6% | Sea Mist at 10% | Hovered bar highlight |
 | `--deep` | `#073B4C` Midnight | `#073B4C` Midnight | Navigation rail and the dashboard headline block, with Sea Mist and white text on them |
 | `--primary` | `#06D6A0` Sea Green, Midnight text | same | Primary buttons, New stage |
 | `--primary-text` | `#047A5B` darkened Sea Green | `#06D6A0` Sea Green, already above 4.5:1 | Sea Green used as text |
 | `--secondary` | `#FFC145` Marigold, Midnight text | same | Qualified stage |
 | `--secondary-text` | `#8A5D00` darkened Marigold | `#FFC145` Marigold, already above 4.5:1 | Marigold used as text |
 | `--tertiary` | `#F78C6B` Coral, Midnight text | same | Proposal stage |
-| `--info` | `#118AB2` Cerulean, white text | same | Negotiation stage |
+| `--info` | `#107FA4` Cerulean, darkened so white text passes 4.5:1 | same | Negotiation stage, chart line |
 | `--info-text` | `#0D6F8F` | `#4CB8DC` | Links |
 | `--focus-ring` | `--info` | `--info-text` | Focus outline |
-| `--alert` | `#EF476F` Raspberry, white text | same | Delete buttons, error edges |
+| `--alert` | `#D23E62` Raspberry, darkened so white text passes 4.5:1 | same | Delete buttons, error edges |
+| `--alert-on-deep` | `#FF9DB3` light Raspberry | same | The "late" figure on the Midnight headline block |
 | `--alert-text` | `#B8264B` | `#FF7D9A` | Late, overdue, errors |
 | `--lost` | `#8FA5AC` grey-blue | same | Lost stage |
 

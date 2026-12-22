@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { applyTheme } from "../lib/theme";
+import { THEME_KEY, applyTheme } from "../lib/theme";
 import { ThemeToggle } from "./ThemeToggle";
 
 afterEach(() => {
@@ -19,6 +19,29 @@ describe("ThemeToggle", () => {
     applyTheme("dark");
     render(<ThemeToggle />);
     expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
+  });
+
+  it("follows a change made in another tab", () => {
+    applyTheme("light");
+    render(<ThemeToggle />);
+
+    localStorage.setItem(THEME_KEY, "dark");
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: THEME_KEY }));
+    });
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
+  });
+
+  it("ignores storage changes to other keys", () => {
+    applyTheme("light");
+    render(<ThemeToggle />);
+
+    localStorage.setItem(THEME_KEY, "dark");
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: "something-else" }));
+    });
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 
   it("switches the page and the stored choice, and the name flips", async () => {
