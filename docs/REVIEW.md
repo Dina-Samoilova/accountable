@@ -11,6 +11,8 @@ Make a separate pass over every change for each of these:
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
 - **Described by spec.md:** flag any code that adds or changes behavior `docs/spec.md` doesn't describe. Either the spec is updated in the same change or the code goes.
 - **Follows STANDARDS.md:** check the change against `docs/STANDARDS.md` and flag anything that breaks it.
+- **Docs match the final state:** after any fix, check that `docs/STATUS.md` (test counts, what was checked), the screenshots in the change's folder, and any other document that names a value the change moved (such as the brand skill) still say what is true. A fix that changes a value or adds a test makes them stale.
+- **Checks are not loosened:** flag a lowered threshold, an exception list or a new ignore in a check, unless the spec says the same. A claim in `spec.md` that a test no longer backs is Important.
 
 ## Important
 

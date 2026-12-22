@@ -13,6 +13,7 @@ Built to `docs/changes/dark-mode/plan.md`. The toggle is at the bottom of the ra
 - **Brand colors darkened**: Cerulean is now `#107FA4` and Raspberry `#D23E62` so white text on them passes 4.5:1 (it was 3.96 and 3.62). This changes light mode slightly, as agreed. `contrast.test.ts` checks every text pairing at 4.5:1 and the focus ring and chart colors at 3:1, in both modes.
 - **Tests**: `theme.test.ts`, `ThemeToggle.test.tsx`, `contrast.test.ts` (Vitest) and `e2e/theme.spec.ts` (8 tests).
 - **Seed fix**: seeded timestamps are now capped at the current time. Before, today's seeded activities were stamped later in the day than the real clock and outranked new activity in recent activity, which failed two e2e tests before late afternoon.
+- **Harness**: `docs/REVIEW.md` got two passes (docs match the final state, checks are not loosened), `docs/IMPROVE.md` was tightened, and the brand skill's dark panel color now matches the spec.
 
 ## Run it
 
