@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Contact } from "../../api/types";
-import { renderWithApp, stubApi } from "../../test-utils";
+import { renderWithApp, stubApi, STAMPS } from "../../test-utils";
 import { ContactForm } from "./ContactForm";
 
 // Radix puts pointer-events: none on the page while a dialog is open, which jsdom takes literally.
@@ -21,6 +21,7 @@ const organizations = [
 ];
 
 const saved: Contact = {
+  ...STAMPS,
   id: 5,
   name: "Jane Doe",
   email: "jane@example.com",

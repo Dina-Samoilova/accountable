@@ -2,6 +2,11 @@ import type { components } from "./schema";
 
 type S = components["schemas"];
 
+export type Config = S["Config"];
+export type Me = S["Me"];
+export type Person = S["Person"];
+export type SearchResult = S["SearchResult"];
+export type SearchResults = S["SearchResults"];
 export type Organization = S["OrganizationOut"];
 export type OrganizationListItem = S["OrganizationListItem"];
 export type OrganizationDetail = S["OrganizationDetail"];

@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
 import { Panel } from "../../components/Panel";
+import { PersonAndDate } from "../../components/PersonName";
 import { date, money } from "../../lib/format";
 import { Details } from "../Details";
 import { DeleteDialog } from "../DeleteDialog";
@@ -59,6 +60,14 @@ export function OrganizationPage() {
                 },
                 { label: "Industry", value: org.industry },
                 { label: "Notes", value: org.notes },
+                {
+                  label: "Added by",
+                  value: <PersonAndDate person={org.created_by} at={org.created_at} />,
+                },
+                {
+                  label: "Last changed by",
+                  value: <PersonAndDate person={org.updated_by} at={org.updated_at} />,
+                },
               ]}
             />
             <div className={styles.buttons}>

@@ -59,10 +59,10 @@ The browser never reads or writes records through Supabase. They only pass throu
   - sonner for short confirmations ("Deal saved").
   - supabase-js for sign-in and the session only.
   - Fontsource for Instrument Sans, Instrument Serif and JetBrains Mono.
-- **Backend:** FastAPI, SQLAlchemy Core (no raw SQL, no ORM models), Pydantic for request and response shapes, uvicorn. Alembic runs the migrations. Writes happen one at a time on both databases: a write transaction starts with `BEGIN IMMEDIATE` on SQLite and takes a shared lock on Postgres (`pg_advisory_xact_lock`), so two people saving or dragging at once can't mix up card positions or get past a duplicate check. Reads don't wait. Everything specific to one database lives in `backend/core/db.py` and the migrations.
+- **Backend:** FastAPI, SQLAlchemy Core (no raw SQL, no ORM models), Pydantic for request and response shapes, uvicorn. Alembic runs the migrations. Writes happen one at a time on both databases: a write transaction starts with `BEGIN IMMEDIATE` on SQLite and takes one common lock on Postgres (`pg_advisory_xact_lock`), so two people saving or dragging at once can't mix up card positions or get past a duplicate check. Reads don't wait, and each request reads the data as it was at one moment. Everything specific to one database lives in `backend/core/db.py` and the migrations.
 - **Root scripts:**
   - `npm run dev` uses `concurrently` to start `uv run uvicorn backend.main:app --reload --port 8000` and `vite`, and prints the address to open.
-  - `npm run dev:test` starts the app with the sample data in a temporary SQLite file and a stand-in for Supabase sign-in, for the ui-check agent (see `testing.md`).
+  - `npm run dev:test` starts the app on ports 8002 and 5175 with the sample data in a temporary SQLite file and a stand-in for Supabase sign-in, for the ui-check agent (see `testing.md`).
   - `npm run build` builds the frontend into `frontend/dist`, and `npm start` runs the backend, which serves it.
   - `npm run seed` runs `uv run python -m backend.seed`.
   - `npm run types` writes the backend's OpenAPI schema to `frontend/src/api/openapi.json` and generates `schema.d.ts` from it, so the frontend's types follow the backend. Run it whenever `backend/crm/schemas.py` changes. A pytest test fails if they are out of date.
@@ -87,7 +87,7 @@ The browser gets the address and the publishable key from `GET /api/config` when
 Set up once, by hand, in Supabase's dashboard:
 
 - Email and password sign-in is on, and new sign-ups are off (R10.2).
-- `DATABASE_URL` uses the session pooler (port 5432). Supabase's direct address needs IPv6, which Render doesn't support.
+- `DATABASE_URL` uses the session pooler (port 5432). Supabase's direct address needs IPv6, which Render doesn't support. The connection is encrypted: the app asks for it unless the address already says how.
 - The Data API is off. The app doesn't use it.
 
 The migrations also turn on row level security, with no policies, for every table in Postgres, including Alembic's own. The publishable key is public, so without this anyone could read the tables through the Data API if it were ever turned on. The backend connects as the tables' owner, so its own access doesn't change. This is the one place that uses raw SQL, because SQLAlchemy has no other way to write it.
@@ -96,7 +96,7 @@ On the free plan, Supabase pauses a project after about a week with little activ
 
 ## Render
 
-`render.yaml` describes one web service on the free plan. It builds the frontend, starts the backend with `npm start` on the port Render gives it, and uses `GET /api/health` as the health check. The three settings are listed there by name only, with their values entered in Render. The app answers over HTTPS at its onrender.com address.
+`render.yaml` describes one web service on the free plan. It deploys `main` once CI has passed, builds the frontend, starts the backend with `npm start` on the port Render gives it, and uses `GET /api/health` as the health check. The three settings are listed there by name only, with their values entered in Render. The app answers over HTTPS at its onrender.com address.
 
 FastAPI serves the files in `frontend/dist`. Any address outside `/api` that isn't a file gets `index.html`, so reloading a record page works. An unknown address under `/api` is a `404` in JSON.
 
@@ -112,10 +112,12 @@ Code is split into a shared layer and one folder per product area. Today there i
 
 ```
 backend/
-  main.py          FastAPI app, includes each module's router, startup migrations and seeding, the built frontend
+  main.py          FastAPI app, includes each module's router, startup migrations and seeding
+  serve.py         what npm start runs
+  testing.py       the reset route and stand-in sign-in, only with ACCOUNTABLE_E2E=1
   seed.py          sample data (and --large)
   core/            settings, db (engine, metadata, transaction), auth (checking the token,
-                   names and initials), errors, today
+                   names and initials), schemas, frontend (serves the built files), errors, today
   migrations/      Alembic migrations
   crm/             tables, schemas, rules, and one module per resource holding its
                    routes and functions: organizations, contacts, deals, activities,

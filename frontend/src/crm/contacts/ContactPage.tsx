@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
 import { Panel } from "../../components/Panel";
+import { PersonAndDate } from "../../components/PersonName";
 import { date, money } from "../../lib/format";
 import { Details } from "../Details";
 import { DeleteDialog } from "../DeleteDialog";
@@ -66,6 +67,14 @@ export function ContactPage() {
                 {
                   label: "Phone",
                   value: contact.phone ? <span className="num">{contact.phone}</span> : null,
+                },
+                {
+                  label: "Added by",
+                  value: <PersonAndDate person={contact.created_by} at={contact.created_at} />,
+                },
+                {
+                  label: "Last changed by",
+                  value: <PersonAndDate person={contact.updated_by} at={contact.updated_at} />,
                 },
               ]}
             />

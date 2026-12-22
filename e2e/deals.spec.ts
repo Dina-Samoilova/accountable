@@ -18,11 +18,11 @@ test("add, search, sort, edit, and check after a reload", async ({ page, api }) 
   await expectToast(page, "Deal saved");
   await expect(page.getByRole("row").filter({ hasText: "Zinc supply deal" })).toBeVisible();
 
-  await page.getByRole("searchbox", { name: "Search" }).fill("zinc");
+  await page.getByRole("searchbox", { name: "Filter deals" }).fill("zinc");
   await expect(page.getByRole("table", { name: "Deals" }).getByRole("row")).toHaveCount(2);
-  await page.getByRole("searchbox", { name: "Search" }).fill("ironbridge proposal");
+  await page.getByRole("searchbox", { name: "Filter deals" }).fill("ironbridge proposal");
   await expect(page.getByRole("row").filter({ hasText: "Zinc supply deal" })).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search" }).fill("");
+  await page.getByRole("searchbox", { name: "Filter deals" }).fill("");
 
   await sortBy(page, "Value", "descending");
   const open = (await get(api, "/deals")).filter((d) => !["won", "lost"].includes(d.stage));
@@ -47,7 +47,7 @@ test("add, search, sort, edit, and check after a reload", async ({ page, api }) 
   await expect(edit).toBeHidden();
 
   await page.reload();
-  await page.getByRole("searchbox", { name: "Search" }).fill("zinc");
+  await page.getByRole("searchbox", { name: "Filter deals" }).fill("zinc");
   const row = page.getByRole("row").filter({ hasText: "Zinc supply contract" });
   await expect(row).toContainText("$9,000");
   await expect(row).toContainText("Proposal");

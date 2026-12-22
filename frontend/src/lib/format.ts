@@ -31,6 +31,11 @@ export function date(iso: string | null | undefined): string {
   return format(toDate(iso), "MMM d, yyyy");
 }
 
+/** The local date of a moment, such as when a record was added: "Dec 4, 2026" */
+export function dateOfMoment(utc: string): string {
+  return format(new Date(utc), "MMM d, yyyy");
+}
+
 /** "Dec 4" for compact rows */
 export function dateShort(iso: string | null | undefined): string {
   if (!iso) return "";

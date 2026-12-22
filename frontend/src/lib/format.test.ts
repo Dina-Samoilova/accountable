@@ -1,3 +1,4 @@
+import { dateOfMoment } from "./format";
 import { date, dateShort, followUpLabel, money, moneyShort, month, percent } from "./format";
 
 describe("money", () => {
@@ -55,5 +56,24 @@ describe("followUpLabel", () => {
   });
   it("counts across a month end", () => {
     expect(followUpLabel("2027-01-02", today)).toBe("Due in 29 days");
+  });
+});
+
+describe("dateOfMoment", () => {
+  const zone = process.env.TZ;
+  afterEach(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
+  it.each([
+    ["America/New_York", "2026-12-05T03:30:00Z", "Dec 4, 2026"],
+    ["America/New_York", "2026-12-05T05:30:00Z", "Dec 5, 2026"],
+    ["Asia/Tokyo", "2026-12-04T14:59:00Z", "Dec 4, 2026"],
+    ["Asia/Tokyo", "2026-12-04T15:01:00Z", "Dec 5, 2026"],
+    ["UTC", "2026-12-04T23:59:59Z", "Dec 4, 2026"],
+  ])("in %s, %s is %s", (timeZone, moment, shown) => {
+    process.env.TZ = timeZone;
+    expect(dateOfMoment(moment)).toBe(shown);
   });
 });

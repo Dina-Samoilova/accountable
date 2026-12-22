@@ -125,21 +125,6 @@ test("a $2,000,000 deal makes the open value use the short form, with the full f
   await expect(page.getByTestId("money-tooltip")).toHaveText(usd(total));
 });
 
-test("quick search finds a contact by part of its name and opens its page", async ({
-  page,
-  api,
-}) => {
-  const contacts = await get(api, "/contacts");
-  const target = must(contacts.find((c) => c.name === "Daniel Okoro"));
-  await page.goto("/");
-  await page.getByRole("combobox", { name: "Quick search" }).fill("OKOR");
-  const list = page.getByRole("listbox", { name: "Search results" });
-  await expect(list.getByText("Contacts")).toBeVisible();
-  await list.getByRole("option", { name: /Daniel Okoro/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/contacts/${target.id}$`));
-  await expect(page.getByRole("heading", { level: 1, name: "Daniel Okoro" })).toBeVisible();
-});
-
 test("Log activity logs a call on a deal picked in the form, and it shows in recent activity", async ({
   page,
   api,

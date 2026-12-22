@@ -1,6 +1,7 @@
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 
 export const keys = {
+  me: ["me"] as const,
   organizations: ["organizations"] as const,
   organization: (id: number) => ["organization", id] as const,
   contacts: ["contacts"] as const,
@@ -9,6 +10,7 @@ export const keys = {
   deal: (id: number) => ["deal", id] as const,
   pipeline: (closedDays: string = "90") => ["pipeline", closedDays] as const,
   dashboard: ["dashboard"] as const,
+  search: (query: string) => ["search", query] as const,
   timeline: (kind: string, id: number) => ["timeline", kind, id] as const,
 };
 

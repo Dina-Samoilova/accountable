@@ -103,7 +103,7 @@ describe("PipelinePage", () => {
   it("filters cards by what is typed", async () => {
     stubApi({});
     renderPage();
-    await user().type(screen.getByLabelText("Filter cards"), "charlie");
+    await user().type(screen.getByLabelText("Filter deals"), "charlie");
     expect(cardNames("New")).toEqual([]);
     expect(cardNames("Qualified")).toEqual(["Charlie"]);
   });

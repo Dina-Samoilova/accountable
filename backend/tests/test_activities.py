@@ -1,3 +1,5 @@
+from datetime import date, datetime
+
 import pytest
 from sqlalchemy import insert
 from sqlalchemy.exc import IntegrityError
@@ -25,11 +27,11 @@ def test_database_check_constraint(client):
                 insert(activities).values(
                     kind="note",
                     description="x",
-                    date=__import__("datetime").date(2026, 1, 1),
+                    date=date(2026, 1, 1),
                     done=False,
                     is_automatic=False,
-                    created_at=__import__("datetime").datetime(2026, 1, 1),
-                    updated_at=__import__("datetime").datetime(2026, 1, 1),
+                    created_at=datetime(2026, 1, 1),
+                    updated_at=datetime(2026, 1, 1),
                 )
             )
 

@@ -6,6 +6,7 @@ from fastapi import APIRouter
 from sqlalchemy import and_, or_, select
 from sqlalchemy.engine import Connection
 
+from backend.core.auth import stamps
 from backend.core.db import transaction
 from backend.core.errors import NotFound, RuleError
 from backend.crm.schemas import TimelinePage
@@ -50,9 +51,9 @@ def present_entry(row, label_for: str = "all") -> dict:
             "from_value",
             "to_value",
             "is_automatic",
-            "created_at",
         )
     }
+    item |= stamps(m)
     item["label"] = item["label_type"] = item["label_id"] = None
     if m["deal_id"] is not None and label_for in ("all", "deal"):
         item["label"], item["label_type"], item["label_id"] = m["deal_name"], "deal", m["deal_id"]

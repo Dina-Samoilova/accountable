@@ -113,16 +113,16 @@ describe("Panel", () => {
 describe("SearchBox", () => {
   it("reports what is typed", async () => {
     const onChange = vi.fn();
-    render(<SearchBox value="" onChange={onChange} />);
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search" }), "a");
+    render(<SearchBox value="" onChange={onChange} label="Filter deals" />);
+    await userEvent.type(screen.getByRole("searchbox", { name: "Filter deals" }), "a");
     expect(onChange).toHaveBeenCalledWith("a");
   });
 
-  it("shows the value, label and placeholder it is given", () => {
-    render(<SearchBox value="acme" onChange={() => {}} label="Find deals" placeholder="Deals" />);
-    const box = screen.getByRole("searchbox", { name: "Find deals" });
+  it("shows its value, and its label as the placeholder too", () => {
+    render(<SearchBox value="acme" onChange={() => {}} label="Filter deals" />);
+    const box = screen.getByRole("searchbox", { name: "Filter deals" });
     expect(box).toHaveValue("acme");
-    expect(box).toHaveAttribute("placeholder", "Deals");
+    expect(box).toHaveAttribute("placeholder", "Filter deals");
   });
 });
 

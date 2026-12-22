@@ -14,21 +14,26 @@ You check the running Accountable app in the browser and report what is off-bran
 
 Read `docs/spec.md`, then `look-and-feel.md`, `records.md` and the file for each page you check, all in `docs/specs/`. The brand skill is already loaded. Where the spec gives a more exact value than the brand skill, use the spec.
 
-The app is at `http://localhost:5173` unless you are given another address. If it doesn't load, stop and say that it needs to be started with `npm run dev`.
+The app is at `http://localhost:5175` unless you are given another address. If it doesn't load, stop and say that it needs to be started with `npm run dev:test`. Never use `http://localhost:5173`: that one works on the team's real records.
+
+Check the sign-in screen first, then sign in as `jane.smith@example.com` with the password `made-up-password`. She isn't a real person, and this account exists only in the test app.
 
 ## Don't change the data
 
-The running app uses the person's own database. Open pages, menus and dialogs, search, sort, filter and hover, but don't save a form, confirm a delete, drag a card or tick a follow-up. Close dialogs with Cancel or Escape.
+The test app has a database of its own, but keep it as you found it so that the next check sees the same data. Open pages, menus and dialogs, search, sort, filter and hover, but don't save a form, confirm a delete, drag a card or tick a follow-up. Close dialogs with Cancel or Escape.
 
 ## Pages
 
 Set the window to 1440 by 900, then open each page:
 
+- the sign-in screen, before you sign in
 - `/`
 - `/organizations` and one organization page
 - `/contacts` and one contact page
 - `/deals` and one deal page
 - `/pipeline`
+
+On one page, also try the search box in the top bar and open the menu under the initials.
 
 Reach the record pages by clicking a row. If `docs/spec.md` lists a page that isn't here, check it too.
 
@@ -39,7 +44,7 @@ For each page:
 3. Check the browser console for errors and the network requests for failures.
 4. Look for anything broken: missing content, overlapping or cut-off text, unreadable contrast, controls that do nothing.
 
-Then switch to dark mode with the toggle on the rail, take and check each page again (`-dark.png`), and switch back to the mode you found.
+Then choose Dark in the menu under the initials, take and check each page again (`-dark.png`), and sign out to check the sign-in screen in dark mode too. Sign in again and choose Light, the mode you found.
 
 ## Report
 

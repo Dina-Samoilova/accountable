@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { keys } from "../../api/keys";
 import type { Contact } from "../../api/types";
-import { renderWithApp, stubApi } from "../../test-utils";
+import { renderWithApp, stubApi, STAMPS } from "../../test-utils";
 import { ContactsList } from "./ContactsList";
 
 // Radix puts pointer-events: none on the page while a dialog is open, which jsdom takes literally.
@@ -15,6 +15,7 @@ const contact = (
   status: Contact["status"],
   organization: string | null = null,
 ): Contact => ({
+  ...STAMPS,
   id,
   name,
   email: `${name.split(" ")[0].toLowerCase()}@example.com`,
@@ -65,7 +66,7 @@ describe("ContactsList", () => {
 
   it("narrows the list as you search", async () => {
     renderList();
-    await user().type(screen.getByRole("searchbox"), "priya");
+    await user().type(screen.getByRole("searchbox", { name: "Filter contacts" }), "priya");
     expect(screen.getByText("Priya Rao")).toBeInTheDocument();
     expect(screen.queryByText("Omar Ali")).not.toBeInTheDocument();
   });

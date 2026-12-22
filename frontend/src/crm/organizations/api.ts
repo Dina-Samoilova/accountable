@@ -4,12 +4,10 @@ import { invalidateAfter, keys } from "../../api/keys";
 import type { Organization, OrganizationDetail, OrganizationListItem } from "../../api/types";
 import type { OrganizationFormValues } from "./schema";
 
-/** Pass `enabled: false` to wait, for example until a search box is used. */
-export const useOrganizations = (options: { enabled?: boolean } = {}) =>
+export const useOrganizations = () =>
   useQuery({
     queryKey: keys.organizations,
     queryFn: () => get<OrganizationListItem[]>("/organizations"),
-    enabled: options.enabled ?? true,
   });
 
 export const useOrganization = (id: number) =>

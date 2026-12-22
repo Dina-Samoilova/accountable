@@ -115,11 +115,14 @@
   color: var(--midnight);
   box-shadow: none;
 }
-.date {
-  padding-top: 2px;
+.who {
   font-size: 12px;
   color: var(--ink-muted);
+  text-align: right;
   white-space: nowrap;
+}
+.entry .who {
+  padding-top: 2px;
 }
 .auto {
   display: grid;
@@ -133,9 +136,6 @@
 .autoText {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.autoDate {
-  white-space: nowrap;
 }
 .more {
   display: flex;

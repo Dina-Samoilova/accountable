@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.engine import Connection
 
+from backend.core.auth import signed_in, stamps
 from backend.core.db import inserted_id, transaction
 from backend.core.errors import NotFound, ReadOnly, RuleError
 from backend.core.today import get_today, utc_now
@@ -17,7 +18,7 @@ router = APIRouter()
 
 
 def present(row) -> dict:
-    return dict(row._mapping)
+    return {**row._mapping, **stamps(row._mapping)}
 
 
 def get_row(conn: Connection, activity_id: int):
@@ -48,7 +49,9 @@ def _check_links(conn: Connection, cleaned: dict) -> None:
             raise RuleError({"deal_id": "Pick a contact or a deal"})
 
 
-def create(conn: Connection, data: dict, today: date, now: datetime | None = None) -> dict:
+def create(
+    conn: Connection, data: dict, today: date, by: str | None, now: datetime | None = None
+) -> dict:
     cleaned = rules.validate_activity(data)
     _check_links(conn, cleaned)
     now = now or utc_now()
@@ -60,12 +63,16 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
             is_automatic=False,
             created_at=now,
             updated_at=now,
+            created_by=by,
+            updated_by=by,
         )
     )
     return present(get_row(conn, inserted_id(result)))
 
 
-def update_logged(conn: Connection, activity_id: int, changes: dict, today: date) -> dict:
+def update_logged(
+    conn: Connection, activity_id: int, changes: dict, today: date, by: str | None
+) -> dict:
     row = _get_logged(conn, activity_id)
     merged = {
         "kind": row.kind,
@@ -96,19 +103,20 @@ def update_logged(conn: Connection, activity_id: int, changes: dict, today: date
             follow_up_date=cleaned["follow_up_date"],
             done=cleaned["done"],
             updated_at=utc_now(),
+            updated_by=by,
         )
     )
     return present(get_row(conn, activity_id))
 
 
-def set_done(conn: Connection, activity_id: int, done: bool) -> dict:
+def set_done(conn: Connection, activity_id: int, done: bool, by: str | None) -> dict:
     row = _get_logged(conn, activity_id)
     if done and row.follow_up_date is None:
         raise RuleError({"done": "Add a follow-up date first"})
     conn.execute(
         update(activities)
         .where(activities.c.id == activity_id)
-        .values(done=done, updated_at=utc_now())
+        .values(done=done, updated_at=utc_now(), updated_by=by)
     )
     return present(get_row(conn, activity_id))
 
@@ -127,6 +135,7 @@ def _write_auto(
     kind: str,
     description: str,
     when: date,
+    by: str | None,
     contact_id: int | None = None,
     deal_id: int | None = None,
     from_value: str | None = None,
@@ -148,6 +157,8 @@ def _write_auto(
             is_automatic=True,
             created_at=now,
             updated_at=now,
+            created_by=by,
+            updated_by=by,
         )
     )
     return inserted_id(result)
@@ -159,6 +170,7 @@ def write_stage_change(
     from_stage: str,
     to_stage: str,
     today: date,
+    by: str | None,
     now: datetime | None = None,
 ) -> int:
     text = f"Moved from {rules.STAGE_LABELS[from_stage]} to {rules.STAGE_LABELS[to_stage]}"
@@ -167,6 +179,7 @@ def write_stage_change(
         kind="stage_change",
         description=text,
         when=today,
+        by=by,
         deal_id=deal_id,
         from_value=from_stage,
         to_value=to_stage,
@@ -181,6 +194,7 @@ def write_status_change(
     to_status: str,
     reason: str,
     today: date,
+    by: str | None,
     now: datetime | None = None,
 ) -> int:
     old, new = rules.STATUS_LABELS[from_status], rules.STATUS_LABELS[to_status]
@@ -190,6 +204,7 @@ def write_status_change(
         kind="status_change",
         description=text,
         when=today,
+        by=by,
         contact_id=contact_id,
         from_value=from_status,
         to_value=to_status,
@@ -201,6 +216,7 @@ def write_deleted_link(
     conn: Connection,
     text: str,
     today: date,
+    by: str | None,
     *,
     contact_id: int | None = None,
     deal_id: int | None = None,
@@ -211,6 +227,7 @@ def write_deleted_link(
         kind="deleted_link",
         description=text,
         when=today,
+        by=by,
         contact_id=contact_id,
         deal_id=deal_id,
         now=now,
@@ -221,21 +238,26 @@ def write_deleted_link(
 
 
 @router.post("/activities", response_model=ActivityOut, status_code=201)
-def create_route(body: ActivityIn, today: date = Depends(get_today)):
+def create_route(body: ActivityIn, today: date = Depends(get_today), by: str = Depends(signed_in)):
     with transaction() as conn:
-        return create(conn, body.model_dump(), today)
+        return create(conn, body.model_dump(), today, by)
 
 
 @router.patch("/activities/{activity_id}/done", response_model=ActivityOut)
-def done_route(activity_id: int, body: DoneIn):
+def done_route(activity_id: int, body: DoneIn, by: str = Depends(signed_in)):
     with transaction() as conn:
-        return set_done(conn, activity_id, body.done)
+        return set_done(conn, activity_id, body.done, by)
 
 
 @router.patch("/activities/{activity_id}", response_model=ActivityOut)
-def update_route(activity_id: int, body: ActivityIn, today: date = Depends(get_today)):
+def update_route(
+    activity_id: int,
+    body: ActivityIn,
+    today: date = Depends(get_today),
+    by: str = Depends(signed_in),
+):
     with transaction() as conn:
-        return update_logged(conn, activity_id, body.model_dump(exclude_unset=True), today)
+        return update_logged(conn, activity_id, body.model_dump(exclude_unset=True), today, by)
 
 
 @router.delete("/activities/{activity_id}", status_code=204)

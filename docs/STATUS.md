@@ -2,16 +2,38 @@
 
 The MVP is built to `docs/changes/mvp/plan.md`, phases 0 to 8. All three test runners pass.
 
+## Sign-in, search and the user menu
+
+Built to `docs/changes/multi-user/plan.md`, phases 1 to 3 and the files for phase 4. Nothing has touched Supabase or Render yet.
+
+- **Sign-in**: an email and password through Supabase. Every route under `/api` checks the token in one place (`main.py`), apart from health and config, so a new route starts out closed.
+- **Database**: Postgres on Supabase, with Alembic migrations that run when the app starts. The tests use SQLite, and CI also runs them on Postgres.
+- **Who did it**: every record and activity shows who added it and who last changed it. The person comes from the token.
+- **Search** in the top bar replaces the dashboard's quick search. **The user menu** replaces the toggle on the rail and adds the System theme.
+- **Checked by hand**: `npm run build` and `npm start` on test data, in Chrome: every page, a reload on a record page, an accented search, the theme and signing out. The console was clear.
+- **Test speed**: coverage uses Python's `sysmon` core (`pyproject.toml`). It measures the same lines and is much quicker.
+
+- **Review** (against `docs/REVIEW.md`, and ui-check in light and dark): two Important findings, both fixed. The arrow keys could move to a search result that was out of view, and the pipeline's filter was called "Filter cards" where the spec says "Filter deals". Also fixed: on Postgres, a board or dashboard read could mix data from before and after someone's save, and one dropped request on a reload showed the sign-in screen to someone signed in.
+- **Known limit**: someone signed out who sends a body that isn't valid JSON gets a 422 where R10.4 says 401. FastAPI reads the body before it checks the token. Nothing is read or written.
+- **Harness**: `AGENTS.md` now says how to replace a function in a Vitest test without breaking other files, which went wrong twice on this change.
+
+Still to do, by the person:
+
+1. Set up the Supabase project (`docs/specs/architecture.md`), add two people and fill in `.env`.
+2. Push, and wait for both CI jobs. The Postgres job has never run, so the code that is only for Postgres is untested until then.
+3. The hand checks on Supabase, under Proof in the plan.
+4. Create the service on Render from `render.yaml`. Its region can't be changed later, so set it to the one nearest the Supabase project first.
+
 ## Dark mode
 
-Built to `docs/changes/dark-mode/plan.md`. The toggle is at the bottom of the rail. The choice is in `localStorage` (`accountable-theme`) and an inline script in `index.html` applies it before the first paint.
+Built to `docs/changes/dark-mode/plan.md`. The toggle it added to the rail has since moved to the user menu, with System as a third choice. The choice is in `localStorage` (`accountable-theme`) and an inline script in `index.html` applies it before the first paint.
 
 - **Tokens**: every color is a token in `tokens.css`. Dark values sit on `:root[data-theme="dark"]`. No hex or rgba is left outside that file (checked by grep). Charts and stage colors read the tokens through `var()`, and Recharts accepts that, so no helper was needed.
 - **Dark values**: `--info-text` `#4CB8DC`, `--alert-text` `#FF7D9A`, `--primary-text` and `--secondary-text` stay Sea Green and Marigold (already above 4.5:1 on both surfaces).
-- **Added `--raised`**: the dialog panel color matched the list behind it (plan risk 7), so dialogs, menus, pickers, the quick-search results and the dragged card use a faint Sea Mist tint of the panel in dark mode. It is the same as `--panel` in light mode.
+- **Added `--raised`**: the dialog panel color matched the list behind it (plan risk 7), so dialogs, menus, pickers, the search results and the dragged card use a faint Sea Mist tint of the panel in dark mode. It is the same as `--panel` in light mode.
 - **Checked**: light screenshots of the dashboard and pipeline were byte-identical to the baseline after the token move (phase 1). The four screenshots were retaken after the two brand colors were darkened. The four screenshots are in `docs/changes/dark-mode/`. Walked in dark mode: dashboard with chart tooltip, organizations list, row menu, add dialog with errors, deal page, contact page, pipeline with a card mid-drag, and a toast. The delete and reopen dialogs are covered by `e2e/theme.spec.ts`.
 - **Brand colors darkened**: Cerulean is now `#107FA4` and Raspberry `#D23E62` so white text on them passes 4.5:1 (it was 3.96 and 3.62). This changes light mode slightly, as agreed. `contrast.test.ts` checks every text pairing at 4.5:1 and the focus ring and chart colors at 3:1, in both modes.
-- **Tests**: `theme.test.ts`, `ThemeToggle.test.tsx`, `contrast.test.ts` (Vitest) and `e2e/theme.spec.ts` (8 tests).
+- **Tests**: `theme.test.ts`, `contrast.test.ts` (Vitest) and `e2e/theme.spec.ts` (8 tests).
 - **Seed fix**: seeded timestamps are now capped at the current time. Before, today's seeded activities were stamped later in the day than the real clock and outranked new activity in recent activity, which failed two e2e tests before late afternoon.
 - **Dropdowns**: `SelectField` is now a Radix Select that shares the picker's styles, in place of the browser's own list. `@radix-ui/react-select` is pinned to 2.4.1: newer releases bring a second copy of Radix's focus handling, and the dialog then takes focus back from the open list, so nothing highlights and the keyboard does nothing. Upgrade the Radix packages together.
 - **Industry and calendars**: `SuggestField` replaces the browser's `datalist`, and `DateField` keeps the native date box for typing but opens a `react-day-picker` calendar in place of the browser's. Both follow the mode through the tokens. Firefox does not let the page hide its own calendar icon; only Chrome is checked.
@@ -23,7 +45,7 @@ Built to `docs/changes/dark-mode/plan.md`. The toggle is at the bottom of the ra
 
 ## CI
 
-CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on every push, without the end-to-end tests. They run only in `npm run check` and `npm test` on your own computer, so run `npm run check` before each merge.
+CI (`.github/workflows/ci.yml`) runs two jobs on every push: `npm run check:quick`, and the backend tests on Postgres. It leaves out the end-to-end tests. They run only in `npm run check` and `npm test` on your own computer, so run `npm run check` before each merge.
 
 ## Run it
 
@@ -34,25 +56,28 @@ npm install        # also runs `uv sync` for the Python side
 npm run dev        # starts the API (port 8000) and the web app, then prints "Open http://localhost:5173"
 ```
 
-The data is a SQLite file at `data/accountable.db`. A new or empty database is filled with the sample data when the API starts. It works offline (fonts are npm packages).
+Copy `.env.example` to `.env` first and fill in the three settings from the Supabase project. The data is in Postgres on Supabase, shared with the app on Render, so what you change here is changed for everyone. The first start against an empty database creates the tables and adds the sample data. It needs an internet connection. The old local file, `data/accountable.db`, is no longer used.
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | API and web app together |
-| `npm run seed` | Resets the database to the sample data. `npm run seed -- --large` adds about 1,000 organizations, 5,000 contacts, 2,000 deals and 20,000 activities for size checks |
+| `npm run dev:test` | The same with made-up people and a database of its own, on ports 8002 and 5175. Use it to try things out |
+| `npm run build`, `npm start` | Runs the app the way Render does, on port 8000 |
+| `npm run seed` | Replaces everything in the database with the sample data, for everyone, once you type `wipe`. `npm run seed -- --large` adds about 1,000 organizations, 5,000 contacts, 2,000 deals and 20,000 activities for size checks |
 | `npm run check` | Prettier, ESLint, ruff, complexity limit 15, tsc, ty, gitleaks, then `npm test` with 80% unit coverage (backend and frontend). `npm run check:quick` skips Playwright. `npm run format` fixes formatting |
-| `npm test` | pytest, then Vitest, then Playwright (installed Chrome). Needs nothing else running. They use their own ports (8001, 5174) and database files |
+| `npm test` | pytest, then Vitest, then Playwright (installed Chrome). Needs nothing else running. They use their own ports (8001, 5174) and database files, and never Supabase |
+| `npm run test:postgres` | The backend tests on the empty Postgres named in `ACCOUNTABLE_TEST_POSTGRES`, which has to be on `localhost`. CI runs it |
 | `npm run types` | Regenerates `frontend/src/api/openapi.json` and `schema.d.ts` from the backend. Run it whenever `backend/crm/schemas.py` changes. A pytest test fails if they are out of date |
 
-There are no migrations. If a table changes, run `npm run seed` to rebuild the database. Alembic comes with the move to Supabase.
+If a table changes, add an Alembic migration in `backend/migrations/versions/`. It runs when the app starts, on the live database too, so work on it with `npm run dev:test` until it is ready to deploy.
 
 ## Done
 
-- **Backend** (`backend/`): `core/` (settings, db, errors, today) and `crm/` (organizations, contacts, deals, activities, timeline, pipeline, dashboard). SQLAlchemy Core, no raw SQL. Every delete and stage change is one transaction.
+- **Backend** (`backend/`): `core/` (settings, db, auth, frontend, errors, today) and `crm/` (organizations, contacts, deals, activities, timeline, pipeline, dashboard, search). SQLAlchemy Core, no raw SQL. Every delete and stage change is one transaction.
 - **Frontend** (`frontend/src/`): shared `components/`, `lib/`, `api/`, and one folder per section under `crm/`. Types come from the backend's OpenAPI.
 - **Screens**: dashboard, organizations, contacts, deals (lists, forms, record pages with timelines), and the pipeline board with drag and drop, optimistic totals, rollback and the reopen dialog.
 - **Sample data**: 10 organizations, 25 contacts, 30 deals, 153 activities (74 logged), dated from the day it runs.
-- **Tests**: 171 pytest, 556 Vitest, 72 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
+- **Tests**: 293 pytest (8 of them only on Postgres), 621 Vitest, 83 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
 - **Layout rules checked by grep**: nothing in `backend/core/` or in `frontend/src/{components,lib,api}` imports from `crm`, and `backend/crm/` never reads the clock.
 
 ## Checked at the large size

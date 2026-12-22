@@ -19,6 +19,8 @@ function printAddress(): Plugin {
 }
 
 export default defineConfig({
+  // Vite allows one dev server per cache folder. The tests and dev:test run beside `npm run dev`
+  cacheDir: `node_modules/.vite-${apiPort}`,
   plugins: [react(), printAddress()],
   server: {
     port: 5173,

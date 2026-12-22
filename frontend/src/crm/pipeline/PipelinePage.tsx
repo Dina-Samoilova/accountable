@@ -75,12 +75,7 @@ export function PipelinePage() {
   return (
     <>
       <PageHeader title="Pipeline" hint="Drag a card to change its stage or its place">
-        <SearchBox
-          value={query}
-          onChange={setQuery}
-          placeholder="Filter cards"
-          label="Filter cards"
-        />
+        <SearchBox value={query} onChange={setQuery} label="Filter deals" />
         <Button
           variant="primary"
           icon={<Plus size={16} />}

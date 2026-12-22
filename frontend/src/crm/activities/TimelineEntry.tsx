@@ -2,6 +2,7 @@ import * as Checkbox from "@radix-ui/react-checkbox";
 import { ArrowRightLeft, Check, Unlink, UserCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { TimelineEntry as Entry } from "../../api/types";
+import { PersonName } from "../../components/PersonName";
 import { RowMenu } from "../../components/RowMenu";
 import { todayLocal } from "../../lib/dates";
 import { date, followUpLabel } from "../../lib/format";
@@ -15,6 +16,22 @@ const AUTO_ICON = {
   status_change: UserCheck,
   deleted_link: Unlink,
 } as const;
+
+function WhoAndWhen({ entry }: { entry: Entry }) {
+  const isChangedBySomeoneElse = entry.updated_by.email !== entry.created_by.email;
+  return (
+    <div className={styles.who}>
+      <p>
+        <PersonName person={entry.created_by} /> · <span className="num">{date(entry.date)}</span>
+      </p>
+      {isChangedBySomeoneElse && (
+        <p>
+          changed by <PersonName person={entry.updated_by} />
+        </p>
+      )}
+    </div>
+  );
+}
 
 interface Props {
   entry: Entry;
@@ -40,7 +57,7 @@ export function TimelineEntry({ entry, onDone, onEdit, onDelete }: Props) {
           {entry.description}
           {label && <> · {label}</>}
         </span>
-        <span className={`${styles.autoDate} num`}>{date(entry.date)}</span>
+        <WhoAndWhen entry={entry} />
       </li>
     );
   }
@@ -80,7 +97,7 @@ export function TimelineEntry({ entry, onDone, onEdit, onDelete }: Props) {
           </div>
         )}
       </div>
-      <span className={`${styles.date} num`}>{date(entry.date)}</span>
+      <WhoAndWhen entry={entry} />
       <RowMenu
         label={`Actions for ${entry.kind} on ${date(entry.date)}`}
         items={[

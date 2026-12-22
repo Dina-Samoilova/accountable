@@ -1,13 +1,14 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Organization } from "../../api/types";
-import { renderWithApp, stubApi } from "../../test-utils";
+import { renderWithApp, stubApi, STAMPS } from "../../test-utils";
 import { OrganizationForm } from "./OrganizationForm";
 
 // Radix puts pointer-events: none on the page while a dialog is open, which jsdom takes literally.
 const user = () => userEvent.setup({ pointerEventsCheck: 0 });
 
 const saved: Organization = {
+  ...STAMPS,
   id: 4,
   name: "Acme",
   website: null,

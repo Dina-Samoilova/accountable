@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Connection
 
+from backend.core.auth import signed_in, stamps
 from backend.core.db import inserted_id, transaction
 from backend.core.errors import NotFound, RuleError
 from backend.core.today import get_today, utc_now
@@ -68,7 +69,7 @@ def present(row, today: date) -> dict:
         )
     }
     item["late"] = is_late(m["stage"], m["close_date"], today)
-    return item
+    return {**item, **stamps(m)}
 
 
 def get_row(conn: Connection, deal_id: int):
@@ -170,6 +171,7 @@ def change_stage(
     after_id: int | None,
     close_date: date | None,
     today: date,
+    by: str | None,
 ) -> dict:
     """Move a deal to a stage and place it, in the caller's transaction."""
     if stage not in rules.STAGES:
@@ -185,6 +187,7 @@ def change_stage(
         "stage": stage,
         "probability": rules.DEFAULT_PROBABILITY[stage],
         "updated_at": utc_now(),
+        "updated_by": by,
     }
     if stage in rules.CLOSED_STAGES:
         values["close_date"] = today
@@ -198,9 +201,9 @@ def change_stage(
         values["close_date"] = close_date
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
     place(conn, deal_id, stage, before_id, after_id)
-    activities_mod.write_stage_change(conn, deal_id, old, stage, today)
+    activities_mod.write_stage_change(conn, deal_id, old, stage, today, by)
     if stage == "won" and row.contact_id is not None:
-        contacts_mod.upgrade_to_customer(conn, row.contact_id, row.name, today)
+        contacts_mod.upgrade_to_customer(conn, row.contact_id, row.name, today, by)
     return get_deal(conn, deal_id, today)
 
 
@@ -226,7 +229,9 @@ def _check_links(conn: Connection, cleaned: dict) -> None:
 # ---- Create, update, delete ----
 
 
-def create(conn: Connection, data: dict, today: date, now: datetime | None = None) -> dict:
+def create(
+    conn: Connection, data: dict, today: date, by: str | None, now: datetime | None = None
+) -> dict:
     cleaned = rules.validate_deal(data)
     _check_links(conn, cleaned)
     stage = cleaned["stage"]
@@ -240,6 +245,7 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
     result = conn.execute(
         insert(deals).values(
             name=cleaned["name"],
+            name_key=rules.name_key(cleaned["name"]),
             organization_id=cleaned["organization_id"],
             contact_id=cleaned["contact_id"],
             stage=stage,
@@ -249,15 +255,17 @@ def create(conn: Connection, data: dict, today: date, now: datetime | None = Non
             position=top_position(conn, stage),
             created_at=now,
             updated_at=now,
+            created_by=by,
+            updated_by=by,
         )
     )
     deal_id = inserted_id(result)
     if stage == "won" and cleaned["contact_id"] is not None:
-        contacts_mod.upgrade_to_customer(conn, cleaned["contact_id"], cleaned["name"], today)
+        contacts_mod.upgrade_to_customer(conn, cleaned["contact_id"], cleaned["name"], today, by)
     return get_deal(conn, deal_id, today)
 
 
-def update_deal(conn: Connection, deal_id: int, changes: dict, today: date) -> dict:
+def update_deal(conn: Connection, deal_id: int, changes: dict, today: date, by: str | None) -> dict:
     row = get_row(conn, deal_id)
     merged = {f: getattr(row, f) for f in _FORM_FIELDS}
     merged.update({k: v for k, v in changes.items() if k in _FORM_FIELDS})
@@ -273,10 +281,12 @@ def update_deal(conn: Connection, deal_id: int, changes: dict, today: date) -> d
     stage_changing = cleaned["stage"] != row.stage
     values = {
         "name": cleaned["name"],
+        "name_key": rules.name_key(cleaned["name"]),
         "organization_id": cleaned["organization_id"],
         "contact_id": cleaned["contact_id"],
         "value": cleaned["value"],
         "updated_at": utc_now(),
+        "updated_by": by,
     }
     if cleaned["stage"] in rules.OPEN_STAGES and row.stage in rules.OPEN_STAGES:
         values["close_date"] = cleaned["close_date"]
@@ -289,7 +299,7 @@ def update_deal(conn: Connection, deal_id: int, changes: dict, today: date) -> d
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
 
     if stage_changing:
-        change_stage(conn, deal_id, cleaned["stage"], None, None, cleaned["close_date"], today)
+        change_stage(conn, deal_id, cleaned["stage"], None, None, cleaned["close_date"], today, by)
         if "probability" in changes and cleaned["probability"] is not None:
             conn.execute(
                 update(deals)
@@ -330,9 +340,9 @@ def list_route(today: date = Depends(get_today)):
 
 
 @router.post("/deals", response_model=DealOut, status_code=201)
-def create_route(body: DealIn, today: date = Depends(get_today)):
+def create_route(body: DealIn, today: date = Depends(get_today), by: str = Depends(signed_in)):
     with transaction() as conn:
-        return create(conn, body.model_dump(), today)
+        return create(conn, body.model_dump(), today, by)
 
 
 @router.get("/deals/{deal_id}", response_model=DealOut)
@@ -342,13 +352,23 @@ def get_route(deal_id: int, today: date = Depends(get_today)):
 
 
 @router.patch("/deals/{deal_id}", response_model=DealOut)
-def update_route(deal_id: int, body: DealIn, today: date = Depends(get_today)):
+def update_route(
+    deal_id: int,
+    body: DealIn,
+    today: date = Depends(get_today),
+    by: str = Depends(signed_in),
+):
     with transaction() as conn:
-        return update_deal(conn, deal_id, body.model_dump(exclude_unset=True), today)
+        return update_deal(conn, deal_id, body.model_dump(exclude_unset=True), today, by)
 
 
 @router.post("/deals/{deal_id}/move", response_model=DealOut)
-def move_route(deal_id: int, body: MoveIn, today: date = Depends(get_today)):
+def move_route(
+    deal_id: int,
+    body: MoveIn,
+    today: date = Depends(get_today),
+    by: str = Depends(signed_in),
+):
     with transaction() as conn:
         return change_stage(
             conn,
@@ -358,6 +378,7 @@ def move_route(deal_id: int, body: MoveIn, today: date = Depends(get_today)):
             body.after_id,
             _parse_move_date(body.close_date),
             today,
+            by,
         )
 
 

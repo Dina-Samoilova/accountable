@@ -2,10 +2,11 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { keys } from "../../api/keys";
 import type { Contact, OrganizationListItem } from "../../api/types";
-import { renderWithApp } from "../../test-utils";
+import { renderWithApp, STAMPS } from "../../test-utils";
 import { DealForm } from "./DealForm";
 
 const org = (id: number, name: string): OrganizationListItem => ({
+  ...STAMPS,
   id,
   name,
   website: null,
@@ -21,6 +22,7 @@ const contact = (
   organization_id: number | null,
   organization_name: string | null,
 ): Contact => ({
+  ...STAMPS,
   id,
   name,
   email: `${name}@x.com`,

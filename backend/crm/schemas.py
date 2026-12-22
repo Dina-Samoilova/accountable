@@ -1,9 +1,11 @@
 """Pydantic request and response models. Names become the TypeScript type names."""
 
-from datetime import date, datetime
+from datetime import date
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StrictInt
+
+from backend.core.schemas import Stamps
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
@@ -11,7 +13,7 @@ Kind = Literal["note", "call", "email", "stage_change", "status_change", "delete
 LabelType = Literal["contact", "deal"]
 
 
-# SQLite integers are 64-bit; a larger id can't exist, so refuse it as a bad value.
+# Ids are 64-bit integers; a larger id can't exist, so refuse it as a bad value.
 RecordId = Annotated[int, Field(ge=1, le=2**63 - 1)]
 
 
@@ -68,7 +70,7 @@ class DoneIn(BaseModel):
 # ---- Responses ----
 
 
-class OrganizationOut(BaseModel):
+class OrganizationOut(Stamps):
     id: int
     name: str
     website: str | None
@@ -82,7 +84,7 @@ class OrganizationListItem(OrganizationOut):
     open_pipeline_value: int
 
 
-class ContactOut(BaseModel):
+class ContactOut(Stamps):
     id: int
     name: str
     email: str | None
@@ -93,7 +95,7 @@ class ContactOut(BaseModel):
     status: Status
 
 
-class DealOut(BaseModel):
+class DealOut(Stamps):
     id: int
     name: str
     organization_id: int | None
@@ -124,7 +126,7 @@ class DeletePreview(BaseModel):
     activities: int = 0
 
 
-class ActivityOut(BaseModel):
+class ActivityOut(Stamps):
     id: int
     kind: Kind
     contact_id: int | None
@@ -136,7 +138,6 @@ class ActivityOut(BaseModel):
     from_value: str | None
     to_value: str | None
     is_automatic: bool
-    created_at: datetime
 
 
 class TimelineEntry(ActivityOut):
@@ -203,3 +204,15 @@ class DashboardOut(BaseModel):
     funnel: list[FunnelStep]
     follow_ups: list[TimelineEntry]
     recent_activity: list[TimelineEntry]
+
+
+class SearchResult(BaseModel):
+    id: int
+    name: str
+    detail: str | None
+
+
+class SearchResults(BaseModel):
+    organizations: list[SearchResult]
+    contacts: list[SearchResult]
+    deals: list[SearchResult]

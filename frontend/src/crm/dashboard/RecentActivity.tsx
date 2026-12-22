@@ -2,6 +2,7 @@ import { ArrowRightLeft, Unlink, UserCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { TimelineEntry } from "../../api/types";
 import { Panel } from "../../components/Panel";
+import { PersonName } from "../../components/PersonName";
 import { dateShort } from "../../lib/format";
 import { KIND_ICON } from "../activities/kinds";
 import styles from "./dashboard.module.css";
@@ -30,7 +31,9 @@ export function RecentActivity({ items }: { items: TimelineEntry[] }) {
                 data-testid="recent"
               >
                 <Icon size={14} aria-hidden />
-                <span className={styles.recentText}>{e.description}</span>
+                <span className={styles.recentText} title={e.description}>
+                  {e.description}
+                </span>
                 {e.label && e.label_type && (
                   <Link
                     to={`/${e.label_type === "deal" ? "deals" : "contacts"}/${e.label_id}`}
@@ -39,6 +42,9 @@ export function RecentActivity({ items }: { items: TimelineEntry[] }) {
                     {e.label}
                   </Link>
                 )}
+                <span className={styles.recentWho}>
+                  <PersonName person={e.created_by} />
+                </span>
                 <span className={`num ${styles.recentDate}`}>{dateShort(e.date)}</span>
               </li>
             );

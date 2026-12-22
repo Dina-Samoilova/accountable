@@ -1,4 +1,10 @@
+import * as auth from "./auth";
 import { ApiError, apiFetch } from "./client";
+
+beforeEach(() => {
+  vi.spyOn(auth, "currentToken").mockResolvedValue("the-token");
+  vi.spyOn(auth, "endSession").mockResolvedValue();
+});
 
 function reply(status: number, body?: unknown) {
   return vi
@@ -85,6 +91,41 @@ describe("apiFetch", () => {
     const err = await fail(apiFetch("/deals"));
     expect(err).toBeInstanceOf(ApiError);
     expect(err.message).toBe("Something went wrong. Try again.");
+  });
+});
+
+describe("the sign-in token", () => {
+  it("goes with every request", async () => {
+    const fetchMock = reply(200, {});
+    vi.stubGlobal("fetch", fetchMock);
+    await apiFetch("/deals");
+    await apiFetch("/deals/1", { method: "DELETE" });
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init.headers).toMatchObject({ Authorization: "Bearer the-token" });
+    }
+    expect(auth.endSession).not.toHaveBeenCalled();
+  });
+
+  it("is left out when there is none", async () => {
+    vi.mocked(auth.currentToken).mockResolvedValue(null);
+    const fetchMock = reply(200, {});
+    vi.stubGlobal("fetch", fetchMock);
+    await apiFetch("/deals");
+    expect(fetchMock.mock.calls[0][1].headers).not.toHaveProperty("Authorization");
+  });
+
+  it("ends the session when the API refuses it", async () => {
+    vi.stubGlobal("fetch", reply(401, { message: "Sign in to continue" }));
+    const error = await fail(apiFetch("/deals"));
+    expect(error.status).toBe(401);
+    expect(error.message).toBe("Your session has ended. Sign in again.");
+    expect(auth.endSession).toHaveBeenCalledExactlyOnceWith("the-token");
+  });
+
+  it("keeps the session when signing in can't be checked (503)", async () => {
+    vi.stubGlobal("fetch", reply(503, {}));
+    expect((await fail(apiFetch("/deals"))).status).toBe(503);
+    expect(auth.endSession).not.toHaveBeenCalled();
   });
 });
 

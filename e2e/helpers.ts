@@ -1,4 +1,5 @@
 import { type Locator, type Page, expect } from "@playwright/test";
+import { PASSWORD } from "./people";
 
 /**
  * Drags a card with real mouse steps. dnd-kit needs some movement before a drag starts (5px),
@@ -54,10 +55,10 @@ export async function pick(scope: Page | Locator, label: string, option: string 
 
 /**
  * Opens the "more" menu on the row that contains `text` and chooses an item. Long tables only draw the rows
- * on screen, so a text match is first narrowed with the search box, the way a person would.
+ * on screen, so a text match is first narrowed with the filter box, the way a person would.
  */
 export async function openRowMenu(page: Page, text: string | RegExp, item: "Edit" | "Delete") {
-  if (typeof text === "string") await page.getByRole("searchbox", { name: "Search" }).fill(text);
+  if (typeof text === "string") await page.getByRole("searchbox", { name: /^Filter/ }).fill(text);
   const row = page.getByRole("row").filter({ hasText: text }).first();
   await row.getByRole("button", { name: /^Actions for/ }).click();
   await page.getByRole("menuitem", { name: item }).click();
@@ -84,4 +85,10 @@ export function rowNames(page: Page, tableLabel: string): Promise<string[]> {
     .evaluateAll((rows) =>
       rows.slice(1).map((r) => (r.querySelector('[role="cell"]')?.textContent ?? "").trim()),
     );
+}
+
+export async function signIn(page: Page, email: string, password = PASSWORD) {
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
 }

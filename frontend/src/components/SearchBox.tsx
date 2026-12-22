@@ -4,25 +4,19 @@ import styles from "./SearchBox.module.css";
 interface Props {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
-  label?: string;
+  /** What the box filters, shown inside it: "Filter contacts" */
+  label: string;
   className?: string;
 }
 
-export function SearchBox({
-  value,
-  onChange,
-  placeholder = "Search",
-  label = "Search",
-  className,
-}: Props) {
+export function SearchBox({ value, onChange, label, className }: Props) {
   return (
     <label className={[styles.box, className].filter(Boolean).join(" ")}>
       <Search size={15} aria-hidden />
       <input
         type="search"
         value={value}
-        placeholder={placeholder}
+        placeholder={label}
         aria-label={label}
         onChange={(e) => onChange(e.target.value)}
       />

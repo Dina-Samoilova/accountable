@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { type APIRequestContext, type Page, expect, test as base } from "@playwright/test";
 import type {
   Activity,
@@ -11,6 +12,7 @@ import type {
   Pipeline,
   TimelinePage,
 } from "../frontend/src/api/types";
+import { JANE } from "./people";
 
 export const API = "http://localhost:8001/api";
 
@@ -18,6 +20,15 @@ export const API = "http://localhost:8001/api";
 // which the screen handles, so those two don't count. Any other console error fails the test.
 const EXPECTED_REFUSALS =
   /Failed to load resource: the server responded with a status of (409|422)/;
+
+/** The token the setup got by signing in, for calling the API without the browser. */
+function savedToken(sessionFile: string): string {
+  const saved = JSON.parse(fs.readFileSync(sessionFile, "utf8"));
+  const entry = saved.origins[0].localStorage.find((item: { name: string }) =>
+    item.name.endsWith("-auth-token"),
+  );
+  return JSON.parse(entry.value).access_token;
+}
 
 interface Extras {
   api: APIRequestContext;
@@ -32,7 +43,10 @@ export function allowConsoleError(pattern: RegExp) {
 
 export const test = base.extend<Extras>({
   api: async ({ playwright }, provide) => {
-    const ctx = await playwright.request.newContext({ baseURL: API + "/" });
+    const ctx = await playwright.request.newContext({
+      baseURL: API + "/",
+      extraHTTPHeaders: { Authorization: `Bearer ${savedToken(JANE.savedSession)}` },
+    });
     await provide(ctx);
     await ctx.dispose();
   },

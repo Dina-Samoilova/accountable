@@ -41,10 +41,10 @@ def is_open(stage: str) -> bool:
 
 
 def clean(value) -> str | None:
-    """Trim text; blank becomes None."""
+    """Trim text; blank becomes None. Zero bytes go, because Postgres can't store them."""
     if value is None:
         return None
-    text = str(value).strip()
+    text = str(value).replace("\x00", "").strip()
     return text or None
 
 

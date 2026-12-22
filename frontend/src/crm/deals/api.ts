@@ -4,12 +4,10 @@ import { invalidateAfter, keys } from "../../api/keys";
 import type { Deal } from "../../api/types";
 import type { DealFormValues } from "./schema";
 
-/** Pass `enabled: false` to wait, for example until a search box is used. */
-export const useDeals = (options: { enabled?: boolean } = {}) =>
+export const useDeals = () =>
   useQuery({
     queryKey: keys.deals,
     queryFn: () => get<Deal[]>("/deals"),
-    enabled: options.enabled ?? true,
   });
 
 export const useDeal = (id: number) =>

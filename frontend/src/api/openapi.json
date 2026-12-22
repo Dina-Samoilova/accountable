@@ -6,7 +6,7 @@
           "contact_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e18,
+                "maximum": 9.223372036854776e+18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -30,7 +30,7 @@
           "deal_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e18,
+                "maximum": 9.223372036854776e+18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -106,6 +106,9 @@
             "title": "Created At",
             "type": "string"
           },
+          "created_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "date": {
             "format": "date",
             "title": "Date",
@@ -162,7 +165,14 @@
             "type": "boolean"
           },
           "kind": {
-            "enum": ["note", "call", "email", "stage_change", "status_change", "deleted_link"],
+            "enum": [
+              "note",
+              "call",
+              "email",
+              "stage_change",
+              "status_change",
+              "deleted_link"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -176,9 +186,21 @@
               }
             ],
             "title": "To Value"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Person"
           }
         },
         "required": [
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
           "id",
           "kind",
           "contact_id",
@@ -189,14 +211,39 @@
           "done",
           "from_value",
           "to_value",
-          "is_automatic",
-          "created_at"
+          "is_automatic"
         ],
         "title": "ActivityOut",
         "type": "object"
       },
+      "Config": {
+        "properties": {
+          "supabase_publishable_key": {
+            "title": "Supabase Publishable Key",
+            "type": "string"
+          },
+          "supabase_url": {
+            "title": "Supabase Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "supabase_url",
+          "supabase_publishable_key"
+        ],
+        "title": "Config",
+        "type": "object"
+      },
       "ContactDetail": {
         "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "deals": {
             "items": {
               "$ref": "#/components/schemas/DealOut"
@@ -268,12 +315,28 @@
             "title": "Phone"
           },
           "status": {
-            "enum": ["lead", "qualified", "customer"],
+            "enum": [
+              "lead",
+              "qualified",
+              "customer"
+            ],
             "title": "Status",
             "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Person"
           }
         },
         "required": [
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
           "id",
           "name",
           "email",
@@ -325,7 +388,7 @@
           "organization_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e18,
+                "maximum": 9.223372036854776e+18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -363,6 +426,14 @@
       },
       "ContactOut": {
         "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "email": {
             "anyOf": [
               {
@@ -427,12 +498,28 @@
             "title": "Phone"
           },
           "status": {
-            "enum": ["lead", "qualified", "customer"],
+            "enum": [
+              "lead",
+              "qualified",
+              "customer"
+            ],
             "title": "Status",
             "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Person"
           }
         },
         "required": [
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
           "id",
           "name",
           "email",
@@ -486,7 +573,14 @@
             "type": "array"
           }
         },
-        "required": ["headline", "pipeline", "months", "funnel", "follow_ups", "recent_activity"],
+        "required": [
+          "headline",
+          "pipeline",
+          "months",
+          "funnel",
+          "follow_ups",
+          "recent_activity"
+        ],
         "title": "DashboardOut",
         "type": "object"
       },
@@ -506,7 +600,7 @@
           "contact_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e18,
+                "maximum": 9.223372036854776e+18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -530,7 +624,7 @@
           "organization_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e18,
+                "maximum": 9.223372036854776e+18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -613,6 +707,14 @@
             ],
             "title": "Contact Name"
           },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -656,9 +758,24 @@
             "type": "integer"
           },
           "stage": {
-            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"],
+            "enum": [
+              "new",
+              "qualified",
+              "proposal",
+              "negotiation",
+              "won",
+              "lost"
+            ],
             "title": "Stage",
             "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Person"
           },
           "value": {
             "title": "Value",
@@ -666,6 +783,10 @@
           }
         },
         "required": [
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
           "id",
           "name",
           "organization_id",
@@ -704,7 +825,9 @@
             "type": "string"
           }
         },
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "title": "DeletePreview",
         "type": "object"
       },
@@ -737,7 +860,14 @@
             "title": "Share"
           },
           "stage": {
-            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"],
+            "enum": [
+              "new",
+              "qualified",
+              "proposal",
+              "negotiation",
+              "won",
+              "lost"
+            ],
             "title": "Stage",
             "type": "string"
           },
@@ -746,7 +876,12 @@
             "type": "integer"
           }
         },
-        "required": ["stage", "count", "value", "share"],
+        "required": [
+          "stage",
+          "count",
+          "value",
+          "share"
+        ],
         "title": "FunnelStep",
         "type": "object"
       },
@@ -808,6 +943,29 @@
         "title": "Headline",
         "type": "object"
       },
+      "Me": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "initials": {
+            "title": "Initials",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "initials",
+          "email"
+        ],
+        "title": "Me",
+        "type": "object"
+      },
       "MonthFigure": {
         "properties": {
           "count": {
@@ -823,7 +981,11 @@
             "type": "integer"
           }
         },
-        "required": ["month", "revenue", "count"],
+        "required": [
+          "month",
+          "revenue",
+          "count"
+        ],
         "title": "MonthFigure",
         "type": "object"
       },
@@ -832,7 +994,7 @@
           "after_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e18,
+                "maximum": 9.223372036854776e+18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -845,7 +1007,7 @@
           "before_id": {
             "anyOf": [
               {
-                "maximum": 9.223372036854776e18,
+                "maximum": 9.223372036854776e+18,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -890,6 +1052,14 @@
             "title": "Contacts",
             "type": "array"
           },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "deals": {
             "items": {
               "$ref": "#/components/schemas/DealOut"
@@ -927,6 +1097,14 @@
             ],
             "title": "Notes"
           },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "website": {
             "anyOf": [
               {
@@ -939,7 +1117,19 @@
             "title": "Website"
           }
         },
-        "required": ["id", "name", "website", "industry", "notes", "contacts", "deals"],
+        "required": [
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
+          "id",
+          "name",
+          "website",
+          "industry",
+          "notes",
+          "contacts",
+          "deals"
+        ],
         "title": "OrganizationDetail",
         "type": "object"
       },
@@ -999,6 +1189,14 @@
             "title": "Contact Count",
             "type": "integer"
           },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "deal_count": {
             "title": "Deal Count",
             "type": "integer"
@@ -1037,6 +1235,14 @@
             "title": "Open Pipeline Value",
             "type": "integer"
           },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "website": {
             "anyOf": [
               {
@@ -1050,6 +1256,10 @@
           }
         },
         "required": [
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
           "id",
           "name",
           "website",
@@ -1064,6 +1274,14 @@
       },
       "OrganizationOut": {
         "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -1094,6 +1312,14 @@
             ],
             "title": "Notes"
           },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Person"
+          },
           "website": {
             "anyOf": [
               {
@@ -1106,8 +1332,43 @@
             "title": "Website"
           }
         },
-        "required": ["id", "name", "website", "industry", "notes"],
+        "required": [
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
+          "id",
+          "name",
+          "website",
+          "industry",
+          "notes"
+        ],
         "title": "OrganizationOut",
+        "type": "object"
+      },
+      "Person": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email"
+        ],
+        "title": "Person",
         "type": "object"
       },
       "PipelineColumn": {
@@ -1132,7 +1393,14 @@
             "type": "integer"
           },
           "stage": {
-            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"],
+            "enum": [
+              "new",
+              "qualified",
+              "proposal",
+              "negotiation",
+              "won",
+              "lost"
+            ],
             "title": "Stage",
             "type": "string"
           },
@@ -1141,7 +1409,14 @@
             "type": "integer"
           }
         },
-        "required": ["stage", "count", "total", "expected", "hidden_count", "cards"],
+        "required": [
+          "stage",
+          "count",
+          "total",
+          "expected",
+          "hidden_count",
+          "cards"
+        ],
         "title": "PipelineColumn",
         "type": "object"
       },
@@ -1171,8 +1446,76 @@
             "type": "integer"
           }
         },
-        "required": ["columns", "open_value", "expected_revenue", "open_count", "late_count"],
+        "required": [
+          "columns",
+          "open_value",
+          "expected_revenue",
+          "open_count",
+          "late_count"
+        ],
         "title": "PipelineOut",
+        "type": "object"
+      },
+      "SearchResult": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "detail"
+        ],
+        "title": "SearchResult",
+        "type": "object"
+      },
+      "SearchResults": {
+        "properties": {
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            },
+            "title": "Contacts",
+            "type": "array"
+          },
+          "deals": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            },
+            "title": "Deals",
+            "type": "array"
+          },
+          "organizations": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            },
+            "title": "Organizations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "organizations",
+          "contacts",
+          "deals"
+        ],
+        "title": "SearchResults",
         "type": "object"
       },
       "StageBlock": {
@@ -1186,7 +1529,14 @@
             "type": "integer"
           },
           "stage": {
-            "enum": ["new", "qualified", "proposal", "negotiation", "won", "lost"],
+            "enum": [
+              "new",
+              "qualified",
+              "proposal",
+              "negotiation",
+              "won",
+              "lost"
+            ],
             "title": "Stage",
             "type": "string"
           },
@@ -1195,7 +1545,12 @@
             "type": "integer"
           }
         },
-        "required": ["stage", "count", "value", "expected"],
+        "required": [
+          "stage",
+          "count",
+          "value",
+          "expected"
+        ],
         "title": "StageBlock",
         "type": "object"
       },
@@ -1216,6 +1571,9 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "created_by": {
+            "$ref": "#/components/schemas/Person"
           },
           "date": {
             "format": "date",
@@ -1273,7 +1631,14 @@
             "type": "boolean"
           },
           "kind": {
-            "enum": ["note", "call", "email", "stage_change", "status_change", "deleted_link"],
+            "enum": [
+              "note",
+              "call",
+              "email",
+              "stage_change",
+              "status_change",
+              "deleted_link"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -1302,7 +1667,10 @@
           "label_type": {
             "anyOf": [
               {
-                "enum": ["contact", "deal"],
+                "enum": [
+                  "contact",
+                  "deal"
+                ],
                 "type": "string"
               },
               {
@@ -1321,9 +1689,21 @@
               }
             ],
             "title": "To Value"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/Person"
           }
         },
         "required": [
+          "created_at",
+          "updated_at",
+          "created_by",
+          "updated_by",
           "id",
           "kind",
           "contact_id",
@@ -1334,8 +1714,7 @@
           "done",
           "from_value",
           "to_value",
-          "is_automatic",
-          "created_at"
+          "is_automatic"
         ],
         "title": "TimelineEntry",
         "type": "object"
@@ -1361,7 +1740,10 @@
             "title": "Next Cursor"
           }
         },
-        "required": ["items", "next_cursor"],
+        "required": [
+          "items",
+          "next_cursor"
+        ],
         "title": "TimelinePage",
         "type": "object"
       },
@@ -1397,9 +1779,19 @@
             "type": "string"
           }
         },
-        "required": ["loc", "msg", "type"],
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
         "title": "ValidationError",
         "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -1462,6 +1854,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Route"
       }
     },
@@ -1494,6 +1891,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete Route"
       },
       "patch": {
@@ -1557,6 +1959,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update Route"
       }
     },
@@ -1606,7 +2013,31 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Done Route"
+      }
+    },
+    "/api/config": {
+      "get": {
+        "description": "What the browser needs to sign in. Open to everyone, so nothing secret goes in here.",
+        "operationId": "config_route_api_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Config Route"
       }
     },
     "/api/contacts": {
@@ -1656,6 +2087,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Route"
       },
       "post": {
@@ -1710,6 +2146,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Route"
       }
     },
@@ -1758,6 +2199,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete Route"
       },
       "get": {
@@ -1811,6 +2257,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Route"
       },
       "patch": {
@@ -1874,6 +2325,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update Route"
       }
     },
@@ -1913,6 +2369,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Preview Route"
       }
     },
@@ -1968,6 +2429,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Contact Route"
       }
     },
@@ -2014,6 +2480,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Dashboard Route"
       }
     },
@@ -2064,6 +2535,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Route"
       },
       "post": {
@@ -2118,6 +2594,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Route"
       }
     },
@@ -2150,6 +2631,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete Route"
       },
       "get": {
@@ -2203,6 +2689,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Route"
       },
       "patch": {
@@ -2266,6 +2757,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update Route"
       }
     },
@@ -2305,6 +2801,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Preview Route"
       }
     },
@@ -2370,6 +2871,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Move Route"
       }
     },
@@ -2425,6 +2931,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Deal Route"
       }
     },
@@ -2442,6 +2953,29 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "me_route_api_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me Route"
       }
     },
     "/api/organizations": {
@@ -2463,6 +2997,11 @@
             "description": "Successful Response"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "List Route"
       },
       "post": {
@@ -2517,6 +3056,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Create Route"
       }
     },
@@ -2565,6 +3109,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Delete Route"
       },
       "get": {
@@ -2618,6 +3167,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Get Route"
       },
       "patch": {
@@ -2681,6 +3235,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Update Route"
       }
     },
@@ -2720,6 +3279,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Preview Route"
       }
     },
@@ -2775,6 +3339,11 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Organization Route"
       }
     },
@@ -2831,7 +3400,58 @@
             "description": "Validation Error"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Pipeline Route"
+      }
+    },
+    "/api/search": {
+      "get": {
+        "operationId": "search_api_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 100,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search"
       }
     }
   }

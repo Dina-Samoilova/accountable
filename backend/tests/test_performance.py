@@ -1,10 +1,10 @@
 """Response times at the --large size (1,000 organizations, 5,000 contacts, 2,000 deals,
 20,000 activities)."""
 
+import shutil
 import time
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from backend import seed
@@ -12,19 +12,23 @@ from backend.core import db
 from backend.core.today import utc_today
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.main import create_app
+from backend.tests.conftest import signed_in_client, timed_on_sqlite
+
+pytestmark = timed_on_sqlite
 
 
 @pytest.fixture(scope="module")
-def big(tmp_path_factory):
+def big(tmp_path_factory, migrated_file):
     path = tmp_path_factory.mktemp("perf") / "large.db"
+    shutil.copyfile(migrated_file, path)
     mp = pytest.MonkeyPatch()
     mp.setenv("ACCOUNTABLE_DB", str(path))
     mp.delenv("ACCOUNTABLE_E2E", raising=False)
     today = utc_today()
-    with TestClient(
-        create_app(seed_on_start=False), headers={"X-Client-Date": today.isoformat()}
-    ) as c:
-        seed.reset(today, large=True)
+    with signed_in_client(create_app(seed_on_start=False)) as c:
+        c.headers["X-Client-Date"] = today.isoformat()
+        with db.transaction() as conn:
+            seed.seed_large(conn, today)
         yield c
     mp.undo()
 

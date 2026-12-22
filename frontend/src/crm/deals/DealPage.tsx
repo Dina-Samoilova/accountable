@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { PageHeader } from "../../components/PageHeader";
 import { Panel } from "../../components/Panel";
+import { PersonAndDate } from "../../components/PersonName";
 import { date, money, percent } from "../../lib/format";
 import { Details } from "../Details";
 import { DeleteDialog } from "../DeleteDialog";
@@ -74,6 +75,14 @@ export function DealPage() {
                   value: deal.contact_id ? (
                     <Link to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
                   ) : null,
+                },
+                {
+                  label: "Added by",
+                  value: <PersonAndDate person={deal.created_by} at={deal.created_at} />,
+                },
+                {
+                  label: "Last changed by",
+                  value: <PersonAndDate person={deal.updated_by} at={deal.updated_at} />,
                 },
               ]}
             />

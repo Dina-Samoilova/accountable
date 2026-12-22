@@ -168,6 +168,18 @@ describe("RecentActivity", () => {
   });
 });
 
+describe("RecentActivity, who did it", () => {
+  it("shows who added each entry, sample data included", () => {
+    const sample = { name: "Sample data", email: null };
+    renderWithApp(
+      <RecentActivity items={[makeEntry({ id: 1 }), makeEntry({ id: 2, created_by: sample })]} />,
+    );
+    const [first, second] = screen.getAllByTestId("recent");
+    expect(within(first).getByText("Jane Smith")).toHaveAttribute("title", "jane.smith@acme.com");
+    expect(within(second).getByText("Sample data")).toBeInTheDocument();
+  });
+});
+
 describe("FollowUps", () => {
   const today = todayLocal();
   const due = (id: number, offset: number, extra = {}) =>

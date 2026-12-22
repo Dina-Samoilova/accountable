@@ -16,11 +16,11 @@ test("add, search, sort both ways, edit, and check after a reload", async ({ pag
   await expect(page.getByRole("row").filter({ hasText: "Zebra Industries" })).toBeVisible();
 
   // search
-  await page.getByRole("searchbox", { name: "Search" }).fill("ZEBRA");
+  await page.getByRole("searchbox", { name: "Filter organizations" }).fill("ZEBRA");
   await expect(page.getByRole("table", { name: "Organizations" }).getByRole("row")).toHaveCount(2); // header + 1
-  await page.getByRole("searchbox", { name: "Search" }).fill("mining");
+  await page.getByRole("searchbox", { name: "Filter organizations" }).fill("mining");
   await expect(page.getByRole("row").filter({ hasText: "Zebra Industries" })).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search" }).fill("");
+  await page.getByRole("searchbox", { name: "Filter organizations" }).fill("");
 
   // sort both ways
   const all = (await get(api, "/organizations")).map((o) => o.name as string);

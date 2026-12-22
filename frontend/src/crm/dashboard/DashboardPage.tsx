@@ -13,7 +13,6 @@ import { Funnel } from "./Funnel";
 import { FollowUps } from "./FollowUps";
 import { HeadlinePanel } from "./HeadlinePanel";
 import { PipelineBlocks } from "./PipelineBlocks";
-import { QuickSearch } from "./QuickSearch";
 import { RecentActivity } from "./RecentActivity";
 import styles from "./dashboard.module.css";
 
@@ -25,7 +24,6 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title="Dashboard" hint={format(toDate(todayLocal()), "EEEE, MMM d, yyyy")}>
-        <QuickSearch />
         <Button icon={<NotebookPen size={15} />} onClick={() => setLogging(true)}>
           Log activity
         </Button>

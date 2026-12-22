@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { keys } from "../../api/keys";
 import type { Deal } from "../../api/types";
-import { makeDeal, renderWithApp, stubApi } from "../../test-utils";
+import { SAM, makeDeal, renderWithApp, stubApi } from "../../test-utils";
 import { DealPage } from "./DealPage";
 import { LateChip } from "./LateChip";
 import { StageChip } from "./StageChip";
@@ -28,6 +28,17 @@ function renderPage(deal: Deal | null) {
 }
 
 describe("DealPage", () => {
+  it("ends the details with who added it and who last changed it", () => {
+    stubApi(timelineRoute);
+    const sample = { name: "Sample data", email: null };
+    renderPage(makeDeal(9, { created_by: sample, updated_by: SAM }));
+    const added = screen.getByText("Added by").closest("div");
+    expect(added).toHaveTextContent("Sample data, Jan 10, 2026");
+    const changed = screen.getByText("Last changed by").closest("div");
+    expect(changed).toHaveTextContent("Sam Lee, Jan 10, 2026");
+    expect(changed?.parentElement?.lastElementChild).toBe(changed);
+  });
+
   it("shows the deal and links to its organization and contact", () => {
     stubApi(timelineRoute);
     renderPage(

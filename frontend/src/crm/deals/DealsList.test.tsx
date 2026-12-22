@@ -78,7 +78,7 @@ describe("DealsList", () => {
   it("searches by name", async () => {
     stubApi({});
     renderList();
-    await user().type(screen.getByRole("searchbox"), "bravo");
+    await user().type(screen.getByRole("searchbox", { name: "Filter deals" }), "bravo");
     expect(screen.getByText("Bravo upgrade")).toBeInTheDocument();
     expect(screen.queryByText("Alpha rollout")).not.toBeInTheDocument();
   });

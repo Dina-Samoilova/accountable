@@ -130,7 +130,7 @@ export function DealsList() {
   return (
     <>
       <PageHeader title="Deals" hint={data ? `${counts.open} open` : undefined}>
-        <SearchBox value={query} onChange={setQuery} />
+        <SearchBox value={query} onChange={setQuery} label="Filter deals" />
         <Button variant="primary" icon={<Plus size={16} />} onClick={() => setAdding(true)}>
           Add deal
         </Button>

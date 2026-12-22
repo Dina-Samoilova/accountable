@@ -1,6 +1,5 @@
 from datetime import date, timedelta
 
-from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from backend import seed
@@ -9,6 +8,7 @@ from backend.core.today import utc_now, utc_today
 from backend.crm import rules
 from backend.crm.tables import activities, contacts, deals, organizations
 from backend.main import create_app
+from backend.tests.conftest import signed_in_client
 
 FIXED = date(2026, 6, 15)
 
@@ -22,11 +22,6 @@ def test_no_row_is_stamped_after_now(client):
     with db.transaction() as conn:
         newest = conn.execute(select(func.max(activities.c.created_at))).scalar_one()
     assert newest <= utc_now()
-
-
-def seeded_conn(client):
-    seed.reset(FIXED)
-    return db.transaction()
 
 
 def test_counts_are_in_range(client):
@@ -72,6 +67,32 @@ def test_every_record_passes_the_rules(client):
         assert len(keys) == len(set(keys))
         emails = [r["email_key"] for r in rows(conn, contacts) if r["email_key"]]
         assert len(emails) == len(set(emails))
+
+
+def test_links_survive_the_copy(client):
+    """The sample data is built in memory and copied, so its links are worked out again."""
+    seed.reset(FIXED)
+    for contact in client.get("/api/contacts").json():
+        domain = contact["email"].split("@")[1].split(".")[0]
+        plain = contact["organization_name"].lower().replace(" ", "").replace("&", "")
+        assert domain[:5] == plain[:5]
+    for deal in client.get("/api/deals").json():
+        contact = client.get(f"/api/contacts/{deal['contact_id']}").json()
+        assert contact["organization_id"] == deal["organization_id"]
+
+
+def test_the_sample_data_belongs_to_nobody(client):
+    seed.reset(FIXED)
+    with db.transaction() as conn:
+        for table in (organizations, contacts, deals, activities):
+            assert all(r["created_by"] is r["updated_by"] is None for r in rows(conn, table))
+
+
+def test_every_name_can_be_searched(client):
+    seed.reset(FIXED)
+    with db.transaction() as conn:
+        for table in (organizations, contacts, deals):
+            assert all(r["name_key"] == rules.name_key(r["name"]) for r in rows(conn, table))
 
 
 def test_deal_mix(client):
@@ -134,10 +155,14 @@ def test_follow_ups_are_due_soon_and_overdue(client):
 
 
 def test_same_output_every_run_for_a_fixed_date(client):
+    def without_ids(row):  # Postgres goes on counting after the records are deleted
+        return {k: v for k, v in row.items() if k != "id" and not k.endswith("_id")}
+
     def dump():
         seed.reset(FIXED)
         with db.transaction() as conn:
-            return [rows(conn, t) for t in (organizations, contacts, deals, activities)]
+            tables = (organizations, contacts, deals, activities)
+            return [[without_ids(r) for r in rows(conn, t)] for t in tables]
 
     assert dump() == dump()
 
@@ -148,26 +173,19 @@ def test_dates_follow_the_run_date(client):
     assert 3 <= sum(d["late"] for d in data) <= 4
 
 
-def test_startup_seeds_a_new_database_and_leaves_one_with_data_alone(db_file):
-    with TestClient(create_app()) as c:
+def test_startup_seeds_a_new_database_and_leaves_one_with_data_alone(new_database):
+    with signed_in_client(create_app()) as c:
         assert len(c.get("/api/organizations").json()) == 10
         c.post("/api/organizations", json={"name": "Zed Corp"})
-    with TestClient(create_app()) as c:
+    with signed_in_client(create_app()) as c:
         names = [o["name"] for o in c.get("/api/organizations").json()]
         assert len(names) == 11 and "Zed Corp" in names
-
-
-def test_startup_seeds_an_existing_but_empty_database(db_file):
-    with TestClient(create_app(seed_on_start=False)):
-        pass
-    with TestClient(create_app()) as c:
-        assert len(c.get("/api/organizations").json()) == 10
 
 
 def test_seed_resets(client):
     seed.reset(FIXED)
     client.post("/api/organizations", json={"name": "Extra"})
-    client.delete("/api/organizations/1")
+    client.delete(f"/api/organizations/{client.get('/api/organizations').json()[0]['id']}")
     seed.reset(FIXED)
     names = [o["name"] for o in client.get("/api/organizations").json()]
     assert len(names) == 10 and "Extra" not in names

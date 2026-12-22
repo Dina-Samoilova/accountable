@@ -7,6 +7,7 @@ from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import IntegrityError
 
+from backend.core.auth import signed_in, stamps
 from backend.core.db import inserted_id, transaction
 from backend.core.errors import DuplicateError, NotFound
 from backend.core.today import get_today, utc_now
@@ -30,7 +31,7 @@ _FIELDS = ("name", "website", "industry", "notes")
 
 def present(row) -> dict:
     m = row._mapping
-    return {k: m[k] for k in ("id", *_FIELDS)}
+    return {**{k: m[k] for k in ("id", *_FIELDS)}, **stamps(m)}
 
 
 def get_row(conn: Connection, org_id: int):
@@ -85,7 +86,7 @@ def list_all(conn: Connection) -> list[dict]:
         item = present(row)
         item["contact_count"] = row.contact_count
         item["deal_count"] = row.deal_count
-        item["open_pipeline_value"] = row.open_pipeline_value
+        item["open_pipeline_value"] = int(row.open_pipeline_value)  # a decimal on Postgres
         out.append(item)
     return out
 
@@ -97,22 +98,32 @@ def get_detail(conn: Connection, org_id: int, today: date) -> dict:
     return item
 
 
-def create(conn: Connection, data: dict, today: date, now: datetime | None = None) -> dict:
+def create(
+    conn: Connection, data: dict, today: date, by: str | None, now: datetime | None = None
+) -> dict:
     cleaned = rules.validate_organization(data)
     key = rules.name_key(cleaned["name"])
     _check_duplicate(conn, key)
     now = now or utc_now()
     try:
-        result = conn.execute(
-            insert(organizations).values(**cleaned, name_key=key, created_at=now, updated_at=now)
-        )
+        with conn.begin_nested():  # Postgres refuses more queries after an error without this
+            result = conn.execute(
+                insert(organizations).values(
+                    **cleaned,
+                    name_key=key,
+                    created_at=now,
+                    updated_at=now,
+                    created_by=by,
+                    updated_by=by,
+                )
+            )
     except IntegrityError:
         _check_duplicate(conn, key)  # a save that raced this one: report it as a duplicate
         raise
     return present(get_row(conn, inserted_id(result)))
 
 
-def update_org(conn: Connection, org_id: int, changes: dict, today: date) -> dict:
+def update_org(conn: Connection, org_id: int, changes: dict, today: date, by: str | None) -> dict:
     row = get_row(conn, org_id)
     merged = {f: getattr(row, f) for f in _FIELDS}
     merged.update({k: v for k, v in changes.items() if k in _FIELDS})
@@ -120,11 +131,12 @@ def update_org(conn: Connection, org_id: int, changes: dict, today: date) -> dic
     key = rules.name_key(cleaned["name"])
     _check_duplicate(conn, key, own_id=org_id)
     try:
-        conn.execute(
-            update(organizations)
-            .where(organizations.c.id == org_id)
-            .values(**cleaned, name_key=key, updated_at=utc_now())
-        )
+        with conn.begin_nested():
+            conn.execute(
+                update(organizations)
+                .where(organizations.c.id == org_id)
+                .values(**cleaned, name_key=key, updated_at=utc_now(), updated_by=by)
+            )
     except IntegrityError:
         _check_duplicate(conn, key, own_id=org_id)
         raise
@@ -142,7 +154,7 @@ def delete_preview(conn: Connection, org_id: int) -> dict:
     return {"name": row.name, "contacts": n_contacts, "deals": n_deals, "activities": 0}
 
 
-def delete_org(conn: Connection, org_id: int, today: date) -> None:
+def delete_org(conn: Connection, org_id: int, today: date, by: str | None) -> None:
     """Contacts and deals are kept with no organization, each with a note."""
     row = get_row(conn, org_id)
     text = f"Organization {row.name} (deleted)"
@@ -150,16 +162,16 @@ def delete_org(conn: Connection, org_id: int, today: date) -> None:
         conn.execute(
             update(contacts)
             .where(contacts.c.id == c.id)
-            .values(organization_id=None, updated_at=utc_now())
+            .values(organization_id=None, updated_at=utc_now(), updated_by=by)
         )
-        activities_mod.write_deleted_link(conn, text, today, contact_id=c.id)
+        activities_mod.write_deleted_link(conn, text, today, by, contact_id=c.id)
     for d in conn.execute(select(deals.c.id).where(deals.c.organization_id == org_id)).all():
         conn.execute(
             update(deals)
             .where(deals.c.id == d.id)
-            .values(organization_id=None, updated_at=utc_now())
+            .values(organization_id=None, updated_at=utc_now(), updated_by=by)
         )
-        activities_mod.write_deleted_link(conn, text, today, deal_id=d.id)
+        activities_mod.write_deleted_link(conn, text, today, by, deal_id=d.id)
     conn.execute(delete(organizations).where(organizations.c.id == org_id))
 
 
@@ -173,9 +185,11 @@ def list_route():
 
 
 @router.post("/organizations", response_model=OrganizationOut, status_code=201)
-def create_route(body: OrganizationIn, today: date = Depends(get_today)):
+def create_route(
+    body: OrganizationIn, today: date = Depends(get_today), by: str = Depends(signed_in)
+):
     with transaction() as conn:
-        return create(conn, body.model_dump(), today)
+        return create(conn, body.model_dump(), today, by)
 
 
 @router.get("/organizations/{org_id}", response_model=OrganizationDetail)
@@ -185,9 +199,14 @@ def get_route(org_id: int, today: date = Depends(get_today)):
 
 
 @router.patch("/organizations/{org_id}", response_model=OrganizationOut)
-def update_route(org_id: int, body: OrganizationIn, today: date = Depends(get_today)):
+def update_route(
+    org_id: int,
+    body: OrganizationIn,
+    today: date = Depends(get_today),
+    by: str = Depends(signed_in),
+):
     with transaction() as conn:
-        return update_org(conn, org_id, body.model_dump(exclude_unset=True), today)
+        return update_org(conn, org_id, body.model_dump(exclude_unset=True), today, by)
 
 
 @router.get("/organizations/{org_id}/delete-preview", response_model=DeletePreview)
@@ -197,7 +216,7 @@ def preview_route(org_id: int):
 
 
 @router.delete("/organizations/{org_id}", status_code=204)
-def delete_route(org_id: int, today: date = Depends(get_today)):
+def delete_route(org_id: int, today: date = Depends(get_today), by: str = Depends(signed_in)):
     with transaction() as conn:
-        delete_org(conn, org_id, today)
+        delete_org(conn, org_id, today, by)
     return Response(status_code=204)

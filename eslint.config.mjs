@@ -8,6 +8,7 @@ export default tseslint.config(
   {
     ignores: [
       "**/node_modules/**",
+      "frontend/dist/**",
       "frontend/src/api/schema.d.ts",
       "test-results/**",
       "playwright-report/**",
@@ -28,7 +29,7 @@ export default tseslint.config(
     rules: { complexity: ["error", 15] },
   },
   {
-    files: [".claude/hooks/*.mjs"],
+    files: [".claude/hooks/*.mjs", "scripts/*.mjs"],
     languageOptions: { globals: { ...globals.node, Response: "readonly" } },
     rules: { complexity: ["error", 15] },
   },

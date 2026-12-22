@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
 import { keys } from "../../api/keys";
 import type { Contact, Deal } from "../../api/types";
-import { makeEntry, renderWithApp, stubApi } from "../../test-utils";
+import { makeEntry, renderWithApp, stubApi, STAMPS } from "../../test-utils";
 import { ActivityForm } from "./ActivityForm";
 
 // Radix puts pointer-events: none on the page while a dialog is open, which jsdom takes literally.
@@ -12,6 +12,7 @@ const user = () => userEvent.setup({ pointerEventsCheck: 0 });
 afterEach(() => vi.unstubAllGlobals());
 
 const contact = (id: number, name: string): Contact => ({
+  ...STAMPS,
   id,
   name,
   email: null,
@@ -22,6 +23,7 @@ const contact = (id: number, name: string): Contact => ({
   status: "lead",
 });
 const deal = (id: number, name: string): Deal => ({
+  ...STAMPS,
   id,
   name,
   organization_id: 1,

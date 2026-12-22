@@ -4,12 +4,10 @@ import { invalidateAfter, keys } from "../../api/keys";
 import type { Contact, ContactDetail } from "../../api/types";
 import type { ContactFormValues } from "./schema";
 
-/** Pass `enabled: false` to wait, for example until a search box is used. */
-export const useContacts = (options: { enabled?: boolean } = {}) =>
+export const useContacts = () =>
   useQuery({
     queryKey: keys.contacts,
     queryFn: () => get<Contact[]>("/contacts"),
-    enabled: options.enabled ?? true,
   });
 
 export const useContact = (id: number) =>

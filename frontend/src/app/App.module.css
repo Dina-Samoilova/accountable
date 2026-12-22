@@ -3,11 +3,17 @@
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
   height: 100vh;
 }
-.main {
+.content {
   display: flex;
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+}
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
   overflow: auto;
-  padding: 18px 24px 24px;
+  padding: 8px 24px 24px;
 }

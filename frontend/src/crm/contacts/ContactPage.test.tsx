@@ -2,13 +2,16 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import type { ContactDetail } from "../../api/types";
-import { renderWithApp, EmptyTimeline, stubApi } from "../../test-utils";
+import { renderWithApp, EmptyTimeline, stubApi, SAM, STAMPS } from "../../test-utils";
 import { ContactPage } from "./ContactPage";
 
 // Radix puts pointer-events: none on the page while a dialog is open, which jsdom takes literally.
 const user = () => userEvent.setup({ pointerEventsCheck: 0 });
 
 const jane: ContactDetail = {
+  ...STAMPS,
+  updated_by: SAM,
+  updated_at: "2026-02-03T10:00:00Z",
   id: 5,
   name: "Jane Doe",
   email: "jane@example.com",
@@ -19,6 +22,7 @@ const jane: ContactDetail = {
   status: "qualified",
   deals: [
     {
+      ...STAMPS,
       id: 20,
       name: "Platform rollout",
       value: 12000,
@@ -51,6 +55,16 @@ function renderPage(routes: Parameters<typeof stubApi>[0]) {
 }
 
 describe("ContactPage", () => {
+  it("ends the details with who added it and who last changed it", async () => {
+    renderPage({ "GET /contacts/5": { body: jane } });
+    const added = await screen.findByText("Added by");
+    expect(added.closest("div")).toHaveTextContent("Jane Smith, Jan 10, 2026");
+    const changed = screen.getByText("Last changed by").closest("div");
+    expect(changed).toHaveTextContent("Sam Lee, Feb 3, 2026");
+    expect(changed?.parentElement?.lastElementChild).toBe(changed);
+    expect(screen.getByText("Sam Lee")).toHaveAttribute("title", "sam.lee@acme.com");
+  });
+
   it("shows the contact's details and links its organization", async () => {
     renderPage({ "GET /contacts/5": { body: jane } });
     expect(await screen.findByRole("heading", { name: "Jane Doe" })).toBeInTheDocument();

@@ -3,6 +3,17 @@
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
+
+OUT_OF_RANGE = "22003"  # Postgres's code for a number too big for its column
+
+
+class NotSignedIn(Exception):
+    pass
+
+
+class SignInUnavailable(Exception):
+    """Supabase's public keys couldn't be fetched, so nobody's token can be checked."""
 
 
 class RuleError(Exception):
@@ -31,13 +42,41 @@ class ReadOnly(Exception):
         self.message = message
 
 
-def register_handlers(app: FastAPI) -> None:
+def _register_sign_in_handlers(app: FastAPI) -> None:
+    @app.exception_handler(NotSignedIn)
+    async def _not_signed_in(_: Request, exc: NotSignedIn):
+        return JSONResponse(
+            {"message": "Sign in to continue"},
+            status_code=401,
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    @app.exception_handler(SignInUnavailable)
+    async def _unavailable(_: Request, exc: SignInUnavailable):
+        return JSONResponse(
+            {"message": "Signing in can't be checked right now. Try again."}, status_code=503
+        )
+
+
+def _register_too_big_handlers(app: FastAPI) -> None:
+    """An id in the URL too big for the database can't match any record."""
+
     @app.exception_handler(OverflowError)
-    async def _overflow(_: Request, exc: OverflowError):
-        # An id in the URL too big for SQLite can't match any record.
+    async def _sqlite(_: Request, exc: OverflowError):
         if "SQLite INTEGER" in str(exc):
             return JSONResponse({"message": "Not found"}, status_code=404)
         raise exc
+
+    @app.exception_handler(DataError)
+    async def _postgres(_: Request, exc: DataError):
+        if getattr(exc.orig, "sqlstate", None) == OUT_OF_RANGE:
+            return JSONResponse({"message": "Not found"}, status_code=404)
+        raise exc
+
+
+def register_handlers(app: FastAPI) -> None:
+    _register_sign_in_handlers(app)
+    _register_too_big_handlers(app)
 
     @app.exception_handler(RuleError)
     async def _rule(_: Request, exc: RuleError):

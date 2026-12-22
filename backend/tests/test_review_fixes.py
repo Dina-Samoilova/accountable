@@ -2,7 +2,15 @@ import pytest
 
 from backend.crm import contacts as contacts_mod
 from backend.crm import organizations as organizations_mod
-from backend.tests.conftest import TODAY, make_activity, make_contact, make_deal, make_org
+from backend.tests.conftest import (
+    TODAY,
+    add_activities,
+    make_activity,
+    make_contact,
+    make_deal,
+    make_org,
+    sqlite_only,
+)
 
 
 def test_deal_created_as_won_makes_its_lead_a_customer(client):
@@ -59,8 +67,7 @@ def test_a_raced_duplicate_contact_email_is_a_409_not_a_500(client, monkeypatch)
 def test_dashboard_follow_ups_are_capped_at_100(client):
     org = make_org(client)
     deal = make_deal(client, org)
-    for i in range(105):
-        make_activity(client, deal=deal, description=f"Follow {i}", follow_up_date=TODAY)
+    add_activities([{"deal_id": deal["id"], "follow_up_date": TODAY}] * 105)
     assert len(client.get("/api/dashboard").json()["follow_ups"]) == 100
 
 
@@ -72,7 +79,7 @@ def test_deal_timeline_entries_carry_no_label(client):
     assert items and all(i["label"] is None for i in items)
 
 
-def test_ids_too_big_for_sqlite_are_404_or_422_not_500(client):
+def test_ids_too_big_for_the_database_are_404_or_422_not_500(client):
     org = make_org(client)
     assert client.get("/api/deals/99999999999999999999").status_code == 404
     assert client.get("/api/contacts/99999999999999999999/timeline").status_code == 404
@@ -99,12 +106,15 @@ def test_client_date_out_of_range_falls_back_to_utc(client):
         assert client.get("/api/pipeline", headers={"X-Client-Date": value}).status_code == 200
 
 
-def test_a_transaction_holds_the_write_lock_from_its_first_read(client, db_file):
+@sqlite_only
+def test_a_transaction_holds_the_write_lock_from_its_first_read(client):
     import sqlite3
 
     from backend.core import db
 
-    other = sqlite3.connect(db_file, timeout=0, isolation_level=None)
+    path = db.get_engine().url.database
+    assert path is not None
+    other = sqlite3.connect(path, timeout=0, isolation_level=None)
     try:
         with db.transaction() as conn:
             conn.exec_driver_sql("SELECT count(*) FROM deals").scalar()  # a read, no write yet
@@ -133,6 +143,7 @@ def test_true_is_not_a_whole_number_for_value_or_probability(client):
     assert r.status_code == 422
 
 
+@sqlite_only
 def test_reads_do_not_take_the_write_lock(client):
     import sqlite3
 

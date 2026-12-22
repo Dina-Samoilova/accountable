@@ -1,0 +1,22 @@
+# The web service on Render. How it fits together is in docs/specs/architecture.md.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    region: oregon # should be the one nearest the Supabase project. It can't be changed after the service is made
+    branch: main
+    autoDeployTrigger: checksPass # waits for CI, which is the only place the tests run on Postgres
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      # Entered in Render's dashboard, never here
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

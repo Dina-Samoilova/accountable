@@ -1,4 +1,5 @@
 import { todayLocal } from "../lib/dates";
+import { currentToken, endSession } from "./auth";
 
 export class ApiError extends Error {
   status: number;
@@ -54,6 +55,7 @@ function errorFor(status: number, data: ErrorBody): ApiError {
     return new ApiError(409, message, {}, { id: data.id, name: data.name });
   }
   if (status === 404) return new ApiError(404, data?.message ?? "That record was not found.");
+  if (status === 401) return new ApiError(401, "Your session has ended. Sign in again.");
   if (status === 403) return new ApiError(403, data?.message ?? "That can't be changed.");
   return new ApiError(status, "Something went wrong. Try again.");
 }
@@ -62,7 +64,9 @@ export async function apiFetch<T>(
   path: string,
   { method = "GET", body }: Options = {},
 ): Promise<T> {
+  const token = await currentToken();
   const headers: Record<string, string> = { "X-Client-Date": todayLocal() };
+  if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const res = await fetch(`/api${path}`, {
     method,
@@ -71,6 +75,7 @@ export async function apiFetch<T>(
   });
   if (res.ok) return (await readJson(res)) as T;
 
+  if (res.status === 401) await endSession(token);
   throw errorFor(res.status, (await readJson(res)) as ErrorBody);
 }
 

@@ -280,10 +280,10 @@ test("typing in the filter box leaves only the matching cards", async ({ page, a
   await expect(card(page, "Quokka rollout")).toBeVisible();
   const all = await page.getByTestId("card").count();
   expect(all).toBeGreaterThan(5);
-  await page.getByRole("searchbox", { name: "Filter cards" }).fill("QUOKKA");
+  await page.getByRole("searchbox", { name: "Filter deals" }).fill("QUOKKA");
   await expect(page.getByTestId("card")).toHaveCount(1);
   await expect(card(page, "Quokka rollout")).toBeVisible();
-  await page.getByRole("searchbox", { name: "Filter cards" }).fill("");
+  await page.getByRole("searchbox", { name: "Filter deals" }).fill("");
   await expect(page.getByTestId("card")).toHaveCount(all);
 });
 

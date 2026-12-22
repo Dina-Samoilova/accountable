@@ -4,8 +4,12 @@ version = "0.1.0"
 description = "Accountable: a sales CRM"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic>=1.20.1",
     "fastapi>=0.165.1",
+    "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
+    "pyjwt[crypto]>=2.15.1",
+    "python-dotenv>=1.2.4",
     "sqlalchemy>=2.1.9",
     "uvicorn>=0.55.0",
 ]
@@ -36,6 +40,7 @@ select = ["E", "F", "I", "C901"]
 max-complexity = 15
 
 [tool.coverage.run]
+core = "sysmon" # the same figures as the default, and much quicker
 source = ["backend"]
 omit = ["backend/tests/*"]
 

@@ -6,13 +6,17 @@
     <title>Accountable</title>
     <script>
       // Sets the saved mode before the first paint, so a reload never flashes the wrong one.
-      // Mirrors readTheme() in src/lib/theme.ts.
+      // Mirrors readChoice() and apply() in src/lib/theme.ts.
+      let saved = null;
       try {
-        document.documentElement.dataset.theme =
-          localStorage.getItem("accountable-theme") === "dark" ? "dark" : "light";
+        saved = localStorage.getItem("accountable-theme");
       } catch {
-        document.documentElement.dataset.theme = "light";
+        // Storage is blocked: light
       }
+      const isDark =
+        saved === "dark" ||
+        (saved === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
     </script>
     <link
       rel="icon"

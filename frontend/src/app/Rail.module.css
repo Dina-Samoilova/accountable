@@ -46,6 +46,3 @@
 .item:focus-visible {
   outline-color: var(--primary);
 }
-.bottom {
-  margin-top: auto;
-}

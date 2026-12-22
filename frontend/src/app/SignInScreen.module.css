@@ -1,0 +1,37 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 380px;
+  padding: 28px;
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--midnight);
+  font-weight: 700;
+  font-size: 20px;
+}
+.problem {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--alert-tint);
+  color: var(--alert-text);
+}

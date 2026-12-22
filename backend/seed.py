@@ -5,10 +5,22 @@ import random
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import (
+    URL,
+    DateTime,
+    Table,
+    bindparam,
+    delete,
+    false,
+    func,
+    insert,
+    select,
+    true,
+)
 from sqlalchemy.engine import Connection
 
-from backend.core import db
+from backend.core import db, settings
+from backend.core.db import metadata
 from backend.core.today import utc_now, utc_today
 from backend.crm import activities as activities_mod
 from backend.crm import contacts as contacts_mod
@@ -123,16 +135,13 @@ EMAILS = [
 TEXTS = {"note": NOTES, "call": CALLS, "email": EMAILS}
 
 
+# The column that points at each kind of record
+LINKS = {"organizations": "organization_id", "contacts": "contact_id", "deals": "deal_id"}
+
+
 def _at(day: date, hour: int = 10, minute: int = 0) -> datetime:
     """Capped at now, so seeded rows never outrank what the app writes next."""
     return min(datetime.combine(day, time(hour, minute)), utc_now())
-
-
-def is_empty(conn: Connection) -> bool:
-    for table in (organizations, contacts, deals, activities):
-        if conn.execute(select(func.count()).select_from(table)).scalar_one() > 0:
-            return False
-    return True
 
 
 @dataclass
@@ -200,6 +209,7 @@ def _seed_organizations(conn: Connection, today: date, stamp: datetime) -> list[
                 "notes": f"{industry} client." if i % 3 == 0 else None,
             },
             today,
+            by=None,
             now=stamp,
         )["id"]
         for i, (name, industry, site, _short) in enumerate(ORGS)
@@ -234,6 +244,7 @@ def _seed_contacts(
                     "status": status,
                 },
                 today,
+                by=None,
                 now=stamp,
             )["id"]
         )
@@ -272,6 +283,7 @@ def _seed_deals(
                     "close_date": p.close.isoformat(),
                 },
                 today,
+                by=None,
                 now=_at(p.created, 9),
             )["id"]
         )
@@ -307,7 +319,7 @@ def _seed_stage_histories(
         for n in range(1, steps + 1):
             when = p.created + timedelta(days=round(span * n / steps)) if span else p.created
             activities_mod.write_stage_change(
-                conn, deal_id, path[n - 1], path[n], when, now=_at(when, 9 + n)
+                conn, deal_id, path[n - 1], path[n], when, by=None, now=_at(when, 9 + n)
             )
         if p.stage == "won":
             activities_mod.write_status_change(
@@ -317,6 +329,7 @@ def _seed_stage_histories(
                 "customer",
                 f"{p.name} won",
                 p.close,
+                by=None,
                 now=_at(p.close, 14),
             )
 
@@ -349,6 +362,7 @@ def _seed_logged_activities(
                 "done": done,
             },
             today,
+            by=None,
             now=_at(when, rng.randint(8, 17), rng.randint(0, 59)),
         )
 
@@ -402,7 +416,7 @@ def _seed_logged_activities(
             )
 
 
-def seed(conn: Connection, today: date) -> None:
+def _build(conn: Connection, today: date) -> None:
     """The small sample data set. Same output every run for a given date."""
     rng = random.Random(SEED)
     stamp = _at(today - timedelta(days=360), 9)
@@ -414,10 +428,51 @@ def seed(conn: Connection, today: date) -> None:
     _seed_logged_activities(conn, rng, today, plan, deal_ids, contact_ids)
 
 
-def seed_large(conn: Connection, today: date) -> None:
-    """Add the R8 sizes with bulk inserts: 1,000 organizations, 5,000 contacts, 2,000 deals,
-    20,000 activities."""
-    rng = random.Random(SEED + 1)
+def _insert_numbered(conn: Connection, table: Table, rows: list[dict]) -> list[int]:
+    """Insert rows together and give their new ids, in the same order."""
+    query = insert(table).returning(table.c.id, sort_by_parameter_order=True)
+    return list(conn.execute(query, rows).scalars())
+
+
+def _copy(source: Connection, conn: Connection) -> None:
+    """Copy every record, pointing the links at the ids the records get in `conn`."""
+    new_ids: dict[str, dict[int | None, int | None]] = {}
+    for table in (organizations, contacts, deals, activities):
+        old_ids, rows = [], []
+        for record in source.execute(select(table).order_by(table.c.id)).mappings():
+            row = dict(record)
+            old_ids.append(row.pop("id"))
+            for link, ids in new_ids.items():
+                if link in row:
+                    row[link] = ids[row[link]]
+            rows.append(row)
+        numbered = zip(old_ids, _insert_numbered(conn, table, rows))
+        new_ids[LINKS.get(table.name, "")] = {None: None, **dict(numbered)}
+
+
+def seed(conn: Connection, today: date) -> None:
+    """Add the sample data. It is built in memory and copied over in four inserts, because building
+    it takes hundreds of queries, and each one would be a trip over the internet to Supabase."""
+    memory = db.sqlite_engine(URL.create("sqlite"))
+    with memory.begin() as source:
+        metadata.create_all(source)
+        _build(source, today)
+        _copy(source, conn)
+    memory.dispose()
+
+
+def _insert_activities(conn: Connection, rows: list[dict], is_automatic: bool) -> None:
+    """`at` fills both timestamps. Values shared by every row go in the statement and empty columns
+    are left out, which halves the time for 30,000 rows."""
+    at = bindparam("at", type_=DateTime)
+    query = insert(activities).values(
+        is_automatic=true() if is_automatic else false(), created_at=at, updated_at=at
+    )
+    for start in range(0, len(rows), 5000):
+        conn.execute(query, rows[start : start + 5000])
+
+
+def _large_organizations(rng: random.Random, now: datetime) -> list[dict]:
     industries = [
         "Software",
         "Healthcare",
@@ -428,58 +483,43 @@ def seed_large(conn: Connection, today: date) -> None:
         "Education",
         "Energy",
     ]
-    now = _at(today, 8)
-
-    def stamp(day: date) -> datetime:
-        return _at(day, rng.randint(8, 17), rng.randint(0, 59))
-
-    conn.execute(
-        insert(organizations),
-        [
-            {
-                "name": f"Large Org {i:04d}",
-                "name_key": f"large org {i:04d}",
-                "website": f"https://org{i}.example",
-                "industry": rng.choice(industries),
-                "notes": None,
-                "created_at": now,
-                "updated_at": now,
-            }
-            for i in range(1000)
-        ],
-    )
-    org_ids = [
-        r.id
-        for r in conn.execute(
-            select(organizations.c.id).where(organizations.c.name_key.like("large org %"))
-        )
+    return [
+        {
+            "name": f"Large Org {i:04d}",
+            "name_key": f"large org {i:04d}",
+            "website": f"https://org{i}.example",
+            "industry": rng.choice(industries),
+            "created_at": now,
+            "updated_at": now,
+        }
+        for i in range(1000)
     ]
-    conn.execute(
-        insert(contacts),
-        [
-            {
-                "name": f"Contact {i:04d}",
-                "email": f"contact{i}@large.example",
-                "email_key": f"contact{i}@large.example",
-                "phone": f"555-{i:04d}",
-                "job_title": rng.choice(["Manager", "Director", "Buyer", "CEO", None]),
-                "organization_id": rng.choice(org_ids),
-                "status": rng.choice(rules.STATUSES),
-                "created_at": now,
-                "updated_at": now,
-            }
-            for i in range(5000)
-        ],
-    )
-    contact_ids = [
-        r.id
-        for r in conn.execute(
-            select(contacts.c.id).where(contacts.c.email_key.like("%@large.example"))
-        )
+
+
+def _large_contacts(rng: random.Random, now: datetime, org_ids: list[int]) -> list[dict]:
+    return [
+        {
+            "name": f"Contact {i:04d}",
+            "name_key": f"contact {i:04d}",
+            "email": f"contact{i}@large.example",
+            "email_key": f"contact{i}@large.example",
+            "phone": f"555-{i:04d}",
+            "job_title": rng.choice(["Manager", "Director", "Buyer", "CEO", None]),
+            "organization_id": rng.choice(org_ids),
+            "status": rng.choice(rules.STATUSES),
+            "created_at": now,
+            "updated_at": now,
+        }
+        for i in range(5000)
     ]
+
+
+def _large_deals(
+    rng: random.Random, today: date, org_ids: list[int], contact_ids: list[int]
+) -> list[dict]:
     weights = [8, 7, 6, 5, 44, 30]
-    deal_rows, plan = [], []
     positions = {s: 0 for s in rules.STAGES}
+    rows = []
     for i in range(2000):
         stage = rng.choices(rules.STAGES, weights)[0]
         if stage in rules.CLOSED_STAGES:
@@ -488,9 +528,10 @@ def seed_large(conn: Connection, today: date) -> None:
             close = today + timedelta(days=rng.randint(-30, 150))
         created = min(close - timedelta(days=rng.randint(20, 120)), today - timedelta(days=1))
         positions[stage] += 1
-        deal_rows.append(
+        rows.append(
             {
                 "name": f"Large deal {i:04d}",
+                "name_key": f"large deal {i:04d}",
                 "organization_id": rng.choice(org_ids),
                 "contact_id": rng.choice(contact_ids),
                 "stage": stage,
@@ -502,19 +543,15 @@ def seed_large(conn: Connection, today: date) -> None:
                 "updated_at": _at(created, 9),
             }
         )
-        plan.append((stage, created, close))
-    conn.execute(insert(deals), deal_rows)
-    large_deals = [
-        r.id
-        for r in conn.execute(
-            select(deals.c.id).where(deals.c.name.like("Large deal %")).order_by(deals.c.id)
-        )
-    ]
+    return rows
 
+
+def _large_stage_changes(
+    rng: random.Random, today: date, deal_ids: list[int], deal_rows: list[dict]
+) -> list[dict]:
     rows = []
-    for deal_id, (stage, created, close) in zip(large_deals, plan):
-        if stage == "new":
-            continue
+    for deal_id, deal in zip(deal_ids, deal_rows):
+        stage, close, created = deal["stage"], deal["close_date"], deal["created_at"].date()
         if stage == "won":
             path, end = rules.OPEN_STAGES + ["won"], close
         elif stage == "lost":
@@ -526,75 +563,119 @@ def seed_large(conn: Connection, today: date) -> None:
         span = max((end - created).days, 0)
         for n in range(1, steps + 1):
             when = created + timedelta(days=round(span * n / steps))
-            at = _at(when, 9 + n)
+            old, new = path[n - 1], path[n]
             rows.append(
                 {
                     "kind": "stage_change",
-                    "contact_id": None,
                     "deal_id": deal_id,
-                    "description": "Moved from "
-                    f"{rules.STAGE_LABELS[path[n - 1]]} to {rules.STAGE_LABELS[path[n]]}",
+                    "description": f"Moved from {rules.STAGE_LABELS[old]} "
+                    f"to {rules.STAGE_LABELS[new]}",
                     "date": when,
-                    "follow_up_date": None,
-                    "done": False,
-                    "from_value": path[n - 1],
-                    "to_value": path[n],
-                    "is_automatic": True,
-                    "created_at": at,
-                    "updated_at": at,
+                    "from_value": old,
+                    "to_value": new,
+                    "at": _at(when, 9 + n),
                 }
             )
-    for _ in range(20000):
-        kind = rng.choice(["note", "call", "email"])
-        when = today - timedelta(days=rng.randint(0, 420))
-        follow = when + timedelta(days=rng.randint(1, 14)) if rng.random() < 0.08 else None
-        on_contact = rng.random() < 0.5
-        at = stamp(when)
+    return rows
+
+
+def _large_logged(rng: random.Random, today: date, link: str, ids: list[int]) -> list[dict]:
+    """10,000 logged activities on the contacts or the deals in `ids`."""
+    size = 10_000
+    latest = utc_now()
+    midnight = datetime.combine(today, time())
+    picks = zip(
+        rng.choices(rules.LOGGED_KINDS, k=size),
+        rng.choices(ids, k=size),
+        rng.choices(range(420), k=size),  # days ago
+        rng.choices(range(8 * 60, 18 * 60), k=size),  # minutes into the day
+        rng.choices([None, *range(1, 15)], [0.92] + [0.08 / 14] * 14, k=size),  # days to follow up
+    )
+    rows = []
+    for kind, linked_id, days_ago, minutes, days_later in picks:
+        when = today - timedelta(days=days_ago)
+        follow_up = when + timedelta(days=days_later) if days_later else None
+        is_past = follow_up is not None and follow_up < today
         rows.append(
             {
                 "kind": kind,
-                "contact_id": rng.choice(contact_ids) if on_contact else None,
-                "deal_id": None if on_contact else rng.choice(large_deals),
+                link: linked_id,
                 "description": rng.choice(TEXTS[kind]),
                 "date": when,
-                "follow_up_date": follow,
-                "done": bool(follow and follow < today and rng.random() < 0.8),
-                "from_value": None,
-                "to_value": None,
-                "is_automatic": False,
-                "created_at": at,
-                "updated_at": at,
+                "follow_up_date": follow_up,
+                "done": is_past and rng.random() < 0.8,
+                "at": min(midnight + timedelta(days=-days_ago, minutes=minutes), latest),
             }
         )
-    for start in range(0, len(rows), 5000):
-        conn.execute(insert(activities), rows[start : start + 5000])
+    return rows
+
+
+def seed_large(conn: Connection, today: date) -> None:
+    """Add the R8 sizes: 1,000 organizations, 5,000 contacts, 2,000 deals, 20,000 activities."""
+    rng = random.Random(SEED + 1)
+    now = _at(today, 8)
+    org_ids = _insert_large(conn, organizations, _large_organizations(rng, now))
+    contact_ids = _insert_large(conn, contacts, _large_contacts(rng, now, org_ids))
+    deal_rows = _large_deals(rng, today, org_ids, contact_ids)
+    deal_ids = _insert_large(conn, deals, deal_rows)
+    _insert_activities(conn, _large_stage_changes(rng, today, deal_ids, deal_rows), True)
+    _insert_activities(conn, _large_logged(rng, today, "contact_id", contact_ids), False)
+    _insert_activities(conn, _large_logged(rng, today, "deal_id", deal_ids), False)
+
+
+def _insert_large(conn: Connection, table: Table, rows: list[dict]) -> list[int]:
+    """Quicker than _insert_numbered on SQLite. The caller holds the write lock, so the new ids are
+    the highest ones, in order."""
+    conn.execute(insert(table), rows)
+    newest = select(table.c.id).order_by(table.c.id.desc()).limit(len(rows))
+    return list(conn.execute(newest).scalars())[::-1]
+
+
+def _empty(conn: Connection) -> None:
+    for table in reversed(metadata.sorted_tables):
+        conn.execute(delete(table))
 
 
 def reset(today: date | None = None, large: bool = False) -> None:
-    """Drop everything and load the sample data."""
+    """Replace every record with the sample data, in one transaction."""
     today = today or utc_today()
-    db.drop_all()
-    db.create_all()
     with db.transaction() as conn:
+        db.migrate(conn)
+        _empty(conn)
         seed(conn, today)
         if large:
             seed_large(conn, today)
 
 
-def main() -> None:
+def _confirmed(url: URL) -> bool:
+    """Names the database, never its password, and asks. No answer means no."""
+    print(f"Database: {url.database} on {url.host or 'this computer'}")
+    print("Everyone's records in it will be wiped and replaced with the sample data.")
+    try:
+        return input("Type wipe to go ahead: ").strip() == "wipe"
+    except EOFError:
+        return False
+
+
+def main(arguments: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Reset the database to the sample data")
     parser.add_argument(
         "--large", action="store_true", help="also add the large performance data set"
     )
-    args = parser.parse_args()
-    engine = db.init_engine()
+    args = parser.parse_args(arguments)
+    url = settings.database_url()
+    if not _confirmed(url):
+        print("Stopped. Nothing was changed.")
+        return
+    db.init_engine(url)
     reset(large=args.large)
-    with db.transaction() as conn:
+    with db.transaction(readonly=True) as conn:
         counts = {
             t.name: conn.execute(select(func.count()).select_from(t)).scalar_one()
             for t in (organizations, contacts, deals, activities)
         }
-    print(f"Database reset: {engine.url.database}")
+    db.dispose_engine()
+    print("Database reset")
     print(", ".join(f"{n} {name}" for name, n in counts.items()))
 
 

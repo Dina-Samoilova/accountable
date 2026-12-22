@@ -16,11 +16,11 @@ test("add, search, sort, edit, and check after a reload", async ({ page, api }) 
   await dialog.getByRole("button", { name: "Save" }).click();
   await expectToast(page, "Contact saved");
 
-  await page.getByRole("searchbox", { name: "Search" }).fill("zimmerman");
+  await page.getByRole("searchbox", { name: "Filter contacts" }).fill("zimmerman");
   await expect(page.getByRole("table", { name: "Contacts" }).getByRole("row")).toHaveCount(2);
-  await page.getByRole("searchbox", { name: "Search" }).fill("keystone logistics buyer");
+  await page.getByRole("searchbox", { name: "Filter contacts" }).fill("keystone logistics buyer");
   await expect(page.getByRole("row").filter({ hasText: "Zoe Zimmerman" })).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search" }).fill("");
+  await page.getByRole("searchbox", { name: "Filter contacts" }).fill("");
 
   await sortBy(page, "Name", "descending");
   expect((await rowNames(page, "Contacts"))[0]).toBe("Zoe Zimmerman");
@@ -37,7 +37,7 @@ test("add, search, sort, edit, and check after a reload", async ({ page, api }) 
   await expect(edit).toBeHidden();
 
   await page.reload();
-  await page.getByRole("searchbox", { name: "Search" }).fill("Zoe");
+  await page.getByRole("searchbox", { name: "Filter contacts" }).fill("Zoe");
   const row = page.getByRole("row").filter({ hasText: "Zoe Zimmerman" });
   await expect(row).toContainText("Head of Buying");
   await expect(row).toContainText("Customer");

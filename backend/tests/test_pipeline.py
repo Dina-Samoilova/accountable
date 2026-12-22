@@ -1,4 +1,4 @@
-from backend.tests.conftest import make_deal, make_org
+from backend.tests.conftest import add_deals, make_deal, make_org
 
 
 def board(client, **params):
@@ -87,3 +87,12 @@ def test_cards_are_ordered_by_position_and_carry_names_and_late(client):
 
 def test_bad_closed_days_is_422(client):
     assert client.get("/api/pipeline", params={"closed_days": "abc"}).status_code == 422
+
+
+def test_totals_stay_exact_above_the_32_bit_limit(client):
+    org = make_org(client)
+    add_deals(org, [f"Big {i}" for i in range(40)], stage="proposal", value=99_999_999)
+    board = client.get("/api/pipeline").json()
+    column = next(c for c in board["columns"] if c["stage"] == "proposal")
+    assert column["total"] == board["open_value"] == 40 * 99_999_999
+    assert column["expected"] == board["expected_revenue"] == 1_999_999_980

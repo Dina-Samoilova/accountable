@@ -3,13 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { keys } from "../../api/keys";
 import type { OrganizationListItem } from "../../api/types";
-import { renderWithApp, stubApi } from "../../test-utils";
+import { renderWithApp, stubApi, STAMPS } from "../../test-utils";
 import { OrganizationsList } from "./OrganizationsList";
 
 // Radix puts pointer-events: none on the page while a dialog is open, which jsdom takes literally.
 const user = () => userEvent.setup({ pointerEventsCheck: 0 });
 
 const org = (id: number, name: string, industry: string | null): OrganizationListItem => ({
+  ...STAMPS,
   id,
   name,
   website: null,
@@ -53,7 +54,7 @@ describe("OrganizationsList", () => {
 
   it("narrows the list as you search", async () => {
     renderList();
-    await user().type(screen.getByRole("searchbox"), "harbor");
+    await user().type(screen.getByRole("searchbox", { name: "Filter organizations" }), "harbor");
     expect(screen.getByText("Harbor Health")).toBeInTheDocument();
     expect(screen.queryByText("Acme")).not.toBeInTheDocument();
   });

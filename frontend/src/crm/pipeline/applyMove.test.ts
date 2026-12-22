@@ -6,6 +6,7 @@ import {
   neighbours,
   positionBetween,
 } from "./applyMove";
+import { STAMPS } from "../../test-utils";
 
 const TODAY = "2026-12-04";
 
@@ -24,6 +25,7 @@ function deal(stage: Stage, over: Partial<Deal> = {}): Deal {
     probability: { new: 5, qualified: 20, proposal: 50, negotiation: 70, won: 100, lost: 0 }[stage],
     close_date: "2027-01-15",
     position: id,
+    ...STAMPS,
     late: false,
     ...over,
   };

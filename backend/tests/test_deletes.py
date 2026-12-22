@@ -126,7 +126,7 @@ def test_a_failure_part_way_leaves_everything_unchanged(client, monkeypatch):
     monkeypatch.setattr(activities_mod, "write_deleted_link", flaky)
     with pytest.raises(RuntimeError):
         with db.transaction() as conn:
-            organizations_mod.delete_org(conn, org["id"], date(2026, 6, 15))
+            organizations_mod.delete_org(conn, org["id"], date(2026, 6, 15), by=None)
     with db.transaction() as conn:
         assert conn.execute(select(func.count()).select_from(organizations)).scalar_one() == 1
         assert (

@@ -77,7 +77,7 @@ export function OrganizationsList() {
   return (
     <>
       <PageHeader title="Organizations" hint={data ? `${data.length} companies` : undefined}>
-        <SearchBox value={query} onChange={setQuery} />
+        <SearchBox value={query} onChange={setQuery} label="Filter organizations" />
         <Button variant="primary" icon={<Plus size={16} />} onClick={() => setAdding(true)}>
           Add organization
         </Button>

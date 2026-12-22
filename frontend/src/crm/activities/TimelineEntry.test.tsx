@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import type { TimelineEntry as Entry } from "../../api/types";
-import { makeEntry as entry, renderWithApp } from "../../test-utils";
+import { SAM, makeEntry as entry, renderWithApp } from "../../test-utils";
 import { TimelineEntry } from "./TimelineEntry";
 
 function setup(e: Entry) {
@@ -80,6 +80,30 @@ describe("TimelineEntry, a logged activity", () => {
     await userEvent.click(screen.getByRole("button", { name: /Actions for call/ }));
     await userEvent.click(await screen.findByRole("menuitem", { name: "Delete" }));
     expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
+  });
+});
+
+describe("TimelineEntry, who did it", () => {
+  it("shows who added it, with the email on hover, and nothing more when nobody else changed it", () => {
+    setup(entry());
+    expect(screen.getByText("Jane Smith")).toHaveAttribute("title", "jane.smith@acme.com");
+    expect(screen.queryByText(/changed by/)).not.toBeInTheDocument();
+  });
+
+  it("also says who changed it when that was someone else", () => {
+    setup(entry({ updated_by: SAM }));
+    expect(screen.getByText("Jane Smith")).toBeInTheDocument();
+    expect(screen.getByText(/changed by/)).toHaveTextContent("changed by Sam Lee");
+  });
+
+  it("tells apart two people with the same name", () => {
+    setup(entry({ updated_by: { name: "Jane Smith", email: "jane.smith@other.com" } }));
+    expect(screen.getByText(/changed by/)).toHaveTextContent("changed by Jane Smith");
+  });
+
+  it("shows who caused an automatic entry", () => {
+    setup(entry({ kind: "stage_change", is_automatic: true, created_by: SAM, updated_by: SAM }));
+    expect(screen.getByText("Sam Lee")).toBeInTheDocument();
   });
 });
 

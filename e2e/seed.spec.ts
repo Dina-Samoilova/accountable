@@ -6,8 +6,9 @@ import { expect, test } from "@playwright/test";
 // Runs last (alphabetical order). It uses a database file of its own, so it can't touch the app under test.
 const DB = path.resolve("test-results", "seed-spec.db");
 const env = { ...process.env, ACCOUNTABLE_DB: DB };
-const run = (cmd: string, args: string[]) =>
+const run = (cmd: string, args: string[], input?: string) =>
   execFileSync(cmd, args, {
+    input,
     env,
     cwd: process.cwd(),
     encoding: "utf8",
@@ -22,9 +23,11 @@ const counts = () =>
     "import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);print(*[c.execute(f'select count(*) from {t}').fetchone()[0] for t in ('organizations','contacts','deals')])",
   );
 
-test("npm run seed brings back the sample data after a change", () => {
+const seed = (answer: string) => run("npm", ["run", "seed"], `${answer}\n`);
+
+test("npm run seed brings back the sample data, only once wipe is typed", () => {
   fs.rmSync(DB, { force: true });
-  expect(run("npm", ["run", "seed"])).toContain("Database reset");
+  expect(seed("wipe")).toContain("Database reset");
   expect(counts()).toBe("10 25 30");
 
   python(
@@ -32,6 +35,9 @@ test("npm run seed brings back the sample data after a change", () => {
   );
   expect(counts()).toBe("11 25 0");
 
-  run("npm", ["run", "seed"]);
+  expect(seed("yes")).toContain("Nothing was changed");
+  expect(counts()).toBe("11 25 0");
+
+  seed("wipe");
   expect(counts()).toBe("10 25 30");
 });

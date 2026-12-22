@@ -24,11 +24,18 @@ def add_deal(conn, org_id, name, stage, value, close, created, path=(), contact_
             "close_date": close,
         },
         D(TODAY),
+        by=None,
         now=datetime.combine(D(created), datetime.min.time()),
     )
     for i in range(1, len(path)):
         activities_mod.write_stage_change(
-            conn, deal["id"], path[i - 1], path[i], D(created), now=datetime(2026, 1, 1, 9 + i)
+            conn,
+            deal["id"],
+            path[i - 1],
+            path[i],
+            D(created),
+            by=None,
+            now=datetime(2026, 1, 1, 9 + i),
         )
     return deal
 
@@ -203,3 +210,23 @@ def test_recent_activity_is_the_latest_10_by_saved_time(client):
     assert len(items) == 10
     assert items[0]["kind"] == "stage_change" and items[0]["label"] == d["name"]
     assert [i["id"] for i in items[1:]] == list(reversed(ids))[:9]
+
+
+def test_totals_stay_exact_above_the_32_bit_limit(client):
+    org = make_org(client)
+    with db.transaction() as conn:
+        for i in range(40):
+            add_deal(
+                conn, org["id"], f"B{i}", "negotiation", 99_999_999, "2026-07-01", "2026-01-01"
+            )
+        for i in range(30):
+            add_deal(conn, org["id"], f"W{i}", "won", 99_999_999, "2026-06-01", "2026-01-01")
+    data = client.get("/api/dashboard").json()
+    assert data["headline"]["open_value"] == 40 * 99_999_999
+    assert data["headline"]["expected_revenue"] == 2_799_999_972
+    assert data["headline"]["won_this_month"] == 30 * 99_999_999
+    assert data["pipeline"][3]["value"] == 40 * 99_999_999
+    assert data["months"][-1]["revenue"] == 30 * 99_999_999
+    assert data["funnel"][0]["value"] == 70 * 99_999_999
+    listed = client.get("/api/organizations").json()[0]
+    assert listed["open_pipeline_value"] == 40 * 99_999_999

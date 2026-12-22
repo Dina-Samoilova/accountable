@@ -1,5 +1,5 @@
 from backend.crm import deals as deals_mod
-from backend.tests.conftest import make_deal, make_org
+from backend.tests.conftest import add_deals, make_deal, make_org
 
 
 def column(client, stage):
@@ -71,7 +71,7 @@ def test_renumbers_after_60_drops_in_one_gap_and_keeps_order(client):
     make_deal(client, org, name="Bottom", stage="qualified")
     # bottom was created last so it is above `top`; define upper/lower from the board
     upper, lower = column(client, "qualified")[0], column(client, "qualified")[1]
-    movers = [make_deal(client, org, name=f"M{i:02d}", stage="new") for i in range(60)]
+    movers = add_deals(org, [f"M{i:02d}" for i in range(60)])
     dropped, below = [], lower
     for m in movers:
         move(

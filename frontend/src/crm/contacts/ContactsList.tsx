@@ -108,7 +108,7 @@ export function ContactsList() {
   return (
     <>
       <PageHeader title="Contacts" hint={data ? `${data.length} people` : undefined}>
-        <SearchBox value={query} onChange={setQuery} />
+        <SearchBox value={query} onChange={setQuery} label="Filter contacts" />
         <Button variant="primary" icon={<Plus size={16} />} onClick={() => setAdding(true)}>
           Add contact
         </Button>

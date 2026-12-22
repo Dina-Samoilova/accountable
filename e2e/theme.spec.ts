@@ -19,61 +19,79 @@ function brightness(css: string): number {
 
 const pageBackground = (page: Page) => backgroundOf(page.locator("body"));
 
-const toLight = (page: Page) => page.getByRole("button", { name: "Switch to light mode" });
-const toDark = (page: Page) => page.getByRole("button", { name: "Switch to dark mode" });
+type Theme = "Light" | "Dark" | "System";
 
-async function goDark(page: Page) {
-  await toDark(page).click();
-  await expect(toLight(page)).toBeVisible();
+const openMenu = (page: Page) => page.getByRole("button", { name: /^Account menu/ }).click();
+
+async function choose(page: Page, theme: Theme) {
+  await openMenu(page);
+  await page.getByRole("menuitemradio", { name: theme }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
 }
 
-test("starts in light mode", async ({ page }) => {
+async function expectChosen(page: Page, theme: Theme) {
+  await openMenu(page);
+  await expect(page.getByRole("menuitemradio", { name: theme })).toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
+
+test("starts in light mode, whatever the device is set to", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await expect(toDark(page)).toBeVisible();
-  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+  await expectChosen(page, "Light");
   expect(await pageBackground(page)).toBe(LIGHT_PAGE);
 });
 
-test("the toggle switches the mode", async ({ page }) => {
+test("Dark is kept after a reload, and Light brings it back", async ({ page }) => {
   await page.goto("/");
-  await goDark(page);
+  await choose(page, "Dark");
   expect(await pageBackground(page)).toBe(DARK_PAGE);
   expect(await backgroundOf(page.locator("main section").first())).toBe(DARK_PANEL);
-});
-
-test("the choice is remembered after a reload", async ({ page }) => {
-  await page.goto("/");
-  await goDark(page);
   await page.reload();
-  await expect(toLight(page)).toBeVisible();
+  await expectChosen(page, "Dark");
   expect(await pageBackground(page)).toBe(DARK_PAGE);
 
-  await toLight(page).click();
+  await choose(page, "Light");
   await page.reload();
-  await expect(toDark(page)).toBeVisible();
+  await expectChosen(page, "Light");
   expect(await pageBackground(page)).toBe(LIGHT_PAGE);
 });
 
-test("dark mode and the toggle stay on every page", async ({ page }) => {
+test("System follows the device when it changes", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await goDark(page);
+  await choose(page, "System");
+  await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(() => pageBackground(page)).toBe(LIGHT_PAGE);
+
+  await page.reload();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => pageBackground(page)).toBe(DARK_PAGE);
+  await expectChosen(page, "System");
+});
+
+test("dark mode and the menu stay on every page", async ({ page }) => {
+  await page.goto("/");
+  await choose(page, "Dark");
 
   for (const section of ["Orgs", "Contacts", "Deals", "Pipeline"]) {
     await page.getByRole("link", { name: section }).click();
-    await expect(toLight(page), section).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Account menu/ }), section).toBeVisible();
     expect(await pageBackground(page), section).toBe(DARK_PAGE);
   }
 
   await page.getByRole("link", { name: "Orgs" }).click();
   await page.getByRole("row").nth(1).click();
   await expect(page).toHaveURL(/\/organizations\/\d+/);
-  await expect(toLight(page)).toBeVisible();
+  await expectChosen(page, "Dark");
   expect(await pageBackground(page)).toBe(DARK_PAGE);
 });
 
 test("dialogs and messages follow the mode", async ({ page }) => {
   await page.goto("/deals");
-  await goDark(page);
+  await choose(page, "Dark");
 
   await page.getByRole("button", { name: "Add deal" }).click();
   const dialog = page.getByRole("dialog", { name: "Add deal" });
@@ -90,7 +108,7 @@ test("dialogs and messages follow the mode", async ({ page }) => {
 
 test("the delete dialog follows the mode", async ({ page }) => {
   await page.goto("/organizations");
-  await goDark(page);
+  await choose(page, "Dark");
 
   await openRowMenu(page, "Ironbridge Manufacturing", "Delete");
   const dialog = page.getByRole("dialog", { name: /^Delete / });
@@ -101,7 +119,7 @@ test("the delete dialog follows the mode", async ({ page }) => {
 test("the reopen dialog follows the mode", async ({ page, api }) => {
   const won = must((await get(api, "/pipeline")).columns.find((c) => c.stage === "won")).cards[0];
   await page.goto("/pipeline");
-  await goDark(page);
+  await choose(page, "Dark");
 
   // Not by role: Radix hides the page from the accessibility tree while a dialog is open
   const target = page.locator('section[data-stage="qualified"]').getByTestId("card").first();
@@ -111,13 +129,18 @@ test("the reopen dialog follows the mode", async ({ page, api }) => {
   expect(brightness(await backgroundOf(dialog))).toBeLessThan(0.4);
 });
 
-test("the saved mode is on the page before the app has rendered", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("accountable-theme", "dark"));
-  // With the app's script replaced by an empty one, only the script in index.html can have set the mode
-  await page.route("**/src/app/main.tsx*", (route) =>
-    route.fulfill({ contentType: "text/javascript", body: "" }),
-  );
-  await page.goto("/", { waitUntil: "domcontentloaded" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("#root")).toBeEmpty();
-});
+for (const saved of ["dark", "system"]) {
+  test(`with ${saved} saved, the mode is on the page before the app has rendered`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.addInitScript((theme) => localStorage.setItem("accountable-theme", theme), saved);
+    // With the app's script replaced by an empty one, only the script in index.html can have set the mode
+    await page.route("**/src/app/main.tsx*", (route) =>
+      route.fulfill({ contentType: "text/javascript", body: "" }),
+    );
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("#root")).toBeEmpty();
+  });
+}

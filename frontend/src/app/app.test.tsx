@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { renderWithApp } from "../test-utils";
@@ -33,6 +33,9 @@ describe("App", () => {
   it.each(routes)("shows the right page at %s", (route, text) => {
     renderWithApp(<App />, undefined, route);
     expect(screen.getByText(text)).toBeInTheDocument();
+    const bar = within(screen.getByRole("banner"));
+    expect(bar.getByPlaceholderText("Find an organization, contact or deal")).toBeInTheDocument();
+    expect(bar.getByRole("button", { name: /^Account menu/ })).toBeInTheDocument();
   });
 
   it("explains an unknown address and links back to the dashboard", async () => {

@@ -14,7 +14,9 @@ import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { App } from "./App";
+import { startTheme } from "../lib/theme";
 import { queryClient } from "./queryClient";
+import { SessionGate } from "./SessionGate";
 
 // Sonner reads these variables, so messages follow the mode through the tokens
 const TOAST_COLORS = {
@@ -23,12 +25,16 @@ const TOAST_COLORS = {
   "--normal-border": "var(--line)",
 } as CSSProperties;
 
+startTheme();
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider delayDuration={150}>
         <BrowserRouter>
-          <App />
+          <SessionGate>
+            <App />
+          </SessionGate>
         </BrowserRouter>
       </TooltipProvider>
       <Toaster position="bottom-right" style={TOAST_COLORS} />

@@ -17,7 +17,7 @@ Who can use Accountable, how they sign in, the user menu, and how each record sh
 ## R11. Who added and changed a record
 
 - R11.1 Each organization, contact, deal and activity records who added it and who last changed it.
-- R11.2 "Last changed" moves whenever the record's `updated_at` does. That covers saving a form, moving a card on the pipeline, marking a follow-up done, and changes the app makes as a result of someone's action, such as winning a deal making its contact a Customer.
+- R11.2 "Last changed" moves whenever the record's `updated_at` does. That covers saving a form, moving a card to another stage on the pipeline, marking a follow-up done, and changes the app makes as a result of someone's action, such as winning a deal making its contact a Customer. Reordering cards within a column changes neither.
 - R11.3 An automatic entry shows the person whose action caused it.
 - R11.4 The sample data shows "Sample data" as who added it and who last changed it. Once someone edits a sample record, it shows them as the last to change it, and still "Sample data" as who added it.
 - R11.5 Names come from the email address. The part before the `@` is split at dots, hyphens and underscores, and each word gets a capital letter. The initials are the first letters of the first and last words, or one letter when there is one word.

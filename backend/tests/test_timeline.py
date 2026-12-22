@@ -1,4 +1,10 @@
-from backend.tests.conftest import make_activity, make_contact, make_deal, make_org
+from backend.tests.conftest import (
+    add_activities,
+    make_activity,
+    make_contact,
+    make_deal,
+    make_org,
+)
 
 
 def tl(client, kind, id, cursor=None):
@@ -92,14 +98,13 @@ def test_cursor_paging_returns_every_entry_once(client):
     c = make_contact(client)
     org = make_org(client)
     d = make_deal(client, org, contact=c)
-    made = []
-    for i in range(120):
-        day = f"2026-05-{(i % 20) + 1:02d}"
-        made.append(
-            make_activity(
-                client, contact=c if i % 2 else None, deal=None if i % 2 else d, date=day
-            )["id"]
+    links = [{"deal_id": d["id"]}, {"contact_id": c["id"]}]
+    made = [
+        entry["id"]
+        for entry in add_activities(
+            [{**links[i % 2], "date": f"2026-05-{(i % 20) + 1:02d}"} for i in range(120)]
         )
+    ]
     seen, cursor, pages = [], None, 0
     while True:
         page = tl(client, "contacts", c["id"], cursor)

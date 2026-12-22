@@ -45,7 +45,7 @@ test("deleting an organization shows the counts, keeps its deals with 'No organi
   await expect(page.getByRole("row").filter({ hasText: "Doomed Org" })).toHaveCount(0);
 
   await page.goto("/deals");
-  await page.getByRole("searchbox", { name: "Search" }).fill("doomed deal");
+  await page.getByRole("searchbox", { name: "Filter deals" }).fill("doomed deal");
   await expect(page.getByRole("row").filter({ hasText: "Doomed deal" }).first()).toContainText(
     "No organization",
   );

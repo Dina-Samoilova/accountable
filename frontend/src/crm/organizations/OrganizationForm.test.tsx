@@ -1,11 +1,12 @@
 import { screen } from "@testing-library/react";
 import { keys } from "../../api/keys";
 import type { OrganizationListItem } from "../../api/types";
-import { renderWithApp } from "../../test-utils";
+import { renderWithApp, STAMPS } from "../../test-utils";
 import { OrganizationForm, industrySuggestions } from "./OrganizationForm";
 
 function org(id: number, industry: string | null): OrganizationListItem {
   return {
+    ...STAMPS,
     id,
     name: `Org ${id}`,
     website: null,

@@ -70,3 +70,8 @@ def test_half_up_rounding():
     assert rules.whole_dollars_half_up(149) == 1
     assert rules.whole_dollars_half_up(250) == 3
     assert rules.whole_dollars_half_up(0) == 0
+
+
+def test_a_zero_byte_is_dropped_because_postgres_cannot_store_it():
+    assert rules.clean("Ac\x00me") == "Acme"
+    assert rules.clean("\x00") is None

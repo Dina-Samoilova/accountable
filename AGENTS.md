@@ -21,11 +21,15 @@ When a change alters what the product does, update every file in `docs/specs/` i
 
 `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes the formatting.
 
-CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on every push. It leaves out the end-to-end tests, so run `npm run check` on your own computer before each merge.
+CI (`.github/workflows/ci.yml`) runs two jobs on every push: `npm run check:quick`, and the backend tests on Postgres (`npm run test:postgres`), which is the only place they run on the database the app really uses. It leaves out the end-to-end tests, so run `npm run check` on your own computer before each merge, and wait for CI too.
+
+`npm run dev`, `npm start` and `npm run seed` work on the team's live database on Supabase. To try something out, use `npm run dev:test`, which has made-up people and a database of its own.
 
 ## Testing
 
 `npm test` runs the backend (pytest), frontend (Vitest) and end-to-end (Playwright) tests, and fails if any fail. Run it before finishing work.
+
+Vitest files share loaded modules (`isolate: false`), so what one file does to a module can break another. Replace a function of our own with `vi.spyOn`, which is undone after each test, and not with `vi.mock`. A file that leaves state in a module ends with `afterAll(() => vi.resetModules())`.
 
 ## Deploy
 

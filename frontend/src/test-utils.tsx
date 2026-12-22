@@ -4,7 +4,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
-import type { Dashboard, Deal, Pipeline, Stage, TimelineEntry } from "./api/types";
+import type { Dashboard, Deal, Person, Pipeline, Stage, TimelineEntry } from "./api/types";
 
 /** Renders with a query cache, router and tooltip provider. Seed the cache with `seed`. */
 export function renderWithApp(ui: ReactElement, seed?: (qc: QueryClient) => void, route = "/") {
@@ -91,7 +91,35 @@ export function stubLayout(height = 900, width = 1200) {
   });
 }
 
+/** jsdom has no matchMedia. Stands in for a device whose light or dark setting a test can change. */
+export function stubDevice(isDark: boolean) {
+  const followers = new Set<() => void>();
+  const query = {
+    matches: isDark,
+    addEventListener: (_event: string, follow: () => void) => followers.add(follow),
+    removeEventListener: (_event: string, follow: () => void) => followers.delete(follow),
+  };
+  vi.stubGlobal("matchMedia", () => query);
+  return {
+    change(isNowDark: boolean) {
+      query.matches = isNowDark;
+      followers.forEach((follow) => follow());
+    },
+  };
+}
+
 export const STAGE_ORDER: Stage[] = ["new", "qualified", "proposal", "negotiation", "won", "lost"];
+
+export const JANE: Person = { name: "Jane Smith", email: "jane.smith@acme.com" };
+export const SAM: Person = { name: "Sam Lee", email: "sam.lee@acme.com" };
+
+/** Who added and last changed a record, and when: what every record from the API carries. */
+export const STAMPS = {
+  created_by: JANE,
+  updated_by: JANE,
+  created_at: "2026-01-10T10:00:00Z",
+  updated_at: "2026-01-10T10:00:00Z",
+};
 
 export function makeDeal(id: number, overrides: Partial<Deal> = {}): Deal {
   return {
@@ -107,6 +135,7 @@ export function makeDeal(id: number, overrides: Partial<Deal> = {}): Deal {
     close_date: "2099-01-01",
     late: false,
     position: id,
+    ...STAMPS,
     ...overrides,
   };
 }
@@ -142,7 +171,7 @@ export function makeEntry(overrides: Partial<TimelineEntry> = {}): TimelineEntry
     deal_id: null,
     from_value: null,
     to_value: null,
-    created_at: "2026-01-10T10:00:00",
+    ...STAMPS,
     label: null,
     label_id: null,
     label_type: null,
