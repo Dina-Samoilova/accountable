@@ -22,14 +22,15 @@ The data a new database starts with, how the tests stay away from Supabase, and 
 ## Tests and Supabase
 
 - No test uses Supabase or the internet, and none needs a setting or a secret. They give the same result with or without a `.env`. CI has no secrets.
-- Every test database is a temporary SQLite file.
+- Every test database on your own computer is a temporary SQLite file.
+- CI also runs the backend tests against a throwaway Postgres that exists only for that run (`npm run test:postgres`). The tests empty the database they are given, so they refuse any host but `localhost`. Tests about SQLite itself, and the timing tests, are skipped there. This run isn't part of `npm run check`.
 - The end-to-end tests sign in through the real sign-in screen. In place of Supabase Auth, the test server has a small stand-in with two made-up people, Jane Smith and Sam Lee, that signs tokens with a key made when it starts. The backend checks those tokens with the same code as real ones.
 - ui-check signs in the same way, against `npm run dev:test`, so it never sees the team's records or a real password.
-- Because the tests use SQLite, what is particular to Postgres (the migrations, the write lock, row level security) is checked by hand against Supabase before a merge, with `npm run build` and `npm start`.
+- What is particular to Supabase (its pooler, its sign-in and its public API) is checked by hand before a merge, with `npm run build` and `npm start`.
 
 ## Testing
 
-Every pytest and Vitest test runs in under a second on your own computer, setup included, because CI runs on a much slower machine. `npm test` runs all three runners. CI runs `npm run check:quick` on every push, which leaves out Playwright, so the end-to-end tests run only on your own computer.
+Every pytest and Vitest test runs in under a second on your own computer, setup included, because CI runs on a much slower machine. `npm test` runs all three runners. On every push, CI runs `npm run check:quick` and, in a second job, the backend tests on Postgres. It leaves out Playwright, so the end-to-end tests run only on your own computer.
 
 - **pytest:**
   - The rules: required fields, formats, duplicates with case and spaces, out-of-range input.
@@ -44,6 +45,7 @@ Every pytest and Vitest test runs in under a second on your own computer, setup 
   - Search: part of a name, any case, accented letters, several words, `%` and `_`, and the limit in each group.
   - The migrations building the same tables as `backend/crm/tables.py`.
   - The seed command's confirmation, and that it changes nothing without one.
+  - On Postgres only: row level security on every table, writes waiting for each other, and two copies starting at once.
   - The app refusing to start with a missing setting, or with `ACCOUNTABLE_E2E=1` on Postgres.
   - The built frontend: a page address gets `index.html`, and an unknown `/api` address gets a 404.
   - "Today" taken from `X-Client-Date`, with the UTC fallback.

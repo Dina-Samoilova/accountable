@@ -66,6 +66,7 @@ The browser never reads or writes records through Supabase. They only pass throu
   - `npm run build` builds the frontend into `frontend/dist`, and `npm start` runs the backend, which serves it.
   - `npm run seed` runs `uv run python -m backend.seed`.
   - `npm run types` writes the backend's OpenAPI schema to `frontend/src/api/openapi.json` and generates `schema.d.ts` from it, so the frontend's types follow the backend. Run it whenever `backend/crm/schemas.py` changes. A pytest test fails if they are out of date.
+  - `npm run test:postgres` runs the backend tests against the Postgres named in `ACCOUNTABLE_TEST_POSTGRES`. CI uses it (see `testing.md`).
   - `npm test` runs pytest, Vitest and Playwright in turn and fails if any fails.
 - **Test database:** set by the `ACCOUNTABLE_DB` environment variable. It names a temporary SQLite file and wins over `DATABASE_URL`, so the tests never touch Supabase, whatever is in `.env`. The end-to-end tests also set `ACCOUNTABLE_E2E=1`, which adds `POST /api/_test/reset` and the stand-in sign-in, which exist in no other run. With `ACCOUNTABLE_E2E=1` the app refuses to start on anything but SQLite. The Playwright servers use ports 8001 and 5174.
 
