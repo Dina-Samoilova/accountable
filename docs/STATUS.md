@@ -9,9 +9,10 @@ Built to `docs/changes/dark-mode/plan.md`. The toggle is at the bottom of the ra
 - **Tokens**: every color is a token in `tokens.css`. Dark values sit on `:root[data-theme="dark"]`. No hex or rgba is left outside that file (checked by grep). Charts and stage colors read the tokens through `var()`, and Recharts accepts that, so no helper was needed.
 - **Dark values**: `--info-text` `#4CB8DC`, `--alert-text` `#FF7D9A`, `--primary-text` and `--secondary-text` stay Sea Green and Marigold (already above 4.5:1 on both surfaces).
 - **Added `--raised`**: the dialog panel color matched the list behind it (plan risk 7), so dialogs, menus, pickers, the quick-search results and the dragged card use a faint Sea Mist tint of the panel in dark mode. It is the same as `--panel` in light mode.
-- **Checked**: light screenshots of the dashboard and pipeline were byte-identical to the baseline after the token move (phase 1), before the two brand colors were darkened. The four screenshots are in `docs/changes/dark-mode/`. Walked in dark mode: dashboard with chart tooltip, organizations list, row menu, add dialog with errors, deal page, contact page, pipeline with a card mid-drag, and a toast. The delete and reopen dialogs are covered by `e2e/theme.spec.ts`.
+- **Checked**: light screenshots of the dashboard and pipeline were byte-identical to the baseline after the token move (phase 1). The four screenshots were retaken after the two brand colors were darkened. The four screenshots are in `docs/changes/dark-mode/`. Walked in dark mode: dashboard with chart tooltip, organizations list, row menu, add dialog with errors, deal page, contact page, pipeline with a card mid-drag, and a toast. The delete and reopen dialogs are covered by `e2e/theme.spec.ts`.
 - **Brand colors darkened**: Cerulean is now `#107FA4` and Raspberry `#D23E62` so white text on them passes 4.5:1 (it was 3.96 and 3.62). This changes light mode slightly, as agreed. `contrast.test.ts` checks every text pairing at 4.5:1 and the focus ring and chart colors at 3:1, in both modes.
-- **Tests**: `theme.test.ts`, `ThemeToggle.test.tsx`, `contrast.test.ts` (Vitest) and `e2e/theme.spec.ts` (6 tests).
+- **Tests**: `theme.test.ts`, `ThemeToggle.test.tsx`, `contrast.test.ts` (Vitest) and `e2e/theme.spec.ts` (8 tests).
+- **Seed fix**: seeded timestamps are now capped at the current time. Before, today's seeded activities were stamped later in the day than the real clock and outranked new activity in recent activity, which failed two e2e tests before late afternoon.
 
 ## Run it
 
@@ -40,7 +41,7 @@ There are no migrations. If a table changes, run `npm run seed` to rebuild the d
 - **Frontend** (`frontend/src/`): shared `components/`, `lib/`, `api/`, and one folder per section under `crm/`. Types come from the backend's OpenAPI.
 - **Screens**: dashboard, organizations, contacts, deals (lists, forms, record pages with timelines), and the pipeline board with drag and drop, optimistic totals, rollback and the reopen dialog.
 - **Sample data**: 10 organizations, 25 contacts, 30 deals, 153 activities (74 logged), dated from the day it runs.
-- **Tests**: 170 pytest, 516 Vitest, 70 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
+- **Tests**: 170 pytest, 556 Vitest, 72 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
 - **Layout rules checked by grep**: nothing in `backend/core/` or in `frontend/src/{components,lib,api}` imports from `crm`, and `backend/crm/` never reads the clock.
 
 ## Checked at the large size

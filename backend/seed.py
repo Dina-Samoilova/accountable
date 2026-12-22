@@ -9,7 +9,7 @@ from sqlalchemy import func, insert, select
 from sqlalchemy.engine import Connection
 
 from backend.core import db
-from backend.core.today import utc_today
+from backend.core.today import utc_now, utc_today
 from backend.crm import activities as activities_mod
 from backend.crm import contacts as contacts_mod
 from backend.crm import deals as deals_mod
@@ -124,7 +124,8 @@ TEXTS = {"note": NOTES, "call": CALLS, "email": EMAILS}
 
 
 def _at(day: date, hour: int = 10, minute: int = 0) -> datetime:
-    return datetime.combine(day, time(hour, minute))
+    """Capped at now, so seeded rows never outrank what the app writes next."""
+    return min(datetime.combine(day, time(hour, minute)), utc_now())
 
 
 def is_empty(conn: Connection) -> bool:

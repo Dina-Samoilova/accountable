@@ -19,8 +19,8 @@ The color scheme for this product:
 - **Primary**: Sea Green `#06D6A0`, Midnight text
 - **Secondary**: Marigold `#FFC145`, Midnight text
 - **Tertiary**: Coral `#F78C6B`, Midnight text
-- **Information**: Cerulean `#118AB2`, white text
-- **Highlight or alert**: Raspberry `#EF476F`, white text
+- **Information**: Cerulean `#107FA4` (darkened from `#118AB2` so white text passes 4.5:1), white text
+- **Highlight or alert**: Raspberry `#D23E62` (darkened from `#EF476F` so white text passes 4.5:1), white text
 - **Ink on light backgrounds**: Midnight `#073B4C`
 - **Ink on dark backgrounds**: Sea Mist `#CDD8DB`
 

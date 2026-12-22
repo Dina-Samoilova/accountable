@@ -128,3 +128,15 @@ describe("readDeclarations", () => {
     expect(resolveColor(tokens["--a"], tokens)).toEqual([232.05, 232.05, 232.05]);
   });
 });
+
+describe.each(Object.entries(modes))("%s mode add button on a pipeline column", (_mode, tokens) => {
+  const STAGE_TINTS = ["--primary-tint", "--secondary-tint", "--tertiary-tint", "--info-tint"];
+
+  it.each(STAGE_TINTS)("--ink on --plus-wash over %s is at least 4.5:1", (tint) => {
+    const column = resolveColor(tokens[tint], tokens);
+    const button = resolveColor(tokens["--plus-wash"], tokens, column);
+    expect(contrastRatio(resolveColor(tokens["--ink"], tokens), button)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+});
