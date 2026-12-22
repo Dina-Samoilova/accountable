@@ -21,7 +21,7 @@ Potential sales, and what happens when their stage changes. The rules shared by 
 - R3.5 Winning a deal whose main contact has the status Lead or Qualified makes them a Customer, and writes "Status changed from Lead to Customer (Acme website rebuild won)" on the contact. This also applies to a deal created directly as Won. Status is never lowered automatically, including when the deal is reopened.
 - R3.6 A deal is late when it's open and its expected close date is before today.
 - R3.8 Changing the stage from the deal form works the same as dragging: it writes the "Moved from" entry, sets the probability, sets or clears the close date, and puts the card at the top of its new column.
-- R3.9 Moving a card on the pipeline doesn't count as editing the deal, so a deal with no organization can still be dragged. Only saving the deal form asks for an organization.
+- R3.9 Moving a card on the pipeline doesn't count as editing the deal, so a deal with no organization can still be dragged. Only saving the deal form asks for an organization. It does show the person who moved it as the last to change the deal (R11.2 in `sign-in.md`).
 - R3.10 Changing a deal's main contact moves the deal's activities to the new contact's timeline. Taking the main contact off removes them from any contact's timeline. Automatic status entries stay on the contact they were written for.
 
 ## List and form
@@ -32,7 +32,8 @@ Potential sales, and what happens when their stage changes. The rules shared by 
 ## Data
 
 **deals**
-- `name`, `organization_id` (nullable in the database, so an organization can be deleted), `contact_id` (main contact, nullable)
+- `name`, `name_key` (lowercased and trimmed, for search)
+- `organization_id` (nullable in the database, so an organization can be deleted), `contact_id` (main contact, nullable)
 - `stage` (`new`, `qualified`, `proposal`, `negotiation`, `won`, `lost`)
 - `value` (integer dollars), `probability` (integer)
 - `close_date` (date; nullable in the database, but the API requires it while the deal is open)

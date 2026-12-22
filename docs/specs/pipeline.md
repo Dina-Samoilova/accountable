@@ -9,7 +9,7 @@ The board of deals by stage. What a stage change does to a deal is R3 in `deals.
 ## Screen
 
 - Six columns side by side, scrolling across if needed. A card can be dropped anywhere in a column and stays where it was dropped. Dragging a card to Won or Lost closes the deal.
-- The top row has the title with a short hint, a box to filter the cards, and an "Add deal" button.
+- The top row has the title with a short hint, a box to filter the cards ("Filter deals"), and an "Add deal" button.
 - A summary strip shows the open value, the expected revenue, the number of open deals and the number running late (Won and Lost left out), with a thin bar of the open value by stage.
 - Each column heading is a block tinted in its stage color:
   - It shows a color square, the stage name, the count and a "+" to add a deal at that stage.

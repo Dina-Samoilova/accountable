@@ -8,7 +8,7 @@ The landing page and how its figures are worked out.
 
 ## Dashboard figures
 
-All figures use today from R3.7.
+All figures use today from R3.7. They cover the whole team's records, not only those of the person signed in.
 
 - **Expected revenue:** the sum of value × probability ÷ 100 over open deals, rounded to whole dollars at the end.
 - **Win rate:** won ÷ (won + lost) over deals closed in the 90 days up to today. Shows "No closed deals" when there are none.
@@ -19,7 +19,7 @@ All figures use today from R3.7.
 
 ## Screen
 
-- Top row: "Dashboard" with today's date, a quick search, a "Log activity" button and an "Add deal" button. The quick search matches organization, contact and deal names, shows up to 8 results grouped by type, and picking one opens its page. Its lists load on first use. "Log activity" opens the activity form with a picker for the contact or deal.
+- Top row: "Dashboard" with today's date, a "Log activity" button and an "Add deal" button. The search box is in the top bar above it, as on every page (`search.md`). "Log activity" opens the activity form with a picker for the contact or deal.
 - Headline panel, full width, in two parts:
   - On the left, a Midnight block (`--deep`) with white text, the same in both modes:
     - the expected revenue from open deals, in large JetBrains Mono
@@ -35,7 +35,7 @@ All figures use today from R3.7.
     - Up to 10 that are overdue or due in the next 14 days, overdue first, then by date. A "Show all" link expands the panel in place if there are more.
     - Each row has a 20px checkbox at the start to mark it done, the description with its contact or deal as a link under it, and a label on the right: "Overdue by 3 days" in a Raspberry chip, or "Due in 5 days" in a grey chip.
     - Ticking the box marks the follow-up done, and the row leaves the list.
-  - Recent activity: the latest 10 entries as compact rows. Each row has a type icon, the text, the linked record and a short date. Automatic entries are muted.
+  - Recent activity: the latest 10 entries as compact rows. Each row has a type icon, the text, the linked record, who added it and a short date. Automatic entries are muted.
 - All charts have tooltips with exact figures, and axes in JetBrains Mono. Stage names are written on blocks and funnel bars, because Coral and Marigold are close for some color vision.
 
 ## API

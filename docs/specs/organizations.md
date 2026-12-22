@@ -17,7 +17,7 @@ The companies we do business with. The rules shared by every record (saving, lis
 ## Data
 
 **organizations**
-- `name`, `name_key` (lowercased and trimmed, unique index)
+- `name`, `name_key` (lowercased and trimmed, unique index, also used by search)
 - `website`, `industry`, `notes`
 
 ## API

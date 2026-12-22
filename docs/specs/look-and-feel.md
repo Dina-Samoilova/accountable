@@ -11,12 +11,12 @@ The design, the formats for dates and money, and light and dark mode. It applies
 
 ## R9. Light and dark mode
 
-- R9.1 The app has a light mode and a dark mode. Light is the default.
-- R9.2 A toggle at the bottom of the navigation rail switches between them. The rail is on every page, so the toggle is too. It is a button with an icon (sun or moon) and an accessible name that says which mode it switches to ("Switch to dark mode").
-- R9.3 The choice is kept in the browser (`localStorage`, key `accountable-theme`, value `light` or `dark`) and applied before the first paint, so a reload never flashes the wrong mode. It is per browser, not per user, and the backend knows nothing about it. A missing or unreadable value means light.
-- R9.4 Everything follows the mode: pages, lists, panels, forms, dialogs, menus, tooltips, chips, charts, drag overlays and sonner messages.
+- R9.1 The app has a light mode and a dark mode, and three theme choices: Light, Dark and System. Light is the default.
+- R9.2 The theme is chosen in the user menu (`sign-in.md`), which is on every page. System uses the device's own setting, and changes with it while the app is open.
+- R9.3 The choice is kept in the browser (`localStorage`, key `accountable-theme`, value `light`, `dark` or `system`) and applied before the first paint, so a reload never flashes the wrong mode. It is per browser, not per person, so it stays after signing out and the sign-in screen uses it. The backend knows nothing about it. A missing or unreadable value means light.
+- R9.4 Everything follows the mode: pages, lists, panels, forms, dialogs, menus, tooltips, chips, charts, drag overlays, sonner messages and the sign-in screen.
 - R9.5 Text meets WCAG AA (4.5:1) in both modes.
-- R9.6 Light mode looks the same as it did before dark mode, apart from the toggle and two slightly darker brand colors (Cerulean and Raspberry), which R9.5 needs.
+- R9.6 Light mode looks the same as it did before dark mode, apart from where the theme is chosen and two slightly darker brand colors (Cerulean and Raspberry), which R9.5 needs.
 
 ## Look and feel
 
@@ -43,18 +43,18 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--mist` | `#CDD8DB` Sea Mist | same | Text and icons on `--deep` |
 | `--midnight` | `#073B4C` | same | Text on Sea Green, Marigold, Coral and Sea Mist fills |
 | `--white` | `#FFFFFF` | same | Text on Cerulean, Raspberry and `--deep` fills |
-| `--raised` | same as `--panel` | Sea Mist at 9% over the panel | Dialogs, menus, pickers and dragged cards, so they stand out from the panel behind them |
+| `--raised` | same as `--panel` | Sea Mist at 9% over the panel | Dialogs, menus, pickers, search results and dragged cards, so they stand out from the panel behind them |
 | `--shadow-pop` | Midnight at 20%, 32px blur | black at 70% | Dialogs, menus, tooltips, dragged cards |
 | `--scrim` | Midnight at 45% | black at 60% | Behind dialogs |
 | `--ink-tint` | Midnight at 10% on the panel | Sea Mist at 10% on the panel | Neutral chip fill |
 | `--row-hover` | Cerulean at 5% on the panel | same mix | Hovered table rows |
-| `--menu-hover` | same as `--ink-tint` | the page color | Highlighted item in dropdowns, row menus and quick search results |
+| `--menu-hover` | same as `--ink-tint` | the page color | Highlighted item in dropdowns, row menus, the user menu and search results |
 | `--selection` | Sea Green at 35% on the panel | same mix | Selected text background |
 | `--rail-hover` | Sea Mist at 12% | same | Hovered rail items |
 | `--plus-wash` | white at 70% | `#04232E` at 55% | Add button on pipeline columns |
 | `--axis` | `#52727F` | `--ink-muted` | Chart axis labels |
 | `--chart-cursor` | Midnight at 6% | Sea Mist at 10% | Hovered bar highlight |
-| `--deep` | `#073B4C` Midnight | `#073B4C` Midnight | Navigation rail and the dashboard headline block, with Sea Mist and white text on them |
+| `--deep` | `#073B4C` Midnight | `#073B4C` Midnight | Navigation rail, the initials button and the dashboard headline block, with Sea Mist and white text on them |
 | `--primary` | `#06D6A0` Sea Green, Midnight text | same | Primary buttons, New stage |
 | `--primary-text` | `#047A5B` darkened Sea Green | `#06D6A0` Sea Green, already above 4.5:1 | Sea Green used as text |
 | `--secondary` | `#FFC145` Marigold, Midnight text | same | Qualified stage |
@@ -89,8 +89,10 @@ Each color also has a tint (about 14% of the color on the panel, so light on whi
   - It's filled Midnight in both modes, with Sea Mist icons and short labels under them: Dashboard, Orgs, Contacts, Deals, Pipeline.
   - The current section sits on a Sea Green tile with Midnight text.
   - A Sea Green "A" mark sits at the top.
-  - The light and dark mode toggle (R9) sits at the bottom, styled like the other rail items, with a sun or moon icon and the label "Light" or "Dark" for the mode it switches to.
-- The content area starts with one row: the page title with the date or a short hint beside it, then the search box and the Add buttons. The panels follow below it, 14px apart.
+- A top bar, 52px tall, across the content area on every page. The search box (`search.md`) is at the left and the user menu's initials button at the right. It has the page background, with no fill, border or line of its own.
+- The initials button is a 32px circle, filled Midnight in both modes, with the initials in white.
+- The sign-in screen has no rail and no top bar (`sign-in.md`).
+- Under the top bar, each page starts with one row: the page title with the date or a short hint beside it, then the list's filter box, where there is one, and the Add buttons. The panels follow below it, 14px apart.
 
 **Components:**
 - Buttons: primary is Sea Green with Midnight text, secondary is the panel color with `--ink` text (white with Midnight text in light mode), and destructive is Raspberry with white text. All are 36px tall with an 8px radius.

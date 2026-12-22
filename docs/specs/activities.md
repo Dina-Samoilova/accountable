@@ -6,7 +6,7 @@ Logged notes, calls and emails, their follow-ups, the entries the app writes its
 
 **R1.4 Activity:** something that happened, or needs to happen, with a contact or a deal: exactly one of the two, never both. Type (Note, Call or Email), description (required), date (required, a date with no time, and it may be in the future), follow-up date (optional) and done (only meaningful with a follow-up date; removing the follow-up date sets done back to false). An activity logged on a deal also shows on the timeline of the deal's current main contact, labelled with the deal's name.
 
-**R1.5 Automatic entries:** stage changes, status changes caused by winning a deal (R3.5) and notes about deleted records. Editing a contact's status by hand writes no entry. Automatic entries show on timelines and in recent activity, look different from logged activities, and can't be edited, marked done or deleted.
+**R1.5 Automatic entries:** stage changes, status changes caused by winning a deal (R3.5) and notes about deleted records. Editing a contact's status by hand writes no entry. Automatic entries show on timelines and in recent activity, look different from logged activities, and can't be edited, marked done or deleted. Each shows the person whose action caused it (R11.3 in `sign-in.md`).
 
 - R4.4 Activity: a plain confirm. Automatic entries have no delete.
 
@@ -20,7 +20,7 @@ Logged notes, calls and emails, their follow-ups, the entries the app writes its
 ## Timeline on a record page
 
 - The timeline has a "Log activity" form at the top: type toggle (Note, Call, Email), description, date (defaults to today) and an optional follow-up date. A "Load more" button shows the next 50 entries.
-- Each entry has a type icon, the description, the label of the contact or deal where needed, and the date. Follow-ups show their due date and a Done checkbox. Logged entries have an edit and delete menu.
+- Each entry has a type icon, the description, the label of the contact or deal where needed, the date, and who added it. If someone else changed it last, it says that too ("changed by Sam Lee"). Follow-ups show their due date and a Done checkbox. Logged entries have an edit and delete menu, and anyone can use it, not only the person who added the entry.
 - Automatic entries are smaller, in muted text with a small system icon, and have no menu.
 
 ## Data

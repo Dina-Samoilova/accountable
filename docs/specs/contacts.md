@@ -17,7 +17,8 @@ The people we deal with, including leads. The rules shared by every record (savi
 ## Data
 
 **contacts**
-- `name`, `email`, `email_key` (unique index, null when no email)
+- `name`, `name_key` (lowercased and trimmed, for search)
+- `email`, `email_key` (unique index, null when no email)
 - `phone`, `job_title`
 - `organization_id` (null when none or deleted)
 - `status` (`lead`, `qualified`, `customer`)
