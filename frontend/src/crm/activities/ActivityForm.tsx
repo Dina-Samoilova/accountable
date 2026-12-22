@@ -28,6 +28,11 @@ const FIELDS = [
   "done",
 ] as const;
 
+const LINK_OPTIONS = [
+  { value: "contact", label: "Contact" },
+  { value: "deal", label: "Deal" },
+];
+
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -198,18 +203,21 @@ function Body({
       />
       {needsPicker && (
         <div className={styles.grid}>
-          <SelectField
-            label="Log on a"
-            options={[
-              { value: "contact", label: "Contact" },
-              { value: "deal", label: "Deal" },
-            ]}
-            {...register("link_type", {
-              onChange: () => {
-                setValue("contact_id", null);
-                setValue("deal_id", null);
-              },
-            })}
+          <Controller
+            control={control}
+            name="link_type"
+            render={({ field }) => (
+              <SelectField
+                label="Log on a"
+                options={LINK_OPTIONS}
+                value={field.value}
+                onChange={(next) => {
+                  field.onChange(next);
+                  setValue("contact_id", null);
+                  setValue("deal_id", null);
+                }}
+              />
+            )}
           />
           <LinkPicker
             linkType={linkType}

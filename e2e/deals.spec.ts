@@ -161,7 +161,7 @@ test("changing the stage in the form changes the probability and writes the time
   await page.getByRole("button", { name: "Edit" }).click();
   const dialog = page.getByRole("dialog", { name: "Edit deal" });
   await expect(dialog.getByLabel("Probability")).toHaveValue("20");
-  await dialog.getByLabel("Stage").selectOption({ label: "Negotiation" });
+  await pick(dialog, "Stage", "Negotiation");
   await expect(dialog.getByLabel("Probability")).toHaveValue("70");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
@@ -195,7 +195,7 @@ test("reopening from the form asks for a new date", async ({ page, api }) => {
   await page.goto(`/deals/${lost.id}`);
   await page.getByRole("button", { name: "Edit" }).click();
   const dialog = page.getByRole("dialog", { name: "Edit deal" });
-  await dialog.getByLabel("Stage").selectOption({ label: "Qualified" });
+  await pick(dialog, "Stage", "Qualified");
   await expect(dialog.getByLabel("Expected close")).toHaveValue("");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog.getByText("Add an expected close date")).toBeVisible();
@@ -210,4 +210,20 @@ test("reopening from the form asks for a new date", async ({ page, api }) => {
     probability: 20,
     close_date: addDaysIso(todayUtc(), 14),
   });
+});
+
+test("a dropdown with no search box highlights on hover and takes the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/deals");
+  await page.getByRole("button", { name: "Add deal" }).click();
+  const stage = page.getByRole("dialog").getByRole("combobox", { name: "Stage" });
+  await stage.click();
+  const proposal = page.getByRole("option", { name: "Proposal" });
+  await proposal.hover();
+  await expect(proposal).toHaveAttribute("data-highlighted");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("option", { name: "Negotiation" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(stage).toHaveText("Negotiation");
 });

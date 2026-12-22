@@ -80,7 +80,7 @@
 }
 .pickerContent {
   z-index: 70;
-  width: var(--radix-popover-trigger-width);
+  width: var(--radix-popover-trigger-width, var(--radix-select-trigger-width));
   min-width: 260px;
   background: var(--raised);
   border-radius: 10px;
@@ -125,14 +125,20 @@
   border-radius: 6px;
   background: transparent;
   text-align: left;
+  cursor: pointer;
+  user-select: none;
+}
+.pickerOption[data-highlighted] {
+  outline: none;
 }
 .pickerClear {
   justify-content: flex-start;
   color: var(--ink-muted);
 }
 .pickerActive,
+.pickerOption[data-highlighted],
 .pickerClear:hover {
-  background: var(--ink-tint);
+  background: var(--menu-hover);
 }
 .pickerLabel {
   overflow: hidden;

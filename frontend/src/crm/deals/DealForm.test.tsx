@@ -51,16 +51,19 @@ describe("DealForm", () => {
     renderForm();
     const u = user();
     expect(screen.getByLabelText("Probability")).toHaveValue("5");
-    await u.selectOptions(screen.getByLabelText("Stage"), "negotiation");
+    await u.click(screen.getByRole("combobox", { name: "Stage" }));
+    await u.click(screen.getByRole("option", { name: "Negotiation" }));
     expect(screen.getByLabelText("Probability")).toHaveValue("70");
-    await u.selectOptions(screen.getByLabelText("Stage"), "proposal");
+    await u.click(screen.getByRole("combobox", { name: "Stage" }));
+    await u.click(screen.getByRole("option", { name: "Proposal" }));
     expect(screen.getByLabelText("Probability")).toHaveValue("50");
   });
 
   it("closing a deal puts today in the close date and locks it", async () => {
     renderForm();
     const u = user();
-    await u.selectOptions(screen.getByLabelText("Stage"), "won");
+    await u.click(screen.getByRole("combobox", { name: "Stage" }));
+    await u.click(screen.getByRole("option", { name: "Won" }));
     expect(screen.getByLabelText("Close date")).toBeDisabled();
     expect(screen.getByLabelText("Probability")).toHaveValue("100");
   });

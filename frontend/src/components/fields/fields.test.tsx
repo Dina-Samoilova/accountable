@@ -80,12 +80,12 @@ describe("TextField, TextArea, DateField and SelectField", () => {
     expect(screen.getByLabelText("Close date")).toHaveValue("2026-05-01");
   });
 
-  it("SelectField lists a placeholder and its options", async () => {
+  it("SelectField ticks the chosen option and reports a new one", async () => {
     const onChange = vi.fn();
     render(
       <SelectField
         label="Stage"
-        placeholder="Pick a stage"
+        value="new"
         options={[
           { value: "new", label: "New" },
           { value: "won", label: "Won" },
@@ -94,15 +94,12 @@ describe("TextField, TextArea, DateField and SelectField", () => {
         error="Pick one"
       />,
     );
-    expect(screen.getByRole("option", { name: "Pick a stage" })).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByLabelText("Stage"), "won");
-    expect(onChange).toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("combobox", { name: "Stage" }));
+    expect(screen.getByRole("option", { name: "New" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("option", { name: "Won" }));
+    expect(onChange).toHaveBeenCalledWith("won");
     expect(screen.getByRole("alert")).toHaveTextContent("Pick one");
-  });
-
-  it("SelectField has no placeholder option unless asked", () => {
-    render(<SelectField label="Stage" options={[{ value: "new", label: "New" }]} />);
-    expect(screen.getAllByRole("option")).toHaveLength(1);
   });
 });
 

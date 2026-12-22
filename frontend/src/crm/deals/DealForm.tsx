@@ -136,8 +136,6 @@ function Body({
     [contacts, orgId],
   );
 
-  const stageField = register("stage");
-
   function onStageChange(next: Stage) {
     if (next === originalStage && deal) {
       setValue("probability", deal.probability);
@@ -196,15 +194,21 @@ function Body({
             />
           )}
         />
-        <SelectField
-          label="Stage"
-          options={STAGE_OPTIONS}
-          error={errors.stage?.message}
-          {...stageField}
-          onChange={(e) => {
-            stageField.onChange(e);
-            onStageChange(e.target.value as Stage);
-          }}
+        <Controller
+          control={control}
+          name="stage"
+          render={({ field }) => (
+            <SelectField
+              label="Stage"
+              options={STAGE_OPTIONS}
+              value={field.value}
+              onChange={(next) => {
+                field.onChange(next);
+                onStageChange(next as Stage);
+              }}
+              error={errors.stage?.message}
+            />
+          )}
         />
         <Controller
           control={control}

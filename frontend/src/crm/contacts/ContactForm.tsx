@@ -144,11 +144,18 @@ function Body({
             />
           )}
         />
-        <SelectField
-          label="Status"
-          options={STATUS_OPTIONS}
-          error={errors.status?.message}
-          {...register("status")}
+        <Controller
+          control={control}
+          name="status"
+          render={({ field }) => (
+            <SelectField
+              label="Status"
+              options={STATUS_OPTIONS}
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.status?.message}
+            />
+          )}
         />
       </div>
       <div className={styles.footer}>

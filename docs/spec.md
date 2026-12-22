@@ -277,6 +277,7 @@ Mockups A and C stay in `docs/mockups/` for reference only.
 | `--scrim` | Midnight at 45% | black at 60% | Behind dialogs |
 | `--ink-tint` | Midnight at 10% on the panel | Sea Mist at 10% on the panel | Neutral chip fill |
 | `--row-hover` | Cerulean at 5% on the panel | same mix | Hovered table rows |
+| `--menu-hover` | same as `--ink-tint` | the page color | Highlighted item in dropdowns, row menus and quick search results |
 | `--selection` | Sea Green at 35% on the panel | same mix | Selected text background |
 | `--rail-hover` | Sea Mist at 12% | same | Hovered rail items |
 | `--plus-wash` | white at 70% | `#04232E` at 55% | Add button on pipeline columns |
@@ -326,6 +327,7 @@ Each color also has a tint (about 14% of the color on the panel, so light on whi
 - Status chips: Lead uses the Cerulean tint, Qualified Marigold and Customer Sea Green.
 - Late: Raspberry text on a Raspberry tint, "Late", next to the date. Overdue follow-ups use the same style.
 - Forms open in a dialog 520px wide, with labels above fields and errors under them in Raspberry.
+- All dropdowns in forms look the same: rounded list, tinted highlight on hover, and a checkmark on the chosen option. Long lists of records (Organization, Main contact, Contact, Deal) have a search box; short fixed lists (Log on a, Status, Stage) do not.
 - Empty states have one plain line and an Add button, such as "No deals yet."
 
 **Tone:** Short labels in sentence case ("Add deal", "Expected close"). No exclamation marks. Money always shows the dollar sign.

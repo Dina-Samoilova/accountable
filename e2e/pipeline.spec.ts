@@ -291,7 +291,7 @@ test('"+" on a column adds a deal at that stage', async ({ page }) => {
   await page.goto("/pipeline");
   await page.getByRole("button", { name: "Add deal to Proposal" }).click();
   const dialog = page.getByRole("dialog", { name: "Add deal" });
-  await expect(dialog.getByLabel("Stage")).toHaveValue("proposal");
+  await expect(dialog.getByLabel("Stage")).toHaveText("Proposal");
   await expect(dialog.getByLabel("Probability")).toHaveValue("50");
   await fillForm(dialog, { Name: "Pipe plus deal", Value: "3300" });
   await pick(page, "Organization", "Brightwave Software");

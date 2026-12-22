@@ -1,4 +1,5 @@
-import { type SelectHTMLAttributes, forwardRef } from "react";
+import * as Select from "@radix-ui/react-select";
+import { Check, ChevronDown } from "lucide-react";
 import { Field } from "./Field";
 import styles from "./fields.module.css";
 
@@ -7,37 +8,50 @@ export interface SelectOption {
   label: string;
 }
 
-interface Props extends SelectHTMLAttributes<HTMLSelectElement> {
+interface Props {
   label: string;
+  value: string;
+  onChange: (value: string) => void;
   options: SelectOption[];
   error?: string;
-  placeholder?: string;
-  fieldClassName?: string;
 }
 
-export const SelectField = forwardRef<HTMLSelectElement, Props>(function SelectField(
-  { label, options, error, placeholder, fieldClassName, className, ...rest },
-  ref,
-) {
+/** A short list with no search box. It shares its look with RecordPicker. */
+export function SelectField({ label, value, onChange, options, error }: Props) {
   return (
-    <Field label={label} error={error} className={fieldClassName}>
+    <Field label={label} error={error}>
       {({ id, describedBy, invalid }) => (
-        <select
-          id={id}
-          ref={ref}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          className={[styles.control, className].filter(Boolean).join(" ")}
-          {...rest}
-        >
-          {placeholder !== undefined && <option value="">{placeholder}</option>}
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <Select.Root value={value} onValueChange={onChange}>
+          <Select.Trigger
+            id={id}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            className={`${styles.control} ${styles.pickerButton}`}
+          >
+            <Select.Value />
+            <ChevronDown size={16} aria-hidden />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Content
+              className={styles.pickerContent}
+              position="popper"
+              sideOffset={4}
+              aria-label={label}
+            >
+              <Select.Viewport>
+                {options.map((o) => (
+                  <Select.Item key={o.value} value={o.value} className={styles.pickerOption}>
+                    <Select.ItemText>{o.label}</Select.ItemText>
+                    <Select.ItemIndicator>
+                      <Check size={14} aria-hidden />
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
       )}
     </Field>
   );
-});
+}

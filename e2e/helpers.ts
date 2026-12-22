@@ -29,19 +29,21 @@ export async function dragCard(
   await expect(page.locator('[data-placeholder="true"]')).toHaveCount(0);
 }
 
-/** Fills form fields by their labels. Text boxes and dates are typed, selects are chosen by label. */
+/** Fills form fields by their labels. Text boxes and dates are typed, dropdowns are picked from. */
 export async function fillForm(scope: Page | Locator, values: Record<string, string>) {
   for (const [label, value] of Object.entries(values)) {
     const field = scope.getByLabel(label, { exact: true });
-    const tag = await field.evaluate((el) => el.tagName.toLowerCase());
-    if (tag === "select") await field.selectOption({ label: value });
+    const role = await field.getAttribute("role");
+    if (role === "combobox") await pick(scope, label, value);
     else await field.fill(value);
   }
 }
 
-/** Picks an option in a searchable picker such as Organization or Main contact. */
-export async function pick(page: Page, label: string, option: string | RegExp) {
-  await page.getByRole("combobox", { name: label, exact: true }).click();
+/** Picks an option in a dropdown such as Stage, Organization or Main contact. */
+export async function pick(scope: Page | Locator, label: string, option: string | RegExp) {
+  // The list is drawn outside the dialog that opened it, so it is looked up on the whole page.
+  const page = "page" in scope ? scope.page() : scope;
+  await scope.getByRole("combobox", { name: label, exact: true }).click();
   await page
     .getByRole("listbox", { name: label })
     .getByRole("option", { name: option })

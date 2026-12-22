@@ -357,7 +357,7 @@
   white-space: nowrap;
 }
 .quickActive {
-  background: var(--ink-tint);
+  background: var(--menu-hover);
 }
 .quickEmpty {
   padding: 10px 8px;

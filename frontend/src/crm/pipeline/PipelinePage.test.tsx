@@ -133,7 +133,7 @@ describe("PipelinePage", () => {
     renderPage();
     await user().click(screen.getByRole("button", { name: "Add deal to Qualified" }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByLabelText("Stage")).toHaveValue("qualified");
+    expect(screen.getByLabelText("Stage")).toHaveTextContent("Qualified");
   });
 
   it("opens the deal form from the header button", async () => {

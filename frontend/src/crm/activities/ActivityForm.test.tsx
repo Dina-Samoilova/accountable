@@ -75,7 +75,8 @@ describe("ActivityForm without a record (the dashboard)", () => {
     const calls = stubApi({ "POST /activities": { body: makeEntry() } });
     const onOpenChange = renderForm();
     const u = user();
-    await u.selectOptions(screen.getByLabelText("Log on a"), "deal");
+    await u.click(screen.getByRole("combobox", { name: "Log on a" }));
+    await u.click(screen.getByRole("option", { name: "Deal" }));
     await u.click(screen.getByRole("combobox", { name: "Deal" }));
     await u.click(await screen.findByRole("option", { name: /Website redesign/ }));
     await u.type(screen.getByLabelText("Description"), "Kickoff");

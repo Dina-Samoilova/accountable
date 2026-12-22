@@ -35,6 +35,7 @@
   --ink-tint: color-mix(in srgb, var(--ink) 10%, var(--panel));
 
   /* Washes and overlays */
+  --menu-hover: var(--ink-tint); /* Highlighted item in dropdowns and menus */
   --scrim: rgba(7, 59, 76, 0.45);
   --row-hover: color-mix(in srgb, var(--info) 5%, var(--panel));
   --selection: color-mix(in srgb, var(--primary) 35%, var(--panel));
@@ -97,6 +98,7 @@
   --stage-won-text: var(--midnight);
 
   --scrim: rgba(0, 0, 0, 0.6);
+  --menu-hover: var(--page); /* Darker than --raised, so red menu text stays readable */
   --plus-wash: rgba(4, 35, 46, 0.55);
   --axis: var(--ink-muted);
   --chart-cursor: rgba(205, 216, 219, 0.1);
