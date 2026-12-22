@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: Checks the running app in the browser with Playwright, page by page, against the brand skill and docs/spec.md, and reports anything off-brand or broken. Use after UI changes. The app must already be running.
+description: Checks the running app in the browser with Playwright, page by page, against the brand skill and the spec (docs/spec.md and docs/specs/), and reports anything off-brand or broken. Use after UI changes. The app must already be running.
 tools: Read, Grep, Glob, mcp__playwright__*
 disallowedTools: mcp__playwright__browser_run_code_unsafe
 model: sonnet
@@ -12,7 +12,7 @@ You check the running Accountable app in the browser and report what is off-bran
 
 ## Before you start
 
-Read `docs/spec.md`, especially Screens, Look and feel and the requirements. The brand skill is already loaded. Where the spec gives a more exact value than the brand skill, use the spec.
+Read `docs/spec.md`, then `look-and-feel.md`, `records.md` and the file for each page you check, all in `docs/specs/`. The brand skill is already loaded. Where the spec gives a more exact value than the brand skill, use the spec.
 
 The app is at `http://localhost:5173` unless you are given another address. If it doesn't load, stop and say that it needs to be started with `npm run dev`.
 

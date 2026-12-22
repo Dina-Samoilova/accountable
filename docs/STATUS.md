@@ -17,6 +17,10 @@ Built to `docs/changes/dark-mode/plan.md`. The toggle is at the bottom of the ra
 - **Industry and calendars**: `SuggestField` replaces the browser's `datalist`, and `DateField` keeps the native date box for typing but opens a `react-day-picker` calendar in place of the browser's. Both follow the mode through the tokens. Firefox does not let the page hide its own calendar icon; only Chrome is checked.
 - **Harness**: `docs/REVIEW.md` got two passes (docs match the final state, checks are not loosened), `docs/IMPROVE.md` was tightened, and the brand skill's dark panel color now matches the spec.
 
+## Spec split by area
+
+`docs/spec.md` is now a short summary with an index, and the detail is in one file per area in `docs/specs/`. Only where the text lives changed, not what it says. `AGENTS.md`, `docs/REVIEW.md` and the reviewer and ui-check agents point to the area files.
+
 ## CI
 
 CI (`.github/workflows/ci.yml`) runs `npm run check:quick` on every push, without the end-to-end tests. They run only in `npm run check` and `npm test` on your own computer, so run `npm run check` before each merge.
