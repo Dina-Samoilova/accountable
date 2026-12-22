@@ -65,6 +65,12 @@ def test_names_that_start_with_it_come_first_then_the_alphabet(client):
     assert names(client, "sun") == ["Sun Two", "sundial", "Sunrise", "Asunder", "Big Sun"]
 
 
+def test_accented_names_sort_with_their_plain_letter(client):
+    for name in ("Zoe Ltd", "Émile Ltd", "Frank Ltd", "Adam Ltd", "Dan Ltd", "Yves Ltd"):
+        make_org(client, name)
+    assert names(client, "ltd") == ["Adam Ltd", "Dan Ltd", "Émile Ltd", "Frank Ltd", "Yves Ltd"]
+
+
 @pytest.mark.parametrize(
     "q,expected", [("%", "100% Wool"), ("_", "snake_case"), ("\\", "back\\slash")]
 )

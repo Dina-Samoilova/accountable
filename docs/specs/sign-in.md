@@ -7,7 +7,7 @@ Who can use Accountable, how they sign in, the user menu, and how each record sh
 - R10.1 Everyone signs in with an email and password, through Supabase Auth. Signed out, every address shows the sign-in screen, and after signing in the person lands on the page they asked for.
 - R10.2 There is no sign-up page and no password reset. People are added, given a new password and removed in Supabase's dashboard. Sign-ups are turned off in the Supabase project, because the publishable key is public and would otherwise let anyone create an account.
 - R10.3 The session is kept in the browser, so a reload or a restart of the browser keeps the person signed in. It renews itself while the app is in use.
-- R10.4 Every API route needs a signed-in person, except `GET /api/health` and `GET /api/config`, which hold no business data. Without a valid token the API answers `401` and does nothing.
+- R10.4 Every API route needs a signed-in person, except `GET /api/health` and `GET /api/config`, which hold no business data. Without a valid token the API answers `401` and does nothing. The one exception is a body that isn't valid JSON: it gets a `422`, because the body is read before the token is checked. Nothing is read from or written to the database then either.
 - R10.5 The backend takes the person from the token, never from the request's body, address or other headers.
 - R10.6 If the API answers `401` while someone is working, the app shows the sign-in screen with "Your session has ended. Sign in again."
 - R10.7 Signing out ends the session in this browser only, clears the records held in memory and shows the sign-in screen.

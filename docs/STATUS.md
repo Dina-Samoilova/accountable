@@ -14,10 +14,10 @@ Built to `docs/changes/multi-user/plan.md`, phases 1 to 3 and the files for phas
 - **Test speed**: coverage uses Python's `sysmon` core (`pyproject.toml`). It measures the same lines and is much quicker.
 
 - **Review** (against `docs/REVIEW.md`, and ui-check in light and dark): two Important findings, both fixed. The arrow keys could move to a search result that was out of view, and the pipeline's filter was called "Filter cards" where the spec says "Filter deals". Also fixed: on Postgres, a board or dashboard read could mix data from before and after someone's save, and one dropped request on a reload showed the sign-in screen to someone signed in.
-- **Second review**: two Important findings, both fixed. A half-typed activity or an open Edit form stayed on screen when moving to another record that was already loaded, and could be saved on the wrong one. The record pages are now keyed by id (`recordPages.test.tsx`). `theme.test.ts` and `UserMenu.test.tsx` now reset modules when they end.
-- **Known limit**: someone signed out who sends a body that isn't valid JSON gets a 422 where R10.4 says 401. FastAPI reads the body before it checks the token. Nothing is read or written.
+- **Second review**: two Important findings, both fixed. A half-typed activity or an open Edit form stayed on screen when moving to another record that was already loaded, and could be saved on the wrong one. The record pages are now keyed by id (`recordPages.test.tsx`). Two test files left the chosen theme behind for the next file.
+- **Spec mismatches from the second review**: search now sorts accented names with their plain letter, in Python so both databases agree. R10.4 now says that a signed-out request whose body isn't valid JSON gets a 422.
 - **Dark mode fixes** (older problems that ui-check found): the chosen tab and the chosen Note, Call or Email now use Sea Mist (`--selected`), placeholders use `--ink-muted`, and pipeline cards use `--panel` until they are dragged, with a probability track (`--track`) that shows on both. Still open from the same check: date boxes follow the browser's date format, long names are cut off without a tooltip on pipeline cards and in recent activity, and the "Deals won" hover has a grey outline.
-- **Harness**: `AGENTS.md` now says how to replace a function in a Vitest test without breaking other files, which went wrong twice on this change.
+- **Harness**: `AGENTS.md` now says how to replace a function in a Vitest test without breaking other files, which went wrong twice on this change. After the second review, `test-setup.ts` resets modules after every Vitest file, in place of a rule that had been broken again, and `AGENTS.md` says to check the work against the spec and to ask when the two can't match.
 
 Still to do, by the person:
 
@@ -79,7 +79,7 @@ If a table changes, add an Alembic migration in `backend/migrations/versions/`. 
 - **Frontend** (`frontend/src/`): shared `components/`, `lib/`, `api/`, and one folder per section under `crm/`. Types come from the backend's OpenAPI.
 - **Screens**: dashboard, organizations, contacts, deals (lists, forms, record pages with timelines), and the pipeline board with drag and drop, optimistic totals, rollback and the reopen dialog.
 - **Sample data**: 10 organizations, 25 contacts, 30 deals, 153 activities (74 logged), dated from the day it runs.
-- **Tests**: 293 pytest (8 of them only on Postgres), 636 Vitest, 83 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
+- **Tests**: 296 pytest (8 of them only on Postgres), 636 Vitest, 83 Playwright. The saving rules are one JSON file (`shared/validation-cases.json`) run by both pytest and Vitest.
 - **Layout rules checked by grep**: nothing in `backend/core/` or in `frontend/src/{components,lib,api}` imports from `crm`, and `backend/crm/` never reads the clock.
 
 ## Checked at the large size

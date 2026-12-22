@@ -32,7 +32,7 @@ export default defineConfig({
     setupFiles: ["./src/test-setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
-    // One jsdom per worker instead of one per file: about five times faster. Stubs are undone after each test so files can't leak into each other.
+    // One jsdom per worker instead of one per file: about five times faster. Stubs are undone after each test, and test-setup.ts resets modules after each file, so files can't leak into each other.
     isolate: false,
     restoreMocks: true,
     unstubGlobals: true,

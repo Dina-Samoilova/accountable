@@ -6,7 +6,7 @@ The search box in the top bar, which finds any organization, contact or deal by 
 
 - R12.1 The box is in the top bar on every page. It replaces the quick search that was on the dashboard.
 - R12.2 It matches any part of the name of an organization, a contact or a deal, in any case. With several words, each has to appear somewhere in the name, in any order.
-- R12.3 Results are grouped as Organizations, Contacts and Deals, with up to 5 in each group, so one kind of record never crowds out another. Names that start with the search text come first, then the rest, in alphabetical order.
+- R12.3 Results are grouped as Organizations, Contacts and Deals, with up to 5 in each group, so one kind of record never crowds out another. Names that start with the search text come first, then the rest, each in alphabetical order. An accented letter sorts with its plain letter, so "Émile" comes between "Dan" and "Frank".
 - R12.4 It gives the same results on SQLite and Postgres, including for accented letters: "émile" finds "Émile".
 - R12.5 `%` and `_` are searched for as ordinary characters.
 

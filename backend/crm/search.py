@@ -1,9 +1,10 @@
 """Finds organizations, contacts and deals by name, for the box in the top bar."""
 
+import unicodedata
 from typing import Annotated
 
 from fastapi import APIRouter, Query
-from sqlalchemy import Column, FromClause, Table, case, select
+from sqlalchemy import Column, FromClause, Table, select
 
 from backend.core.db import transaction
 from backend.crm.rules import clean
@@ -16,17 +17,27 @@ PER_GROUP = 5
 MAX_QUERY = 100
 
 
+def _alphabetical(name_key: str) -> str:
+    """The name without its accents, so "Émile" sorts among the names that start with E."""
+    decomposed = unicodedata.normalize("NFKD", name_key)
+    return "".join(letter for letter in decomposed if not unicodedata.combining(letter))
+
+
 def _matches(conn, table: Table, detail: Column, query: str, source: FromClause) -> list:
-    """Compares with name_key, which the app lowercases, so both databases give the same answer."""
-    starts_with_query = table.c.name_key.startswith(query, autoescape=True)
+    """Compares with name_key, which the app lowercases, and sorts here instead of in the database,
+    so SQLite and Postgres give the same answer."""
     statement = (
-        select(table.c.id, table.c.name, detail.label("detail"))
+        select(table.c.id, table.c.name, table.c.name_key, detail.label("detail"))
         .select_from(source)
         .where(*(table.c.name_key.contains(word, autoescape=True) for word in query.split()))
-        .order_by(case((starts_with_query, 0), else_=1), table.c.name_key, table.c.id)
-        .limit(PER_GROUP)
     )
-    return [dict(row) for row in conn.execute(statement).mappings()]
+
+    def position(row) -> tuple:
+        is_later = not row.name_key.startswith(query)
+        return is_later, _alphabetical(row.name_key), row.name_key, row.id
+
+    found = sorted(conn.execute(statement), key=position)[:PER_GROUP]
+    return [{"id": row.id, "name": row.name, "detail": row.detail} for row in found]
 
 
 def _matches_with_organization(conn, table: Table, query: str) -> list:

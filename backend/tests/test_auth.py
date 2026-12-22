@@ -90,6 +90,14 @@ def test_a_bad_token_is_refused(signed_out, problem):
     assert signed_out.get(RECORDS, headers=as_person(JANE)).json() == []
 
 
+def test_a_signed_out_body_that_is_not_json_gets_a_422_and_saves_nothing(signed_out):
+    r = signed_out.post(RECORDS, content="{", headers={"Content-Type": "application/json"})
+    assert r.status_code == 422
+    assert signed_out.get(RECORDS, headers=as_person(JANE)).json() == []
+    r = signed_out.post(RECORDS, json={"name": ""})
+    assert r.status_code == 401
+
+
 def test_a_good_token_is_let_in(signed_out):
     assert signed_out.get(RECORDS, headers=as_person(JANE)).status_code == 200
 

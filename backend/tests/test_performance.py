@@ -96,6 +96,12 @@ def test_pipeline_board_under_a_second(big):
     assert elapsed < 1.0
 
 
+def test_a_search_that_matches_every_contact_under_500ms(big):
+    elapsed, r = timed(big, "get", "/api/search?q=contact")
+    assert len(r.json()["contacts"]) == 5
+    assert elapsed < 0.5, f"search took {elapsed:.2f}s"
+
+
 def test_a_move_under_200ms(big):
     with db.transaction() as conn:
         deal_id = conn.execute(

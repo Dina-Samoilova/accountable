@@ -62,9 +62,6 @@ beforeEach(() => {
   );
 });
 
-// Test files share modules, so the next file must not get the last session made here
-afterAll(() => vi.resetModules());
-
 describe("starting", () => {
   it("is loading until it knows, then signed out with nothing kept", async () => {
     fakeSupabase();

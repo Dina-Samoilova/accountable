@@ -35,7 +35,7 @@ WRITE_LOCK = 4_172_026
 # 64-bit on Postgres. SQLite's INTEGER is already 64-bit, and only INTEGER numbers its own ids.
 BigInt = BigInteger().with_variant(Integer(), "sqlite")
 
-# Compared and sorted by character code on both databases, so search gives the same order.
+# Compared by character code on both databases, so they agree on what matches.
 KeyText = String().with_variant(String(collation="C"), "postgresql")
 
 metadata = MetaData()

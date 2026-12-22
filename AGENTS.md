@@ -15,6 +15,8 @@ Only read the current change's folder, the one named after the current branch. D
 
 When a change alters what the product does, update every file in `docs/specs/` it affects in the same change, and `docs/spec.md` if its summary or index is no longer right. Update `docs/STATUS.md` when you finish a piece of work
 
+Before finishing, compare what you built with each rule and label in the area files it touches. If the code can't do what the spec says, ask the person whether to change the code or the spec. A note in `docs/STATUS.md` alone leaves the spec wrong
+
 ## Checks
 
 `npm run check` runs Prettier, ESLint (TypeScript, React Hooks and accessibility rules), `ruff format`, `ruff check`, a cyclomatic complexity limit of 15 per function (ESLint `complexity`, ruff `C901`), `tsc`, `ty`, `gitleaks`, and `npm test` with unit test coverage of at least 80% for backend and frontend. It fails if any of them fails. Run it before finishing work, and fix what it finds instead of weakening a rule.
@@ -29,7 +31,7 @@ CI (`.github/workflows/ci.yml`) runs two jobs on every push: `npm run check:quic
 
 `npm test` runs the backend (pytest), frontend (Vitest) and end-to-end (Playwright) tests, and fails if any fail. Run it before finishing work.
 
-Vitest files share loaded modules (`isolate: false`), so what one file does to a module can break another. Replace a function of our own with `vi.spyOn`, which is undone after each test, and not with `vi.mock`. A file that leaves state in a module ends with `afterAll(() => vi.resetModules())`.
+Vitest files share loaded modules (`isolate: false`), so what one file does to a module can break another. Replace a function of our own with `vi.spyOn`, which is undone after each test, and not with `vi.mock`. `test-setup.ts` resets modules after each file, so a test file doesn't need to.
 
 ## Deploy
 

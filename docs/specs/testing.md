@@ -42,7 +42,7 @@ Every pytest and Vitest test runs in under a second on your own computer, setup 
   - Sign-in: every route refuses a missing, expired, wrongly signed or wrong-audience token, apart from health and config. The test goes through the app's own list of routes, so a new route can't be missed.
   - Who added and last changed each kind of record, including automatic entries and sample data, and that a request can't set them.
   - Names and initials from email addresses.
-  - Search: part of a name, any case, accented letters, several words, `%` and `_`, and the limit in each group.
+  - Search: part of a name, any case, accented letters and where they sort, several words, `%` and `_`, and the limit in each group.
   - The migrations building the same tables as `backend/crm/tables.py`.
   - The seed command's confirmation, and that it changes nothing without one.
   - On Postgres only: row level security on every table, writes waiting for each other, and two copies starting at once.
