@@ -8,6 +8,7 @@ import { MoneyField } from "./MoneyField";
 import { PercentField } from "./PercentField";
 import { RecordPicker, type PickerOption } from "./RecordPicker";
 import { SelectField } from "./SelectField";
+import { SuggestField } from "./SuggestField";
 import { TextArea } from "./TextArea";
 import { TextField } from "./TextField";
 
@@ -336,5 +337,81 @@ describe("RecordPicker", () => {
     await userEvent.click(screen.getByRole("combobox"));
     await screen.findByLabelText("Search contact");
     expect(screen.queryByText("At this company")).not.toBeInTheDocument();
+  });
+});
+
+describe("DateField calendar", () => {
+  const openCalendar = () => userEvent.click(screen.getByRole("button", { name: "Open calendar" }));
+
+  it("writes the picked day into the date box", async () => {
+    const onChange = vi.fn();
+    render(<DateField label="Close date" defaultValue="2026-05-01" onChange={onChange} />);
+    await openCalendar();
+    await userEvent.click(screen.getByRole("button", { name: /May 20th, 2026/ }));
+    expect(screen.getByLabelText("Close date")).toHaveValue("2026-05-20");
+    expect(onChange).toHaveBeenCalled();
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  });
+
+  it("clears the date", async () => {
+    render(<DateField label="Close date" defaultValue="2026-05-01" />);
+    await openCalendar();
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.getByLabelText("Close date")).toHaveValue("");
+  });
+
+  it("does not offer days before the minimum", async () => {
+    render(<DateField label="Close date" defaultValue="2026-05-10" min="2026-05-05" />);
+    await openCalendar();
+    expect(screen.getByRole("button", { name: /May 4th, 2026/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Go to the Next Month" }));
+    expect(screen.getByRole("grid")).toHaveAccessibleName("June 2026");
+  });
+});
+
+function Industry({ onSubmit = vi.fn() }) {
+  const [value, setValue] = useState("");
+  return (
+    <form onSubmit={onSubmit}>
+      <SuggestField
+        label="Industry"
+        value={value}
+        onChange={setValue}
+        options={["Finance", "Healthcare", "Logistics"]}
+      />
+    </form>
+  );
+}
+
+describe("SuggestField", () => {
+  const box = () => screen.getByRole("combobox", { name: "Industry" });
+
+  it("narrows the list as you type and picks with the keyboard", async () => {
+    render(<Industry />);
+    await userEvent.type(box(), "h");
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Healthcare"]);
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(box()).toHaveValue("Healthcare");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("shows the whole list again, with the chosen one ticked", async () => {
+    render(<Industry />);
+    await userEvent.click(box());
+    await userEvent.click(screen.getByRole("option", { name: "Finance" }));
+    await userEvent.click(box());
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+    expect(screen.getByRole("option", { name: "Finance" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
+  it("keeps text that is not in the list", async () => {
+    render(<Industry />);
+    await userEvent.type(box(), "Farming");
+    await userEvent.tab();
+    expect(box()).toHaveValue("Farming");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 });

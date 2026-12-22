@@ -1,0 +1,79 @@
+/* Class names match the parts of react-day-picker, plus the popover and its footer */
+.content {
+  z-index: 70;
+  padding: 8px;
+  background: var(--raised);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+}
+.months {
+  position: relative;
+}
+.month_caption {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px;
+  font-weight: 600;
+}
+.nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+}
+.button_previous,
+.button_next,
+.day_button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+.button_previous:hover,
+.button_next:hover,
+.day_button:hover:not(:disabled) {
+  background: var(--menu-hover);
+}
+.month_grid {
+  margin-top: 4px;
+  border-collapse: collapse;
+}
+.weekday {
+  height: 28px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.day {
+  padding: 1px;
+}
+.day_button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.outside .day_button {
+  color: var(--ink-muted);
+}
+.today .day_button {
+  box-shadow: inset 0 0 0 1px var(--field-edge);
+  font-weight: 700;
+}
+.selected .day_button,
+.selected .day_button:hover:not(:disabled) {
+  background: var(--primary);
+  color: var(--midnight);
+}
+.disabled .day_button {
+  opacity: 0.4;
+  cursor: default;
+}
+.footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}

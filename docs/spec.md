@@ -327,7 +327,8 @@ Each color also has a tint (about 14% of the color on the panel, so light on whi
 - Status chips: Lead uses the Cerulean tint, Qualified Marigold and Customer Sea Green.
 - Late: Raspberry text on a Raspberry tint, "Late", next to the date. Overdue follow-ups use the same style.
 - Forms open in a dialog 520px wide, with labels above fields and errors under them in Raspberry.
-- All dropdowns in forms look the same: rounded list, tinted highlight on hover, and a checkmark on the chosen option. Long lists of records (Organization, Main contact, Contact, Deal) have a search box; short fixed lists (Log on a, Status, Stage) do not.
+- All dropdowns in forms look the same: rounded list, tinted highlight on hover, and a checkmark on the chosen option. Long lists of records (Organization, Main contact, Contact, Deal) have a search box; short fixed lists (Log on a, Status, Stage) do not. Industry is a text box with the same list of suggestions under it.
+- Date fields can be typed in. Their calendar button opens the app's own calendar (not the browser's), with Clear and Today. The chosen day is Sea Green, and days before the earliest allowed date can't be picked.
 - Empty states have one plain line and an Add button, such as "No deals yet."
 
 **Tone:** Short labels in sentence case ("Add deal", "Expected close"). No exclamation marks. Money always shows the dollar sign.

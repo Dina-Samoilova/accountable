@@ -33,8 +33,9 @@ export async function dragCard(
 export async function fillForm(scope: Page | Locator, values: Record<string, string>) {
   for (const [label, value] of Object.entries(values)) {
     const field = scope.getByLabel(label, { exact: true });
-    const role = await field.getAttribute("role");
-    if (role === "combobox") await pick(scope, label, value);
+    // Dropdowns are buttons. A text box with suggestions is typed into like any other.
+    const isDropdown = await field.evaluate((el) => el.matches('button[role="combobox"]'));
+    if (isDropdown) await pick(scope, label, value);
     else await field.fill(value);
   }
 }

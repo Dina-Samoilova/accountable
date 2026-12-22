@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useMemo, useState } from "react";
-import { type Resolver, useForm } from "react-hook-form";
+import { useMemo, useState } from "react";
+import { Controller, type Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { Organization } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
+import { SuggestField } from "../../components/fields/SuggestField";
 import { TextArea } from "../../components/fields/TextArea";
 import { TextField } from "../../components/fields/TextField";
 import { DuplicateNotice } from "../DuplicateNotice";
@@ -52,7 +53,6 @@ function Body({
   onClose: () => void;
   onSaved?: (organization: Organization) => void;
 }) {
-  const listId = useId();
   const { data: organizations } = useOrganizations();
   const save = useSaveOrganization();
   const [problem, setProblem] = useState<ServerProblem | null>(null);
@@ -65,6 +65,7 @@ function Body({
 
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -97,18 +98,22 @@ function Body({
           error={errors.website?.message}
           {...register("website")}
         />
-        <TextField
-          label="Industry"
-          list={listId}
-          error={errors.industry?.message}
-          {...register("industry")}
+        <Controller
+          control={control}
+          name="industry"
+          render={({ field }) => (
+            <SuggestField
+              label="Industry"
+              value={field.value ?? ""}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              inputRef={field.ref}
+              options={industries}
+              error={errors.industry?.message}
+            />
+          )}
         />
       </div>
-      <datalist id={listId}>
-        {industries.map((industry) => (
-          <option key={industry} value={industry} />
-        ))}
-      </datalist>
       <TextArea label="Notes" error={errors.notes?.message} {...register("notes")} />
       <div className={styles.footer}>
         <Button onClick={onClose}>Cancel</Button>

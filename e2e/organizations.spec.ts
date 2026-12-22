@@ -64,12 +64,30 @@ test("the industry field suggests an industry already used, once", async ({ page
   await page.goto("/organizations");
   await page.getByRole("button", { name: "Add organization" }).click();
   const dialog = page.getByRole("dialog", { name: "Add organization" });
-  const options = await dialog
-    .locator("datalist option")
-    .evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
+  const industry = dialog.getByRole("combobox", { name: "Industry" });
+  await industry.click();
+  const list = page.getByRole("listbox", { name: "Industry" });
+  const options = await list.getByRole("option").allTextContents();
   expect(options).toContain("Software");
   expect(options).toContain("Healthcare");
   expect(new Set(options.map((o) => o.toLowerCase())).size).toBe(options.length);
+
+  await industry.fill("soft");
+  await expect(list.getByRole("option")).toHaveText(["Software"]);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(industry).toHaveValue("Software");
+  await expect(list).toBeHidden();
+
+  // Escape closes the list and leaves the form open
+  await industry.click();
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(dialog).toBeVisible();
+
+  // A new industry can still be typed
+  await industry.fill("Farming");
+  await expect(industry).toHaveValue("Farming");
 });
 
 test("a duplicate name shows 'Acme Corp already exists.' with a link to it", async ({

@@ -227,3 +227,18 @@ test("a dropdown with no search box highlights on hover and takes the keyboard",
   await page.keyboard.press("Enter");
   await expect(stage).toHaveText("Negotiation");
 });
+
+test("the calendar fills the date, and the form saves it", async ({ page }) => {
+  await page.goto("/deals");
+  await page.getByRole("button", { name: "Add deal" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add deal" });
+  const date = dialog.getByLabel("Expected close", { exact: true });
+  await date.fill("2031-03-10");
+  await dialog.getByRole("button", { name: "Open calendar" }).click();
+  await page.getByRole("button", { name: /March 20th, 2031/ }).click();
+  await expect(date).toHaveValue("2031-03-20");
+
+  await dialog.getByRole("button", { name: "Open calendar" }).click();
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(date).toHaveValue("");
+});

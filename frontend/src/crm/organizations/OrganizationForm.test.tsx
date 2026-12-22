@@ -35,7 +35,8 @@ describe("industrySuggestions", () => {
 });
 
 describe("OrganizationForm", () => {
-  it("suggests the industries already used, each once", () => {
+  it("suggests the industries already used, each once", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
     renderWithApp(<OrganizationForm open onOpenChange={() => {}} />, (qc) =>
       qc.setQueryData(keys.organizations, [
         org(1, "Software"),
@@ -44,11 +45,9 @@ describe("OrganizationForm", () => {
         org(4, null),
       ]),
     );
-    const values = [...document.querySelectorAll("datalist option")].map(
-      (o) => (o as HTMLOptionElement).value,
-    );
+    await userEvent.setup().click(screen.getByRole("combobox", { name: "Industry" }));
+    const values = screen.getAllByRole("option").map((o) => o.textContent);
     expect(values).toEqual(["Retail", "Software"]);
-    expect(screen.getByLabelText("Industry")).toHaveAttribute("list");
   });
 
   it("shows 'Add a name' when saving with no name", async () => {

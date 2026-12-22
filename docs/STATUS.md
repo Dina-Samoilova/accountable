@@ -14,6 +14,7 @@ Built to `docs/changes/dark-mode/plan.md`. The toggle is at the bottom of the ra
 - **Tests**: `theme.test.ts`, `ThemeToggle.test.tsx`, `contrast.test.ts` (Vitest) and `e2e/theme.spec.ts` (8 tests).
 - **Seed fix**: seeded timestamps are now capped at the current time. Before, today's seeded activities were stamped later in the day than the real clock and outranked new activity in recent activity, which failed two e2e tests before late afternoon.
 - **Dropdowns**: `SelectField` is now a Radix Select that shares the picker's styles, in place of the browser's own list. `@radix-ui/react-select` is pinned to 2.4.1: newer releases bring a second copy of Radix's focus handling, and the dialog then takes focus back from the open list, so nothing highlights and the keyboard does nothing. Upgrade the Radix packages together.
+- **Industry and calendars**: `SuggestField` replaces the browser's `datalist`, and `DateField` keeps the native date box for typing but opens a `react-day-picker` calendar in place of the browser's. Both follow the mode through the tokens. Firefox does not let the page hide its own calendar icon; only Chrome is checked.
 - **Harness**: `docs/REVIEW.md` got two passes (docs match the final state, checks are not loosened), `docs/IMPROVE.md` was tightened, and the brand skill's dark panel color now matches the spec.
 
 ## Run it
