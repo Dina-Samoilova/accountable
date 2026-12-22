@@ -31,3 +31,4 @@ Every page needs a signed-in person (R10 in `sign-in.md`). Every list has a sear
 ## Record pages
 
 - Two columns. On the left, a details panel with Edit and Delete, ending with who added the record and who last changed it, then the linked records: an organization lists its contacts and deals; a contact shows its organization and deals; a deal shows its organization and main contact. On the right, the timeline.
+- Moving from one record to another starts fresh: a half-typed activity or an open form is dropped, and never carries over to the next record.

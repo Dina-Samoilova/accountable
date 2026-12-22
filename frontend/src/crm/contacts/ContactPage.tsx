@@ -17,8 +17,13 @@ import { useContact, useDeleteContact } from "./api";
 import { ContactForm } from "./ContactForm";
 import { StatusChip } from "./StatusChip";
 
+/** Keyed by id, so a half-typed activity or an open form never carries over to another record. */
 export function ContactPage() {
   const id = Number(useParams().id);
+  return <ContactRecord key={id} id={id} />;
+}
+
+function ContactRecord({ id }: { id: number }) {
   const { data: contact, isPending, error } = useContact(id);
   const remove = useDeleteContact();
   const [editing, setEditing] = useState(false);

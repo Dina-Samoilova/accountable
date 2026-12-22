@@ -25,6 +25,9 @@ afterEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
+// Test files share modules, so the next file must not get the last theme chosen here
+afterAll(() => vi.resetModules());
+
 describe("the saved choice", () => {
   it.each([
     [null, "light"],

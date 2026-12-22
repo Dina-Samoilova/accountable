@@ -18,8 +18,13 @@ import { StageChip } from "../deals/StageChip";
 import { useDeleteOrganization, useOrganization } from "./api";
 import { OrganizationForm } from "./OrganizationForm";
 
+/** Keyed by id, so a half-typed activity or an open form never carries over to another record. */
 export function OrganizationPage() {
   const id = Number(useParams().id);
+  return <OrganizationRecord key={id} id={id} />;
+}
+
+function OrganizationRecord({ id }: { id: number }) {
   const { data: org, isPending, error } = useOrganization(id);
   const remove = useDeleteOrganization();
   const [editing, setEditing] = useState(false);

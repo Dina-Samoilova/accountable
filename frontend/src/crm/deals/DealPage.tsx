@@ -15,8 +15,13 @@ import { DealForm } from "./DealForm";
 import { LateChip } from "./LateChip";
 import { StageChip } from "./StageChip";
 
+/** Keyed by id, so a half-typed activity or an open form never carries over to another record. */
 export function DealPage() {
   const id = Number(useParams().id);
+  return <DealRecord key={id} id={id} />;
+}
+
+function DealRecord({ id }: { id: number }) {
   const { data: deal, isPending, error } = useDeal(id);
   const remove = useDeleteDeal();
   const [editing, setEditing] = useState(false);
